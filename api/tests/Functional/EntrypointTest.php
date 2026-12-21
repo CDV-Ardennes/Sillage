@@ -18,6 +18,7 @@ final class EntrypointTest extends ApiTestCase
 
         static::assertResponseIsSuccessful();
         static::assertResponseHeaderSame('content-type', 'application/ld+json');
+        static::assertResponseHeaderSame('content-language', 'fr');
         static::assertJsonContains(['@id' => '/api', '@type' => 'Entrypoint']);
     }
 }

@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "Sillage",
+    "documentation": "Documentation"
+  },
+  "tabs": {
+    "home": "Accueil",
+    "explore": "Explorer"
+  },
+  "home": {
+    "title": "Bienvenue sur Expo",
+    "getStarted": "Pour commencer",
+    "tryEditing": "Modifiez",
+    "devTools": "Outils de dev",
+    "freshStart": "Repartir de zéro",
+    "devMenu": {
+      "web": "utilisez les outils de développement du navigateur",
+      "device": "secouez l’appareil ou appuyez sur <code>m</code> dans le terminal",
+      "simulator": "appuyez sur <code>{{shortcut}}</code>"
+    }
+  },
+  "explore": {
+    "title": "Explorer",
+    "intro": "Cette application de démarrage contient des exemples\nde code pour vous aider à commencer.",
+    "expoDocumentation": "Documentation Expo",
+    "learnMore": "En savoir plus",
+    "routing": {
+      "title": "Routage par fichiers",
+      "screens": "Cette application a deux écrans : <code>src/app/index.tsx</code> et <code>src/app/explore.tsx</code>",
+      "layout": "Le fichier de mise en page <code>src/app/_layout.tsx</code> configure la navigation par onglets."
+    },
+    "platforms": {
+      "title": "Android, iOS et web",
+      "body": "Vous pouvez ouvrir ce projet sur Android, iOS et le web. Pour ouvrir la version web, appuyez sur <key>w</key> dans le terminal qui exécute ce projet."
+    },
+    "images": {
+      "title": "Images",
+      "body": "Pour les images statiques, utilisez les suffixes <code>@2x</code> et <code>@3x</code> afin de fournir des fichiers pour les différentes densités d’écran."
+    },
+    "colorSchemes": {
+      "title": "Composants clairs et sombres",
+      "body": "Ce modèle gère les modes clair et sombre. Le hook <code>useColorScheme()</code> donne le thème de couleurs actuel de l’utilisateur, pour adapter les couleurs de l’interface."
+    },
+    "animations": {
+      "title": "Animations",
+      "body": "Ce modèle contient un exemple de composant animé. Le composant <code>src/components/ui/collapsible.tsx</code> utilise la bibliothèque <code>react-native-reanimated</code> pour animer l’ouverture de cette section."
+    }
+  }
+}

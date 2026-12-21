@@ -26,6 +26,7 @@
         "symfony/runtime": "8.2.*",
         "symfony/security-bundle": "8.2.*",
         "symfony/serializer": "8.2.*",
+        "symfony/translation": "8.2.*",
         "symfony/twig-bundle": "8.2.*",
         "symfony/validator": "8.2.*",
         "symfony/yaml": "8.2.*"
@@ -81,6 +82,7 @@
             "@analyze",
             "@php bin/console lint:container",
             "@php bin/console lint:yaml config/",
+            "@php bin/console lint:translations",
             "@test"
         ],
         "auto-scripts": {

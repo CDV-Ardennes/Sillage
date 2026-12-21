@@ -2,6 +2,10 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
+    # French is the reference language of the UI and the only enabled locale (ADR 0004).
+    default_locale: fr
+    enabled_locales: [fr]
+    set_content_language_from_locale: true
 
     # Note that the session will be started ONLY if you read or write from it.
     session:

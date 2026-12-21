@@ -81,10 +81,11 @@ fmt: ## Format the code (Mago)
 	@$(PHP) composer fmt
 
 .PHONY: lint
-lint: ## Lint the code (Mago) and the container, the YAML files and the Doctrine mapping (Symfony)
+lint: ## Lint the code (Mago) and the container, the YAML files, the translations and the Doctrine mapping (Symfony)
 	@$(PHP) composer lint
 	@$(PHP) bin/console lint:container
 	@$(PHP) bin/console lint:yaml config/
+	@$(PHP) bin/console lint:translations
 	@$(PHP) bin/console doctrine:schema:validate
 
 .PHONY: analyze

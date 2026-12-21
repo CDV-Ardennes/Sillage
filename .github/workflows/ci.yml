@@ -48,6 +48,9 @@ jobs:
       - name: Symfony YAML
         run: bin/console lint:yaml config/
 
+      - name: Translations
+        run: bin/console lint:translations
+
       - name: Doctrine mapping
         run: bin/console doctrine:schema:validate --skip-sync
 

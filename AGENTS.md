@@ -10,18 +10,19 @@ Monorepo layout. Each app has its own agent file with its stack, commands and qu
 
 | Path | What | Agent file | Quality gate |
 | --- | --- | --- | --- |
-| `api/` | Symfony 8.2 backend, API Platform planned | [`api/AGENTS.md`](api/AGENTS.md) | `composer check` (Mago fmt/lint/analyze + Symfony linters + PHPUnit) |
+| `api/` | Symfony 8.2 + API Platform 5 + PostGIS, in Docker Compose | [`api/AGENTS.md`](api/AGENTS.md) | `make qa` (Mago fmt/lint/analyze + Symfony linters + PHPUnit + Doctrine mapping) |
 | `mobile/` | Expo SDK 58 / React Native app, TypeScript | [`mobile/AGENTS.md`](mobile/AGENTS.md) | `npm run check` (Prettier + ESLint expo + tsc + Jest) |
 | `.docs/` | ADRs and data model | n/a | n/a |
 
 Root license is AGPL-3.0.
 
-CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, with separate jobs per app: `api-quality`, `api-tests`, `mobile-quality`, `mobile-tests`. Keep the CI steps and the local quality gates in sync.
+CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, with separate jobs per app: `api-quality`, `api-tests`, `api-docker`, `mobile-quality`, `mobile-tests`. Keep the CI steps and the local quality gates in sync.
 
 ## Rules shared by all apps
 
 - Run the quality gate of every app you changed before declaring a task done. It must pass with zero issues.
 - Fix the code, don't silence the tools. Relaxing a tool's config project-wide needs an ADR.
+- The UI is in French, the reference and only language (ADR 0004). Every text a user reads goes through a translation key, never a literal. Code, comments, commit messages and docs stay in English.
 - The API is the contract between the two apps: a change to an API resource needs a check of the mobile code that uses it, and the reverse.
 
 ## Documentation
@@ -30,8 +31,7 @@ CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, wi
 
 - Read existing ADRs before making architectural choices; follow accepted decisions, don't silently contradict them.
 - Record any significant decision (new dependency, data model shape, auth, sync strategy, API contract, infra…) as a new ADR.
-- File naming: `NNNN-kebab-case-title.md`, numbered sequentially (`0001-…`).
-- Sections: Title, Status (Proposed / Accepted / Deprecated / Superseded by NNNN), Date, Context, Decision, Consequences.
+- `.docs/adr/README.md` indexes the ADRs and gives their format. Add every new ADR to the index.
 - Never rewrite an accepted ADR's decision. Supersede it with a new one and update the old one's status.
 
 ### Data model: `.docs/mpd.mermaid`

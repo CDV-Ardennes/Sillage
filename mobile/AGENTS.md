@@ -16,6 +16,17 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 - Platform-split files by suffix: `app-tabs.tsx` uses `expo-router/native-tabs` (native bottom tabs), `app-tabs.web.tsx` uses headless `expo-router/ui` tabs with a custom top bar. Same pattern for `animated-icon` and `use-color-scheme`. A new tab must be added to both tab files.
 - Theming: `src/constants/theme.ts` holds `Colors` (light/dark), `Spacing`, `Fonts`, `BottomTabInset`, `MaxContentWidth`. Use `useTheme()` and `ThemedText`/`ThemedView` instead of hardcoded colors. Web fonts come from CSS variables in `src/global.css`.
 
+### Translations
+
+French is the reference language and the only enabled one (ADR 0004 in `../.docs/adr/`).
+
+- Every text that a user reads is a key in `src/i18n/locales/fr.json`, nested by feature, then by screen. Read it with `const { t } = useTranslation()` and `t('feature.screen.key')`.
+- Text with inline components (code, bold, links): `<Trans i18nKey="…" components={{ code: <ThemedText type="code" /> }} />` inside a `ThemedText`, with `<code>…</code>` in the French message. Values: `{{name}}` in the message, `values={{ name }}` on `Trans` or `t('key', { name })`.
+- Keys are typed (`src/i18n/i18next.d.ts`): an unknown key fails `npm run typecheck`. ESLint fails on literal text in JSX (`i18next/no-literal-string`); pass technical values that aren't UI text as expressions (`{'npm run reset-project'}`). The rule doesn't check props such as `title="…"`: translate them too.
+- French typography: no-break space (U+00A0) before `:` and inside « », narrow no-break space (U+202F) before `;`, `!` and `?`, typographic apostrophe (’).
+- Format numbers, speeds and dates with `Intl` and the `fr-FR` locale, not by hand.
+- Show the `violations[].message` of a `422` API response as it is (the API translates them). For other API errors, show a French text of the app.
+
 ## Quality tools: Expo standard
 
 ESLint (`eslint-config-expo` flat config, `eslint.config.js`) with Prettier (`eslint-plugin-prettier`, `.prettierrc.json`), TypeScript compiler, expo-doctor, Jest (`jest-expo` preset) with React Native Testing Library.
@@ -38,7 +49,8 @@ npm run doctor         # expo-doctor: SDK/dependency/config issues — run after
 
 - Test files: `__tests__/<name>-test.ts(x)` next to the code they test (Jest `testMatch` in `package.json`).
 - React Native Testing Library v14: `render` is async, always `await render(...)`. Query through `screen` (`getByText`, `getByRole`…) and use its built-in matchers (`toBeOnTheScreen`, `toHaveStyle`…).
-- CSS imports are mapped to `jest/style-mock.js`.
+- CSS imports are mapped to `jest/style-mock.js`. `jest/setup.ts` initializes i18n, so components render their French texts.
+- Don't put tests in `src/app/`: every file there is a route.
 
 ## Expo has changed — do not trust your training data
 

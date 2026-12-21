@@ -12,6 +12,7 @@ supersedes the old one, and set the status of the old one to
 | 0001 | [API environment: Docker Compose and Makefile](0001-api-docker-compose-and-makefile.md) | Accepted |
 | 0002 | [API Platform and Doctrine ORM](0002-api-platform-and-doctrine-orm.md)   | Accepted |
 | 0003 | [PostgreSQL with PostGIS](0003-postgresql-with-postgis.md)               | Accepted |
+| 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted |
 
 ## Format
 
