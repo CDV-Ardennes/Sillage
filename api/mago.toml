@@ -1,0 +1,17 @@
+version = "1"
+php-version = "8.4"
+
+[source]
+paths = ["src", "tests", "config", "public"]
+includes = ["vendor"]
+# Generated or maintained by Symfony Flex.
+excludes = ["var/**", "config/reference.php", "config/bundles.php", "config/preload.php"]
+
+[formatter]
+
+[linter]
+minimum-fail-level = "warning"
+integrations = ["symfony", "doctrine", "phpunit"]
+
+[analyzer]
+minimum-fail-level = "warning"

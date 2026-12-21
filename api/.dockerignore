@@ -1,0 +1,15 @@
+# Ignore all by default
+*
+
+# And explicitly include the following files and directories
+!.infra/docker
+!bin
+!config
+!public
+!src
+!templates
+!.env
+!composer.*
+!symfony.lock
+
+.infra/docker/tls

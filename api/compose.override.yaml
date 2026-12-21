@@ -1,0 +1,30 @@
+# Dev environment, loaded by default by "docker compose". The code is mounted in the container.
+services:
+  php:
+    image: ${IMAGE_PREFIX:-sillage/}php-dev:${APP_VERSION:-latest}
+    build:
+      target: app_dev
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: 1
+      FRANKENPHP_WORKER_CONFIG: watch
+      # See https://xdebug.org/docs/all_settings#mode
+      XDEBUG_MODE: '${XDEBUG_MODE:-off}'
+      # mkcert certificates (make tls), trusted by the browsers of the host.
+      CADDY_EXTRA_CONFIG: |
+        https:// {
+        	tls /app/.infra/docker/tls/cert.pem /app/.infra/docker/tls/cert.key
+        }
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - '.:/app:rw'
+      - './.infra/docker/php/conf.d/app.ini:/usr/local/etc/php/conf.d/app.ini:ro'
+      - './.infra/docker/php/conf.d/symfony.dev.ini:/usr/local/etc/php/conf.d/symfony.ini:ro'
+      - './.infra/docker/php/Caddyfile:/etc/caddy/Caddyfile:ro'
+
+  database:
+    ports:
+      - target: 5432
+        published: ${DATABASE_PORT:-5432}
+        protocol: tcp

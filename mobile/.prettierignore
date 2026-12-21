@@ -1,0 +1,4 @@
+assets/
+.expo/
+package-lock.json
+coverage/

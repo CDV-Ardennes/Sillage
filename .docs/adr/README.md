@@ -1,0 +1,32 @@
+# Architecture Decision Records
+
+Each file records one decision: its context, the decision, and its consequences.
+An accepted ADR is not edited. To change a decision, write a new ADR that
+supersedes the old one, and set the status of the old one to
+`Superseded by NNNN`.
+
+## Index
+
+| #    | Title                                                                    | Status   |
+|------|--------------------------------------------------------------------------|----------|
+| 0001 | [API environment: Docker Compose and Makefile](0001-api-docker-compose-and-makefile.md) | Accepted |
+| 0002 | [API Platform and Doctrine ORM](0002-api-platform-and-doctrine-orm.md)   | Accepted |
+| 0003 | [PostgreSQL with PostGIS](0003-postgresql-with-postgis.md)               | Accepted |
+
+## Format
+
+File name: `NNNN-kebab-case-title.md`, numbered in sequence. Add the new ADR to
+the index above.
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed | Accepted | Deprecated | Superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+
+## Decision
+
+## Consequences
+```

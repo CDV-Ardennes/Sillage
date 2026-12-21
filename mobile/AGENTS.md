@@ -1,0 +1,81 @@
+# AGENTS.md
+
+This is the Sillage mobile app (sailing speed measurement): an Expo/React Native application. Prioritize mobile-first patterns, performance, and cross-platform compatibility. Read `../AGENTS.md` first for the project overview, the ADRs (`../.docs/adr/`) and the data model (`../.docs/mpd.mermaid`).
+
+## Sillage specifics
+
+- Stack: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, npm (`package-lock.json`). Still the `create-expo-app` starter (Home/Explore tabs); no Sillage features yet.
+- Backend: the Symfony + API Platform app in `../api/` (JSON-LD/Hydra by default). Type API payloads explicitly; don't let `any` leak from network responses.
+- `app.json` experiments: `typedRoutes` (route types generated in `.expo/types/`) and `reactCompiler` (don't add manual `useMemo`/`useCallback`/`memo` unless profiling shows a need).
+- Web output is `server` mode.
+- Path aliases: `@/*` → `src/*`, `@/assets/*` → `assets/*`.
+
+### Architecture
+
+- Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs`.
+- Platform-split files by suffix: `app-tabs.tsx` uses `expo-router/native-tabs` (native bottom tabs), `app-tabs.web.tsx` uses headless `expo-router/ui` tabs with a custom top bar. Same pattern for `animated-icon` and `use-color-scheme`. A new tab must be added to both tab files.
+- Theming: `src/constants/theme.ts` holds `Colors` (light/dark), `Spacing`, `Fonts`, `BottomTabInset`, `MaxContentWidth`. Use `useTheme()` and `ThemedText`/`ThemedView` instead of hardcoded colors. Web fonts come from CSS variables in `src/global.css`.
+
+## Quality tools: Expo standard
+
+ESLint (`eslint-config-expo` flat config, `eslint.config.js`) with Prettier (`eslint-plugin-prettier`, `.prettierrc.json`), TypeScript compiler, expo-doctor, Jest (`jest-expo` preset) with React Native Testing Library.
+
+```bash
+npm run check          # format:check + lint + typecheck + test — must pass before a task is done
+npm run lint           # expo lint, fails on warnings (npx expo lint --fix to autofix)
+npm run typecheck      # expo customize tsconfig.json (generates typed routes) + tsc --noEmit
+npm run format         # prettier --write .
+npm run format:check   # prettier --check .
+npm test               # jest (one file: npm test -- path/to/file; one test: npm test -- -t "name")
+npm run test:ci        # jest --ci --coverage
+npm run doctor         # expo-doctor: SDK/dependency/config issues — run after adding or upgrading packages
+```
+
+- Fix the code, don't silence the tools: no `eslint-disable`, `@ts-ignore`, `@ts-expect-error` or `any` without a comment explaining why.
+- CI (`../.github/workflows/ci.yml`) runs format, lint, typecheck and expo-doctor in the `mobile-quality` job and Jest in the `mobile-tests` job.
+
+### Tests
+
+- Test files: `__tests__/<name>-test.ts(x)` next to the code they test (Jest `testMatch` in `package.json`).
+- React Native Testing Library v14: `render` is async, always `await render(...)`. Query through `screen` (`getByText`, `getByRole`…) and use its built-in matchers (`toBeOnTheScreen`, `toHaveStyle`…).
+- CSS imports are mapped to `jest/style-mock.js`.
+
+## Expo has changed — do not trust your training data
+
+Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+
+1. Read the major version of the `expo` package in `package.json`.
+2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
+3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+
+## Commands
+
+Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+
+```bash
+npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
+npx expo start              # start the dev server
+npx expo lint               # lint (see `npm run check` above)
+npx tsc --noEmit            # typecheck
+npx expo-doctor             # diagnose dependency and config issues
+npx expo install --fix      # fix incompatible package versions
+```
+
+Run `npm run check` before declaring any task done.
+
+## Navigation & Routing
+
+- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
+- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+- Docs: https://docs.expo.dev/router/introduction.md
+
+## Building with EAS
+
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Docs: https://docs.expo.dev/eas/index.md
+
+## Rules
+
+- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
