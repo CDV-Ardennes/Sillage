@@ -6,6 +6,8 @@ import '@/i18n';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
+// Defines the speed tracking task at launch (expo-task-manager requirement).
+import '@/speed/session';
 
 SplashScreen.preventAutoHideAsync();
 

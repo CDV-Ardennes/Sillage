@@ -13,6 +13,7 @@ supersedes the old one, and set the status of the old one to
 | 0002 | [API Platform and Doctrine ORM](0002-api-platform-and-doctrine-orm.md)   | Accepted |
 | 0003 | [PostgreSQL with PostGIS](0003-postgresql-with-postgis.md)               | Accepted |
 | 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted |
+| 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted |
 
 ## Format
 

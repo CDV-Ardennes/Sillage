@@ -7,7 +7,7 @@ import i18n, { defaultLocale } from '@/i18n';
 function Label() {
   const { t } = useTranslation();
 
-  return <Text>{t('tabs.home')}</Text>;
+  return <Text>{t('tabs.speed')}</Text>;
 }
 
 describe('i18n', () => {
@@ -20,20 +20,20 @@ describe('i18n', () => {
   it('translates a key in a component', async () => {
     await render(<Label />);
 
-    expect(screen.getByText('Accueil')).toBeOnTheScreen();
+    expect(screen.getByText('Vitesse')).toBeOnTheScreen();
   });
 
-  it('renders the components and the values of a rich text', async () => {
+  it('renders the components of a rich text', async () => {
     await render(
       <Text>
-        <Trans
-          i18nKey="home.devMenu.simulator"
-          values={{ shortcut: 'cmd+d' }}
-          components={{ code: <Text testID="code" /> }}
-        />
+        <Trans i18nKey="explore.routing.screens" components={{ code: <Text testID="code" /> }} />
       </Text>,
     );
 
-    expect(screen.getByTestId('code')).toHaveTextContent('cmd+d');
+    expect(screen.getAllByTestId('code')[0]).toHaveTextContent('src/app/index.tsx');
+  });
+
+  it('interpolates the values of a message', () => {
+    expect(i18n.t('speed.screen.speedLabel', { speed: '6,4' })).toBe('6,4 nœuds');
   });
 });
