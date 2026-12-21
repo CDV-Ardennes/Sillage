@@ -23,6 +23,7 @@ French is the reference language and the only enabled one (ADR 0004 in `../.docs
 - Every text that a user reads is a key in `src/i18n/locales/fr.json`, nested by feature, then by screen. Read it with `const { t } = useTranslation()` and `t('feature.screen.key')`.
 - Text with inline components (code, bold, links): `<Trans i18nKey="…" components={{ code: <ThemedText type="code" /> }} />` inside a `ThemedText`, with `<code>…</code>` in the French message. Values: `{{name}}` in the message, `values={{ name }}` on `Trans` or `t('key', { name })`.
 - Keys are typed (`src/i18n/i18next.d.ts`): an unknown key fails `npm run typecheck`. ESLint fails on literal text in JSX (`i18next/no-literal-string`); pass technical values that aren't UI text as expressions (`{'npm run reset-project'}`). The rule doesn't check props such as `title="…"`: translate them too.
+- Address the user with _vous_ (« Choisissez votre pseudo »), never _tu_.
 - French typography: no-break space (U+00A0) before `:` and inside « », narrow no-break space (U+202F) before `;`, `!` and `?`, typographic apostrophe (’).
 - Format numbers, speeds and dates with `Intl` and the `fr-FR` locale, not by hand.
 - Show the `violations[].message` of a `422` API response as it is (the API translates them). For other API errors, show a French text of the app.

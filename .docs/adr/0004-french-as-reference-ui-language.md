@@ -39,6 +39,8 @@ documentation stay in English, as in the other projects of the CDV Ardennes.
     them as they are. The other API errors (`title`, `detail`) stay technical:
     the mobile app shows its own French text for them, from the status code or
     the error type.
+- The UI addresses the user with *vous* (« Choisissez votre pseudo »), never
+  with *tu*.
 - French typography: a no-break space (U+00A0) before `:` and inside « », a
   narrow no-break space (U+202F) before `;`, `!` and `?`, and the typographic
   apostrophe (’).
