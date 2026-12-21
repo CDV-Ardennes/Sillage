@@ -4,19 +4,23 @@
     "documentation": "Documentation"
   },
   "tabs": {
-    "home": "Accueil",
+    "speed": "Vitesse",
     "explore": "Explorer"
   },
-  "home": {
-    "title": "Bienvenue sur Expo",
-    "getStarted": "Pour commencer",
-    "tryEditing": "Modifiez",
-    "devTools": "Outils de dev",
-    "freshStart": "Repartir de zéro",
-    "devMenu": {
-      "web": "utilisez les outils de développement du navigateur",
-      "device": "secouez l’appareil ou appuyez sur <code>m</code> dans le terminal",
-      "simulator": "appuyez sur <code>{{shortcut}}</code>"
+  "speed": {
+    "notification": {
+      "body": "Mesure de vitesse en cours"
+    },
+    "screen": {
+      "unit": "nds",
+      "speedLabel": "{{speed}} nœuds",
+      "unknownSpeed": "Vitesse inconnue",
+      "start": "Démarrer",
+      "stop": "Arrêter",
+      "searching": "Recherche du signal GPS…",
+      "denied": "Autorisez l’accès à votre position pour mesurer la vitesse.",
+      "error": "La mesure a échoué. Vérifiez que la localisation est activée.",
+      "unsupported": "Mesure disponible uniquement sur l’application mobile."
     }
   },
   "explore": {

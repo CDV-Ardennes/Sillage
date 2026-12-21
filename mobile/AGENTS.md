@@ -4,7 +4,7 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 
 ## Sillage specifics
 
-- Stack: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, npm (`package-lock.json`). Still the `create-expo-app` starter (Home/Explore tabs); no Sillage features yet.
+- Stack: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, npm (`package-lock.json`). Tabs: Vitesse (speed session) and the starter's Explore.
 - Backend: the Symfony + API Platform app in `../api/` (JSON-LD/Hydra by default). Type API payloads explicitly; don't let `any` leak from network responses.
 - `app.json` experiments: `typedRoutes` (route types generated in `.expo/types/`) and `reactCompiler` (don't add manual `useMemo`/`useCallback`/`memo` unless profiling shows a need).
 - Web output is `server` mode.
@@ -14,6 +14,9 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 
 - Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs`.
 - Platform-split files by suffix: `app-tabs.tsx` uses `expo-router/native-tabs` (native bottom tabs), `app-tabs.web.tsx` uses headless `expo-router/ui` tabs with a custom top bar. Same pattern for `animated-icon` and `use-color-scheme`. A new tab must be added to both tab files.
+- Speed session (ADR 0005): `src/speed/session.ts` runs GPS updates through an `expo-location` background task defined at module top level and imported from `_layout.tsx`; `session.web.ts` is the no-op web version. `src/speed/filter.ts` is the pure fix filter, its thresholds live in `src/constants/speed-filter.ts`. `useSpeedSession()` exposes it to the UI. "While in use" location permission only.
+- Background location needs a development build (`npx expo run:android|ios`), not Expo Go.
+- Route files stay thin so that their screen can be tested outside `src/app/`: `index.tsx` re-exports `src/components/speed-screen.tsx`. Tests mock `expo-location`/`expo-task-manager` with `src/speed/__tests__/location-mock.ts`.
 - Theming: `src/constants/theme.ts` holds `Colors` (light/dark), `Spacing`, `Fonts`, `BottomTabInset`, `MaxContentWidth`. Use `useTheme()` and `ThemedText`/`ThemedView` instead of hardcoded colors. Web fonts come from CSS variables in `src/global.css`.
 
 ### Translations
