@@ -1,6 +1,7 @@
-import { defaultLocale } from '@/i18n';
+import i18n, { defaultLocale } from '@/i18n';
 
-const knots = new Intl.NumberFormat(defaultLocale, {
+/** One decimal, for the speeds and the distances. */
+const oneDecimal = new Intl.NumberFormat(defaultLocale, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
@@ -14,12 +15,24 @@ export function formatKnots(speedKn: number | null): string {
     return '–,–';
   }
 
-  return knots.format(speedKn);
+  return oneDecimal.format(speedKn);
 }
 
 /** A best average speed: `—` for a distance that wasn't reached. */
 export function formatBest(speedKn: number | null): string {
   return speedKn === null ? '—' : formatKnots(speedKn);
+}
+
+const METERS_PER_MILE = 1852;
+
+/** Formats a distance in nautical miles: `12,4 milles`, `0,8 mille`. */
+export function formatMiles(meters: number): string {
+  // In French, the plural starts at 2.
+  const isPlural = Math.round((meters / METERS_PER_MILE) * 10) >= 20;
+
+  return i18n.t(isPlural ? 'distance.miles' : 'distance.mile', {
+    number: oneDecimal.format(meters / METERS_PER_MILE),
+  });
 }
 
 const dateTime = new Intl.DateTimeFormat(defaultLocale, {

@@ -63,7 +63,7 @@ beforeEach(() => {
 describe('sessions', () => {
   it('has none on a new phone', () => {
     expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
   });
 
   it('are still there after a restart, with their track', () => {
@@ -76,6 +76,7 @@ describe('sessions', () => {
       ...session(),
       isUploaded: false,
       isRanked: true,
+      source: 'phone',
       id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-/),
     });
     expect(query('SELECT * FROM fix')).toEqual(
@@ -185,19 +186,21 @@ describe('sessions', () => {
 
   it('of the first version of the database stay, and wait for the API', () => {
     storage.saveSession(session(), track);
+    execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
     execute('ALTER TABLE speed_session DROP COLUMN uploaded_at');
     execute('PRAGMA user_version = 1');
     launch();
 
     expect(saved('camille')).toEqual([expect.objectContaining({ isUploaded: false })]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
   });
 
   it('of the second version of the database are in the rankings', () => {
     storage.saveSession(session(), track);
     storage.markUploaded(saved('camille')[0].id);
+    execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
     execute('PRAGMA user_version = 2');
     launch();
@@ -205,7 +208,53 @@ describe('sessions', () => {
     expect(saved('camille')).toEqual([
       expect.objectContaining({ isUploaded: true, isRanked: true }),
     ]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+  });
+
+  it('of the third version of the database keep their points, and come from the phone', () => {
+    storage.saveSession(session(), track);
+    storage.saveSession(session({ profileId: 'dominique' }), track);
+    execute('ALTER TABLE speed_session DROP COLUMN source');
+    execute('ALTER TABLE fix RENAME TO former_fix');
+    execute(`CREATE TABLE fix (session_id TEXT NOT NULL REFERENCES speed_session (id) ON DELETE CASCADE,
+      timestamp INTEGER NOT NULL, latitude REAL NOT NULL, longitude REAL NOT NULL, speed REAL NOT NULL,
+      accuracy REAL NOT NULL, PRIMARY KEY (session_id, timestamp)) WITHOUT ROWID`);
+    execute('INSERT INTO fix SELECT * FROM former_fix');
+    execute('DROP TABLE former_fix');
+    execute('PRAGMA user_version = 3');
+    launch();
+
+    const [found] = saved('camille');
+    expect(found.source).toBe('phone');
+    expect(storage.getTrack(found.id)).toEqual(track);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+
+    storage.deleteSessionsOf('camille');
+    expect(query('SELECT * FROM fix')).toHaveLength(track.length);
+  });
+
+  it('can come from a file, under a given id and without accuracy', () => {
+    const recorded = track.map((point) => ({ ...point, accuracy: null }));
+    storage.saveImportedSession('from-a-file', session(), recorded);
+    launch();
+
+    expect(saved('camille')).toEqual([
+      { ...session(), id: 'from-a-file', source: 'file', isUploaded: false, isRanked: true },
+    ]);
+    expect(storage.getTrack('from-a-file')).toEqual(recorded);
+    expect(() => storage.saveImportedSession('from-a-file', session(), recorded)).toThrow();
+    expect(saved('camille')).toHaveLength(1);
+  });
+
+  it('take what the API already has', () => {
+    storage.saveSession(session({ boatType: 'windsurf' }), track);
+    const [{ id }] = saved('camille');
+
+    storage.markUploaded(id, { boatType: 'windfoil', isRanked: false });
+
+    expect(saved('camille')).toEqual([
+      expect.objectContaining({ boatType: 'windfoil', isRanked: false, isUploaded: true }),
+    ]);
   });
 
   it('remember if they are in the rankings', () => {

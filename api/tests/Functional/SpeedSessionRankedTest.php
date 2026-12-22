@@ -40,6 +40,17 @@ final class SpeedSessionRankedTest extends RankingTestCase
         static::assertSame([['Camille', self::FAST]], $this->lines(['area' => $this->areaId]));
     }
 
+    public function testAnImportedSessionCountsAtOnceAndCanBeTakenOut(): void
+    {
+        $this->upload(['source' => 'file']);
+
+        static::assertSame([['Camille', 21.4]], $this->lines());
+        static::assertStringNotContainsString('source', $this->ranking()->getContent());
+
+        $this->rank(ranked: false);
+        static::assertSame([], $this->lines());
+    }
+
     public function testTheSessionOfAnotherSailorCannotBeTakenOut(): void
     {
         $this->upload();

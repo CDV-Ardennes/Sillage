@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use App\Entity\BoatType;
+use App\Entity\SessionSource;
 use App\Entity\SpeedSession;
 use App\Validator\Fixes;
 use Symfony\Component\ObjectMapper\Attribute\Map;
@@ -39,6 +40,7 @@ final readonly class SpeedSessionDetail
         public ?float $best1000m,
         public ?float $best1nm,
         public bool $ranked,
+        public SessionSource $source,
         #[ApiProperty(openapiContext: Fixes::SCHEMA, jsonSchemaContext: Fixes::SCHEMA)]
         public array $fixes,
     ) {}

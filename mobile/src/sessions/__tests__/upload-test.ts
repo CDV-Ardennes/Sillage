@@ -124,6 +124,7 @@ describe('uploads', () => {
         id,
         {
           boatType: 'wingfoil',
+          source: 'phone',
           startedAt: '2025-12-21T06:53:20.000Z',
           endedAt: '2025-12-21T06:54:20.000Z',
           best100m: 12.34,
@@ -136,6 +137,35 @@ describe('uploads', () => {
           ],
         },
       ],
+    ]);
+    expect(unsent()).toBe(0);
+  });
+
+  it('sends an import with its source, and takes the version that the API already has', async () => {
+    servers.uploadAnswers = [{ status: 200, body: { boatType: 'windfoil', ranked: false } }];
+    await start();
+    const recorded = track.map((point) => ({ ...point, accuracy: null }));
+    storage.saveImportedSession(
+      'from-a-file',
+      {
+        profileId: '019b',
+        boatType: 'windsurf',
+        startedAt: T0,
+        endedAt: T0 + 60_000,
+        bests: { 100: null, 500: null, 1000: null, 1852: null },
+      },
+      recorded,
+    );
+    await settle();
+
+    const [, init] =
+      jest.mocked(fetch).mock.calls.find(([, options]) => options?.method === 'PUT') ?? [];
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      source: 'file',
+      fixes: [{ accuracy: null }, { accuracy: null }],
+    });
+    expect(query('SELECT boat_type, ranked FROM speed_session')).toEqual([
+      { boat_type: 'windfoil', ranked: 0 },
     ]);
     expect(unsent()).toBe(0);
   });

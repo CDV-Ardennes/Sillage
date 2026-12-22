@@ -64,6 +64,7 @@ final class SpeedSessionValidationTest extends SpeedSessionTestCase
     public static function wrongTypes(): iterable
     {
         yield 'unknown boat type' => [['boatType' => 'submarine'], 'boatType'];
+        yield 'unknown source' => [['source' => 'satellite'], 'source'];
         yield 'date that is not a date' => [['startedAt' => 'yesterday-ish'], 'startedAt'];
         yield 'points that are not a list' => [['fixes' => 'none'], 'fixes'];
         yield 'best as text' => [['best100m' => 'fast'], 'best100m'];

@@ -7,6 +7,7 @@ import {
   type BestSpeeds,
   type SpeedPoint,
 } from '@/speed/best';
+import { bestSpeedsOf } from '@/speed/best-of-track';
 
 import { readFitFixes } from './fit';
 
@@ -52,13 +53,15 @@ function reference(fixes: readonly SpeedPoint[]): BestSpeeds {
   return bests;
 }
 
+/** Both calculations: one fix at a time, and the whole track. */
 function expectToMatchReference(fixes: readonly SpeedPoint[]): void {
-  const bests = bestsOf(fixes);
   const expected = reference(fixes);
-  for (const distance of BEST_DISTANCES_M) {
-    const kn = expected[distance];
-    // Within 1e-6 kn: the calculation is exact, the issue accepts 0.1 kn.
-    expect(bests[distance]).toEqual(kn === null ? null : expect.closeTo(kn, 6));
+  for (const bests of [bestsOf(fixes), bestSpeedsOf(fixes)]) {
+    for (const distance of BEST_DISTANCES_M) {
+      const kn = expected[distance];
+      // Within 1e-6 kn: the calculation is exact, the issue accepts 0.1 kn.
+      expect(bests[distance]).toEqual(kn === null ? null : expect.closeTo(kn, 6));
+    }
   }
 }
 
@@ -172,6 +175,23 @@ function syntheticTrack(seed: number, gapRate: number): SpeedPoint[] {
 
   return fixes;
 }
+
+describe('bestSpeedsOf', () => {
+  it('has no best without points, with one point, and at rest', () => {
+    expect(bestSpeedsOf([])).toEqual(noBestSpeeds);
+    expect(bestSpeedsOf(everySecond([5]))).toEqual(noBestSpeeds);
+    expect(bestSpeedsOf(everySecond(constant(0, 600)))).toEqual(noBestSpeeds);
+  });
+
+  it('is fast enough for a day with the boat mostly at rest', () => {
+    const speeds = Array.from({ length: 36_000 }, (_, index) => (index < 1800 ? 5 : 0.05));
+    const start = performance.now();
+
+    expect(bestSpeedsOf(everySecond(speeds))[1852]).toBeCloseTo(5 * MS_TO_KN);
+    // About 10 ms. `addFix` takes more than 10 s.
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
+});
 
 describe('reference computation', () => {
   it.each([

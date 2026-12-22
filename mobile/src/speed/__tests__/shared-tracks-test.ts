@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { BEST_DISTANCES_M } from '@/constants/best-speed';
 import { addFix, initialBestState } from '@/speed/best';
+import { bestSpeedsOf } from '@/speed/best-of-track';
 
 type Track = { name: string; bests: (number | null)[]; points: [time: number, speed: number][] };
 
@@ -14,12 +15,12 @@ const tracks: Track[] = JSON.parse(
 
 describe('tracks shared with the API', () => {
   it.each(tracks)('gives the same bests: $name', ({ bests: expected, points }) => {
-    const { bests } = points
-      .map(([timestamp, speed]) => ({ timestamp, speed }))
-      .reduce(addFix, initialBestState);
+    const track = points.map(([timestamp, speed]) => ({ timestamp, speed }));
 
-    expect(BEST_DISTANCES_M.map((distance) => bests[distance])).toEqual(
-      expected.map((kn) => (kn === null ? null : expect.closeTo(kn, 2))),
-    );
+    for (const bests of [track.reduce(addFix, initialBestState).bests, bestSpeedsOf(track)]) {
+      expect(BEST_DISTANCES_M.map((distance) => bests[distance])).toEqual(
+        expected.map((kn) => (kn === null ? null : expect.closeTo(kn, 2))),
+      );
+    }
   });
 });

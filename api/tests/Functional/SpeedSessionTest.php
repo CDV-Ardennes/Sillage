@@ -67,6 +67,21 @@ final class SpeedSessionTest extends SpeedSessionTestCase
         static::assertCount(1, $this->savedSessions());
     }
 
+    /** The other tests send no source, as the apps installed before the import. */
+    public function testASessionImportedFromAFileKeepsItsSource(): void
+    {
+        $this->upload(['source' => 'file']);
+
+        static::assertResponseStatusCodeSame(200);
+        static::assertJsonContains(['source' => 'file']);
+        $this->read();
+        static::assertJsonContains(['member' => [['source' => 'file']]]);
+        $this->read('/' . self::FIRST);
+        static::assertJsonContains(['source' => 'file']);
+        $this->rank(false);
+        static::assertJsonContains(['source' => 'file', 'ranked' => false]);
+    }
+
     public function testASessionWithOnePointHasNoTrack(): void
     {
         $this->upload([
@@ -153,6 +168,7 @@ final class SpeedSessionTest extends SpeedSessionTestCase
             'best1000m' => 18.25,
             'best1nm' => null,
             'ranked' => true,
+            'source' => 'phone',
         ];
     }
 }

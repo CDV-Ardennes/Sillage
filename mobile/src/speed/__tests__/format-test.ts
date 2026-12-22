@@ -1,4 +1,10 @@
-import { formatBest, formatDateTime, formatDuration, formatKnots } from '@/speed/format';
+import {
+  formatBest,
+  formatDateTime,
+  formatDuration,
+  formatKnots,
+  formatMiles,
+} from '@/speed/format';
 
 describe('formatKnots', () => {
   it.each([
@@ -13,6 +19,17 @@ describe('formatKnots', () => {
 
   it('shows a placeholder for an unknown speed', () => {
     expect(formatKnots(null)).toBe('–,–');
+  });
+});
+
+describe('formatMiles', () => {
+  it.each([
+    [22_964.8, '12,4 milles'],
+    [3704, '2,0 milles'],
+    [3500, '1,9 mille'],
+    [0, '0,0 mille'],
+  ])('formats %p m as %p', (meters, text) => {
+    expect(formatMiles(meters)).toBe(text);
   });
 });
 

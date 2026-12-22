@@ -1,6 +1,7 @@
 import { MEDIAN_WINDOW, MS_TO_KN } from '@/constants/speed-filter';
 import {
   filterFix,
+  filterRecordedFix,
   filteredSpeedKn,
   initialFilterState,
   lastKeptAt,
@@ -85,6 +86,31 @@ describe('filterFix', () => {
 
     expect(state.kept.map((k) => k.speed)).toEqual([1.5, 2, 2.5, 3, 3.5]);
     expect(lastKeptAt(state)).toBe(T0 + 7000);
+  });
+});
+
+describe('filterRecordedFix', () => {
+  const recorded = (second: number, speed: number, accuracy: number | null = null) => ({
+    speed,
+    accuracy,
+    timestamp: T0 + second * 1000,
+  });
+
+  it('keeps a fix of any age, with or without an accuracy', () => {
+    const first = filterRecordedFix(initialFilterState, recorded(0, 3));
+    const second = filterRecordedFix(first.state, recorded(1, 4, 20));
+
+    expect(second.rejected).toBeNull();
+    expect(second.state.kept).toEqual([recorded(0, 3), recorded(1, 4, 20)]);
+  });
+
+  it('has the other rules of the measurement', () => {
+    const { state } = filterRecordedFix(initialFilterState, recorded(0, 3));
+
+    expect(filterRecordedFix(state, recorded(1, 3, 21)).rejected).toBe('inaccurate');
+    expect(filterRecordedFix(state, recorded(1, knots(70.1))).rejected).toBe('too-fast');
+    expect(filterRecordedFix(state, recorded(0, 3)).rejected).toBe('out-of-order');
+    expect(filterRecordedFix(state, recorded(1, 6.1)).rejected).toBe('acceleration');
   });
 });
 

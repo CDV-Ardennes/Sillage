@@ -104,7 +104,11 @@
       "putBackLabel": "Remettre dans les records la session du {{date}}",
       "rankedError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "courseTime": "{{course}} : {{time}}",
-      "courseTimesError": "Les temps des parcours ne sont pas disponibles. Vérifiez votre réseau."
+      "courseTimesError": "Les temps des parcours ne sont pas disponibles. Vérifiez votre réseau.",
+      "imported": "Importée",
+      "import": "Importer",
+      "importHint": "Vous pouvez aussi importer les sessions enregistrées par votre montre.",
+      "importError": "Le choix des fichiers n’a pas pu s’ouvrir. Réessayez."
     }
   },
   "records": {
@@ -192,6 +196,67 @@
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
       "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo."
+    }
+  },
+  "distance": {
+    "mile": "{{number}} mille",
+    "miles": "{{number}} milles"
+  },
+  "imports": {
+    "reading": {
+      "title": "Lecture des fichiers",
+      "progress": "Fichier {{number}} sur {{total}}…"
+    },
+    "choosing": {
+      "title": "Sessions trouvées",
+      "cancel": "Annuler",
+      "privacy": "Vos fichiers restent sur ce téléphone. Sillage garde seulement l’heure, la position, la vitesse et la précision GPS.",
+      "measuring": "Arrêtez la mesure en cours pour importer vos sessions.",
+      "boatType": "Support",
+      "choose": "À choisir",
+      "ownBoatType": "Support : {{value}}",
+      "ownBoatTypeLabel": "Support de la session du {{date}} : {{value}}",
+      "details": "{{duration}}, {{distance}}",
+      "import": "Importer ({{number}})",
+      "failed": "L’enregistrement a échoué. Réessayez."
+    },
+    "saving": {
+      "title": "Import des sessions",
+      "progress": "Session {{number}} sur {{total}}…"
+    },
+    "done": {
+      "title": "Import terminé",
+      "count": "Sessions importées : {{number}}",
+      "next": "Elles sont envoyées dès qu’il y a du réseau, et comptent dans les records.",
+      "close": "Terminé"
+    },
+    "refusals": {
+      "unreadable": "Ce fichier est illisible.",
+      "noTrack": "Ce fichier ne contient pas de session avec une vitesse et une position.",
+      "tooLarge": "Cette session est trop longue pour être importée."
+    },
+    "blocks": {
+      "imported": "Déjà importée.",
+      "overlapsSaved": "En même temps qu’une session déjà sur ce téléphone.",
+      "overlapsTicked": "En même temps qu’une autre session cochée."
+    },
+    "sports": {
+      "sailing": "Voile",
+      "windsurfing": "Planche à voile",
+      "kitesurfing": "Kitesurf",
+      "boating": "Bateau",
+      "surfing": "Surf",
+      "stand_up_paddleboarding": "Paddle",
+      "kayaking": "Kayak",
+      "rowing": "Aviron",
+      "swimming": "Natation",
+      "running": "Course à pied",
+      "walking": "Marche",
+      "hiking": "Randonnée",
+      "cycling": "Vélo",
+      "multisport": "Multisport",
+      "unknown": "Sport non précisé",
+      "other": "Autre sport"
     }
   }
 }

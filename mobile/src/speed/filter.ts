@@ -19,7 +19,8 @@ export type Fix = {
 
 export type KeptFix = {
   speed: number;
-  accuracy: number;
+  /** Null only for a recorded fix: many watches don't write it. */
+  accuracy: number | null;
   timestamp: number;
 };
 
@@ -41,12 +42,12 @@ export const initialFilterState: FilterState = { kept: [] };
 function rejectReason(
   state: FilterState,
   { speed, accuracy, timestamp }: KeptFix,
-  now: number,
+  now: number | null,
 ): RejectReason | null {
   if (speed < 0) {
     return 'no-speed';
   }
-  if (accuracy > MAX_ACCURACY_M) {
+  if (accuracy !== null && accuracy > MAX_ACCURACY_M) {
     return 'inaccurate';
   }
   if (speed * MS_TO_KN > MAX_SPEED_KN) {
@@ -57,7 +58,7 @@ function rejectReason(
   if (last !== undefined && timestamp <= last.timestamp) {
     return 'out-of-order';
   }
-  if (now - timestamp > MAX_FIX_AGE_MS) {
+  if (now !== null && now - timestamp > MAX_FIX_AGE_MS) {
     return 'stale';
   }
   if (last !== undefined) {
@@ -68,6 +69,16 @@ function rejectReason(
   }
 
   return null;
+}
+
+/** `now` is null for a recorded fix, which has no age. */
+function keepOrDrop(state: FilterState, fix: KeptFix, now: number | null): FilterResult {
+  const rejected = rejectReason(state, fix, now);
+  if (rejected !== null) {
+    return { state, rejected };
+  }
+
+  return { state: { kept: [...state.kept, fix].slice(-MEDIAN_WINDOW) }, rejected: null };
 }
 
 /**
@@ -82,14 +93,15 @@ export function filterFix(state: FilterState, fix: Fix, now: number): FilterResu
   if (accuracy === null) {
     return { state, rejected: 'inaccurate' };
   }
-  const rejected = rejectReason(state, { speed, accuracy, timestamp }, now);
-  if (rejected !== null) {
-    return { state, rejected };
-  }
 
-  const kept = [...state.kept, { speed, accuracy, timestamp }];
+  return keepOrDrop(state, { speed, accuracy, timestamp }, now);
+}
 
-  return { state: { kept: kept.slice(-MEDIAN_WINDOW) }, rejected: null };
+/** The same rules for a fix read in a file (ADR 0027), without its age, and with an accuracy that can be unknown. */
+export function filterRecordedFix(state: FilterState, fix: KeptFix): FilterResult {
+  const { speed, accuracy, timestamp } = fix;
+
+  return keepOrDrop(state, { speed, accuracy, timestamp }, null);
 }
 
 /** Moving median of the kept fixes, in knots. Null before the first kept fix. */

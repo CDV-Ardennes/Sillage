@@ -20,7 +20,7 @@ erDiagram
         geography(Polygon,4326) polygon
     }
     speed_session {
-        uuid id PK "made by the phone"
+        uuid id PK "made by the phone, v7 for a measurement, v5 for an import"
         uuid user_id FK
         varchar(32) boat_type
         timestamptz(0) started_at
@@ -32,6 +32,7 @@ erDiagram
         jsonb fixes "time, latitude, longitude, speed (m/s), accuracy of each point"
         geography(LineString,4326) track "nullable, null with one point"
         boolean ranked "default true, false when the sailor took it out of the rankings"
+        varchar(16) source "default phone, file for an import"
     }
     speed_session_area_best {
         uuid session_id PK, FK
