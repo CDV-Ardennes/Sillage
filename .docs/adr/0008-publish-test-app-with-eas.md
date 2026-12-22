@@ -1,6 +1,6 @@
 # 0008. Publish the test app with EAS
 
-- Status: Accepted
+- Status: Accepted, trigger superseded by 0009
 - Date: 2026-12-22
 
 ## Context

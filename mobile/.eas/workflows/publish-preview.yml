@@ -1,15 +1,17 @@
-# Publishes the Android test app on Expo after each merge to main (ADR 0008).
+# Publishes the Android test app on Expo (ADR 0008).
 # Same native code as an existing build: over-the-air update.
 # New native code: new APK, to install from its link.
+# No push trigger: the mobile-publish job of GitHub Actions starts it (ADR 0009).
 name: Publish preview
 
 on:
-  push:
-    branches: ['main']
-    paths:
-      - 'mobile/**'
-      - '!**/*.md'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      message:
+        type: string
+        required: false
+        description: Message of the update
+        default: Manual run
 
 jobs:
   fingerprint:
@@ -45,3 +47,4 @@ jobs:
     params:
       channel: preview
       platform: android
+      message: ${{ inputs.message }}
