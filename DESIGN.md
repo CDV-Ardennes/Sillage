@@ -144,9 +144,9 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
+This file describes the Vitesse screen, the Carte screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
 
-The Expo starter is not part of the system: the Explorer tab, its greys (`text`, `background`, `backgroundElement`, `backgroundSelected`, `textSecondary`), its rounded cards, `Fonts`, `MaxContentWidth`, `ThemedText`, `ThemedView`, the app icon and the splash screen. Don't use them as a model.
+The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
 
 **Key Characteristics:**
 
@@ -158,7 +158,7 @@ The Expo starter is not part of the system: the Explorer tab, its greys (`text`,
 
 ## Colors
 
-Four flag colors and an ink, at full strength, with no tint and no transparency.
+Four flag colors and an ink, at full strength, with no tint and no transparency. The fill of a record area is the only exception: blue at 35%, so that the map stays readable under it.
 
 ### Primary
 
@@ -290,9 +290,9 @@ The large block of the screen. It always has the same place, and its content dep
 
 A yellow block without edge under the field, during a session only: « Meilleure sur 100 m », the value and « nœuds », in ink. The value is `—` until 100 m are covered. It keeps the width of `70,0`, so that the label doesn't move. With a large text size, the value goes under the label. Screen readers read one sentence, and are not told about each new best.
 
-### Button in the field
+### Button in the field (`FieldButton`)
 
-« Ouvrir les réglages », under the message of a refusal. It is a blue block without edge, at least 56 px high, with a white label. Pressed: ink. It is less high than the main action.
+« Ouvrir les réglages », under the message of a refusal, or « Réessayer » in the band of the map. It is a blue block without edge, at least 56 px high, with a white label. Pressed: ink. It is less high than the main action.
 
 ### Value (`Figure`)
 
@@ -307,6 +307,15 @@ The same custom bar on every system, instead of the native tabs. White, with tab
 - **Default:** ink icon and label, 2 px blue line at the top.
 - **Selected:** blue icon, blue bold label, and an 8 px blue band at the top. Over a blue screen, the tab looks open to the ground.
 - **Pressed:** `whitePressed`.
+
+### Map (`MapScreen`)
+
+The Carte screen: a pale map up to the edges, and a white band under it. The band is always there, so that the map only moves when a text needs more height.
+
+- **Area:** blue fill at 35%, 2 px blue outline. The outline of the selected area is 6 px, and the band gives its name: the color is never alone.
+- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area is in the Action style. The other texts are in the Signal style: « Touchez une zone pour voir son nom. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
+- **Position:** the dot of MapLibre, with its circle of accuracy.
+- **Web:** a white field on the blue ground, with a message.
 
 ### Publisher logo
 
@@ -342,4 +351,3 @@ These parts are decided. Their sizes and exact look are not, unless they are wri
 - **Don't** let a changing value move the elements around it.
 - **Don't** add a gauge, a stat card, or a drawn flag or rope.
 - **Don't** give a state by its color alone.
-- **Don't** use the greys or the components of the Expo starter in a new screen.

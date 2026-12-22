@@ -1,0 +1,43 @@
+import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+
+/** Web build: MapLibre React Native has no web version (ADR 0011). */
+export function MapScreen({ isFocused = true }: { isFocused?: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      {isFocused && <StatusBar style="light" />}
+      <View style={styles.field}>
+        <Text style={styles.message}>{t('map.screen.unsupported')}</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    alignItems: 'center',
+    padding: Spacing.four,
+    backgroundColor: Colors.blue,
+  },
+  field: {
+    flex: 1,
+    justifyContent: 'center',
+    width: '100%',
+    maxWidth: MaxFieldWidth,
+    padding: Spacing.four,
+    backgroundColor: Colors.white,
+  },
+  message: {
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 24,
+    lineHeight: 34,
+  },
+});

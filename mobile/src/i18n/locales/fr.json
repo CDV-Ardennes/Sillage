@@ -5,7 +5,7 @@
   },
   "tabs": {
     "speed": "Vitesse",
-    "explore": "Explorer"
+    "map": "Carte"
   },
   "speed": {
     "notification": {
@@ -31,31 +31,15 @@
       "starting": "Démarrage…"
     }
   },
-  "explore": {
-    "title": "Explorer",
-    "intro": "Cette application de démarrage contient des exemples\nde code pour vous aider à commencer.",
-    "expoDocumentation": "Documentation Expo",
-    "learnMore": "En savoir plus",
-    "routing": {
-      "title": "Routage par fichiers",
-      "screens": "Cette application a deux écrans : <code>src/app/index.tsx</code> et <code>src/app/explore.tsx</code>",
-      "layout": "Le fichier de mise en page <code>src/app/_layout.tsx</code> configure la navigation par onglets."
-    },
-    "platforms": {
-      "title": "Android, iOS et web",
-      "body": "Vous pouvez ouvrir ce projet sur Android, iOS et le web. Pour ouvrir la version web, appuyez sur <key>w</key> dans le terminal qui exécute ce projet."
-    },
-    "images": {
-      "title": "Images",
-      "body": "Pour les images statiques, utilisez les suffixes <code>@2x</code> et <code>@3x</code> afin de fournir des fichiers pour les différentes densités d’écran."
-    },
-    "colorSchemes": {
-      "title": "Composants clairs et sombres",
-      "body": "Ce modèle gère les modes clair et sombre. Le hook <code>useColorScheme()</code> donne le thème de couleurs actuel de l’utilisateur, pour adapter les couleurs de l’interface."
-    },
-    "animations": {
-      "title": "Animations",
-      "body": "Ce modèle contient un exemple de composant animé. Le composant <code>src/components/ui/collapsible.tsx</code> utilise la bibliothèque <code>react-native-reanimated</code> pour animer l’ouverture de cette section."
+  "map": {
+    "screen": {
+      "hint": "Touchez une zone pour voir son nom.",
+      "loading": "Chargement des zones…",
+      "error": "Les zones de record ne sont pas disponibles.",
+      "retry": "Réessayer",
+      "denied": "Autorisez l’accès à votre position pour la voir sur la carte.",
+      "openSettings": "Ouvrir les réglages",
+      "unsupported": "Carte disponible uniquement sur l’application mobile."
     }
   }
 }

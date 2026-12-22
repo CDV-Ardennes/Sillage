@@ -1,56 +1,32 @@
-# Welcome to your Expo app 👋
+# Sillage mobile app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Expo (React Native) app of Sillage. `AGENTS.md` describes its structure, its rules and its commands.
 
-## Get started
+## Run the app
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+The map and the background location are native code: the app needs a development build, not Expo Go.
 
 ```bash
-npm run reset-project
+npm install
+npx expo run:android # or run:ios
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Connect the app to a local API
 
-### Other setup steps
+The Carte tab reads the record areas from the API. `EXPO_PUBLIC_API_URL` gives its base URL. Without it, the map says that the areas aren't available.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+A phone doesn't trust the local TLS certificate, so the API must also answer in HTTP on the address of your computer (`192.168.1.10` in this example):
 
-## Learn more
+```bash
+# in api/
+SERVER_NAME="localhost, http://192.168.1.10" make up
+make reset # creates the areas
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Then, in `mobile/.env.local` (ignored by git):
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+EXPO_PUBLIC_API_URL=http://192.168.1.10
+```
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Restart `npx expo start` after a change of this file.
