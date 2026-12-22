@@ -10,8 +10,8 @@ Sillage measures the speed of sailors from GPS tracks, and ranks them in
 challenges and cups. This API stores the data and serves the mobile app
 (`../mobile/`). Read `../AGENTS.md` for the rules shared by the two apps.
 
-Stack: PHP 8.5 in Docker (`composer.json` allows >= 8.4, the CI tests 8.4 and
-8.5), Symfony 8.2, API Platform 5, Doctrine ORM 3, PostgreSQL 18 with PostGIS.
+Stack: PHP 8.5 in Docker and in the CI (`composer.json` allows >= 8.4),
+Symfony 8.2, API Platform 5, Doctrine ORM 3, PostgreSQL 18 with PostGIS.
 
 ## Architecture decisions
 
@@ -208,8 +208,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
 - `config/reference.php`, `config/bundles.php` and `config/preload.php` are
   managed by Symfony and excluded from Mago.
 - The CI (`../.github/workflows/ci.yml`) runs the same checks in separate jobs:
-  `api-quality` (Mago, Symfony linters, mapping), `api-tests` (PHPUnit on PHP
-  8.4 and 8.5 with a PostGIS service), `api-docker` (builds the dev and prod
+  `api-quality` (Mago, Symfony linters, mapping), `api-tests` (PHPUnit
+  with a PostGIS service), `api-docker` (builds the dev and prod
   images, on ARM64) and `api-helm` (checks the chart).
 
 ## Tests
