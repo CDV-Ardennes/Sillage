@@ -1,0 +1,37 @@
+# The migrations. Helm starts this hook once the new pods are ready, so the new web code runs on the old schema for a
+# few seconds, and the old code may still run on the new schema: each migration must stay compatible with the code of
+# the previous release (ADR 0016). When the Job fails, "helm upgrade --rollback-on-failure" rolls the release back, and
+# --all-or-nothing leaves the schema unchanged.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migrate
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    # The Job of the last release stays, with its logs, until the next one.
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "sillage.selectorLabels" "migrate" | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      {{- include "sillage.podSecurityContext" . | nindent 6 }}
+      containers:
+        - name: migrate
+          image: {{ include "sillage.image" . | quote }}
+          args: [ bin/console, doctrine:migrations:migrate, --no-interaction, --all-or-nothing ]
+          env:
+            {{- include "sillage.env" . | nindent 12 }}
+          {{- include "sillage.envFrom" . | nindent 10 }}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 384Mi

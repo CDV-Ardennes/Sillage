@@ -1,0 +1,17 @@
+# The environment that isn't secret. The deploy job of the CI writes the Secrets "sillage" and "sillage-backup".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sillage-config
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+data:
+  DEFAULT_URI: https://sillage.cdv-ardennes.fr
+  # TLS ends at Traefik. The app reads X-Forwarded-Proto from the cluster network, so that the URLs it generates use
+  # HTTPS.
+  SYMFONY_TRUSTED_PROXIES: private_ranges
+  # The mobile app isn't a browser and needs no CORS. No other site may call the API.
+  CORS_ALLOW_ORIGIN: ^https://sillage\.cdv-ardennes\.fr$
+  # Coupée, the SSO of the CDV Ardennes (ADR 0014).
+  OIDC_ISSUER: https://coupee.cdv-ardennes.fr/realms/coupee
+  OIDC_AUDIENCE: sillage

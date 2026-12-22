@@ -39,6 +39,8 @@ Key ADRs:
   profile of the sailor (`/api/me`).
 - `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
   the resources.
+- `0016-deployment-on-kubernetes.md`: production, the rules of the migrations, the
+  backups and how to restore them.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 
@@ -73,10 +75,22 @@ Key ADRs:
   `bin/console doctrine:migrations:diff --no-interaction`, then
   `doctrine:migrations:migrate`. Read the generated migration: remove what
   belongs to PostGIS, and give it a description. MakerBundle isn't installed.
+- **Each migration must work with the code of the previous release**, and the new
+  code must start on the old schema: production migrates while both run (ADR 0016).
 - There's no need to clear the cache in dev: the kernel rebuilds what changed,
   and the FrankenPHP worker restarts when a file changes.
 - When something fails, read `make logs` before changing code. Monolog and the
   profiler aren't installed.
+
+## Production
+
+https://sillage.cdv-ardennes.fr runs on the Kubernetes cluster of the club (ADR 0016).
+The Helm chart is in `.infra/helm/sillage`. A merge on `main` that changes `api/`
+deploys it. A new environment variable needs its value in
+`templates/configmap.yaml`, or, for a secret, in the environment `prod` of GitHub
+and in the job `api-deploy` of `../.github/workflows/ci.yml`. A new top-level
+directory that production needs goes in `.dockerignore`, which ignores everything by
+default.
 
 ## Planning a task
 
@@ -166,8 +180,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
   managed by Symfony and excluded from Mago.
 - The CI (`../.github/workflows/ci.yml`) runs the same checks in separate jobs:
   `api-quality` (Mago, Symfony linters, mapping), `api-tests` (PHPUnit on PHP
-  8.4 and 8.5 with a PostGIS service) and `api-docker` (builds the dev and prod
-  images).
+  8.4 and 8.5 with a PostGIS service), `api-docker` (builds the dev and prod
+  images, on ARM64) and `api-helm` (checks the chart).
 
 ## Tests
 

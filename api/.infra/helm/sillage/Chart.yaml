@@ -1,0 +1,8 @@
+apiVersion: v2
+name: sillage
+description: The API of Sillage, the sailing speed measurement app, on the cluster of CDV Ardennes.
+type: application
+version: 0.1.0
+home: https://github.com/CDV-Ardennes/Sillage
+sources:
+  - https://github.com/CDV-Ardennes/Sillage
