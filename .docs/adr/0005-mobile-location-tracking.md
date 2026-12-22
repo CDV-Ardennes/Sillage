@@ -1,6 +1,6 @@
 # 0005. Mobile location tracking for speed sessions
 
-- Status: Accepted
+- Status: Accepted, persistence superseded by 0020
 - Date: 2026-12-21
 
 ## Context

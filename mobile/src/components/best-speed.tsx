@@ -4,7 +4,7 @@ import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-n
 
 import { Figure, figureWidth } from '@/components/figure';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
-import { formatKnots, WIDEST_SPEED } from '@/speed/format';
+import { formatBest, WIDEST_SPEED } from '@/speed/format';
 
 /** Width of « Meilleure », so that the label breaks before the value has to go under it. */
 const LABEL_WIDTH = 88;
@@ -40,7 +40,7 @@ function BestContent({ speed, color, accessibilityLabel }: BestContentProps) {
 export function BestSpeed({ speedKn }: { speedKn: number | null }) {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
-  const speed = speedKn === null ? '—' : formatKnots(speedKn);
+  const speed = formatBest(speedKn);
   const accessibilityLabel =
     speedKn === null ? t('speed.screen.unknownBest100') : t('speed.screen.best100Label', { speed });
 

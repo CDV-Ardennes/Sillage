@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
+This file describes the Vitesse screen, the Sessions screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
 The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
 
@@ -171,11 +171,11 @@ Four flag colors and an ink, at full strength, with no tint and no transparency.
 
 ### Tertiary
 
-- **Yellow** (`yellow`): the best result, and nothing else. It is the block of the best speed over 100 m.
+- **Yellow** (`yellow`): the best result, and nothing else. It is the block of the best speed over 100 m, and of the 4 best speeds of a finished session.
 
 ### Neutral
 
-- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button.
+- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, and the selected boat type.
 - **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
 
 ### Contrast
@@ -259,7 +259,7 @@ Every block is a rectangle with square corners. The edges are 4 px, always white
 
 A block is full or hollow. A hollow block is the blue ground with a white edge.
 
-**The Hollow Block Rule.** Hollow means that nothing is measured yet, or that the button is busy. A full block holds the live value or a message, or answers to a tap.
+**The Hollow Block Rule.** Hollow means that nothing is measured yet, or that the button is busy or needs a choice first. A full block holds the live value or a message, or answers to a tap.
 
 A white fill that reaches the edge of a block covers this edge too. Side by side, a thin blue line shows between them.
 
@@ -275,6 +275,7 @@ A block as wide as the column, large enough for a wet thumb. There is one per sc
 - **White:** « Démarrer ». White block, ink label. Pressed: `whitePressed`.
 - **Red:** « Arrêter ». Red block, white label, white edge. Pressed: `redPressed`.
 - **Busy:** « Démarrage… ». The block is hollow, with a white label. It doesn't answer, and screen readers get the busy and disabled states.
+- **Disabled:** « Confirmer » before a choice. Hollow, like busy.
 - **Absent:** the web build can't measure, so it has no main action.
 
 ### Field (`SpeedField`)
@@ -334,13 +335,29 @@ A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge 
 
 The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 128 px wide, on a white block at the bottom left of a hollow field (Vitesse and login), with 8 px and 16 px of padding. It has blue and red parts, so it needs a white ground. Its colors are not colors of the system.
 
-### Not built yet
+### Boat choice (`BoatTypeChoice`)
 
-These parts are decided. Their sizes and exact look are not, unless they are written here.
+« Démarrer » opens « Votre support »: 10 equal cells in two columns, at least 64 px high, 8 px apart. They share the height of the screen, and scroll when it is too small.
 
-- **Boat choice (#5):** 10 large equal cells, the last choice selected, then « Confirmer ».
-- **Stop confirmation (#5):** « Continuer » and « Arrêter la session » replace « Arrêter » at the same place. The confirming button is away from the first tap. The measurement goes on.
-- **Result (#5):** the boat type, the duration and the 4 best speeds, `—` for a distance not reached, until « Terminé » or the next « Démarrer ».
+- **Cell:** white, 4 px white edge, ink label (semi-bold, 18/24). Pressed: `whitePressed`.
+- **Selected:** ink, with a white label and a check mark. The last choice on the phone is selected.
+- **Actions:** « Confirmer » is the main action. It is hollow until a cell is selected, which only happens before the first session. « Annuler » is a text at the right of the title, with a target of 48 px.
+
+### Stop confirmation
+
+« Arrêter » becomes two blocks, and the title says « La mesure continue ». « Continuer » (white) takes the exact place of « Arrêter », and « Arrêter la session » (red) is above it: a double tap never stops the session. The speed, the duration and the best stay on the screen.
+
+### Result (`SessionResult`)
+
+A white field in place of the live speed: the boat type (bold, 28/36), the duration (bold, 28), the best speeds, a sentence that says if the session is saved, and « Terminé » (`FieldButton`). « Démarrer » stays the main action.
+
+### Best speeds of a session (`BestSpeeds`)
+
+A yellow block with the 4 best speeds, `—` for a distance not reached. The result has them two by two (bold, 44, distance in 18/26). The list has them in one row (bold, 22, distance in 14/20), which wraps when the text is large. The unit is in the sentence above: « Meilleures vitesses, en nœuds ».
+
+### Sessions (`SessionsScreen`)
+
+A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, and the yellow row of its best speeds. The list has no action. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
 
 ## Do's and Don'ts
 

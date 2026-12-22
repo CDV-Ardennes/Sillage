@@ -1,0 +1,66 @@
+/** The local database (ADR 0020). Its tables are drawn in `.docs/mpd-mobile.mermaid`. */
+import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+
+const DATABASE_NAME = 'sillage.db';
+
+/**
+ * Step N takes the database from the version N to N + 1 (`PRAGMA user_version`).
+ * Never change a published step: add one.
+ */
+const MIGRATIONS: readonly string[] = [
+  `
+  CREATE TABLE speed_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    profile_id TEXT,
+    boat_type TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL,
+    best_100m REAL,
+    best_500m REAL,
+    best_1000m REAL,
+    best_1nm REAL
+  );
+  CREATE INDEX idx_speed_session_profile ON speed_session (profile_id, started_at);
+  CREATE TABLE fix (
+    session_id TEXT NOT NULL REFERENCES speed_session (id) ON DELETE CASCADE,
+    timestamp INTEGER NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    speed REAL NOT NULL,
+    accuracy REAL NOT NULL,
+    PRIMARY KEY (session_id, timestamp)
+  ) WITHOUT ROWID;
+  `,
+];
+
+let database: SQLiteDatabase | null = null;
+
+function migrate(db: SQLiteDatabase): void {
+  const row = db.getFirstSync<{ user_version: number }>('PRAGMA user_version');
+  const version = row?.user_version ?? 0;
+  MIGRATIONS.slice(version).forEach((step, index) => {
+    db.withTransactionSync(() => {
+      db.execSync(step);
+      db.execSync(`PRAGMA user_version = ${version + index + 1}`);
+    });
+  });
+}
+
+/** Opens the database on the first call. Throws when it can't be opened: the next call tries again. */
+export function getDatabase(): SQLiteDatabase {
+  if (database === null) {
+    const db = openDatabaseSync(DATABASE_NAME);
+    try {
+      db.execSync('PRAGMA journal_mode = WAL');
+      // Off by default in SQLite, for each connection.
+      db.execSync('PRAGMA foreign_keys = ON');
+      migrate(db);
+    } catch (error) {
+      db.closeSync();
+      throw error;
+    }
+    database = db;
+  }
+
+  return database;
+}

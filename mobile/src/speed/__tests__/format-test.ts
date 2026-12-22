@@ -1,4 +1,4 @@
-import { formatDuration, formatKnots } from '@/speed/format';
+import { formatBest, formatDateTime, formatDuration, formatKnots } from '@/speed/format';
 
 describe('formatKnots', () => {
   it.each([
@@ -13,6 +13,21 @@ describe('formatKnots', () => {
 
   it('shows a placeholder for an unknown speed', () => {
     expect(formatKnots(null)).toBe('–,–');
+  });
+});
+
+describe('formatBest', () => {
+  it('shows a dash for a distance that was not reached', () => {
+    expect(formatBest(null)).toBe('—');
+    expect(formatBest(6.46)).toBe('6,5');
+  });
+});
+
+describe('formatDateTime', () => {
+  it('gives the date and the time of the phone', () => {
+    const text = formatDateTime(new Date(2026, 11, 22, 14, 5).getTime());
+
+    expect(text).toMatch(/^22 décembre 2026\D+14:05$/);
   });
 });
 

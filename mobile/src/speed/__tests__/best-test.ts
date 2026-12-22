@@ -1,14 +1,19 @@
 import { BEST_DISTANCES_M } from '@/constants/best-speed';
 import { MS_TO_KN } from '@/constants/speed-filter';
-import { addFix, initialBestState, noBestSpeeds, type BestSpeeds } from '@/speed/best';
-import type { KeptFix } from '@/speed/filter';
+import {
+  addFix,
+  initialBestState,
+  noBestSpeeds,
+  type BestSpeeds,
+  type SpeedPoint,
+} from '@/speed/best';
 
 import { readFitFixes } from './fit';
 
 const T0 = 1_766_300_000_000;
 
 /** One fix per second, from `start` seconds after T0. */
-function everySecond(speeds: readonly number[], start = 0): KeptFix[] {
+function everySecond(speeds: readonly number[], start = 0): SpeedPoint[] {
   return speeds.map((speed, index) => ({ speed, timestamp: T0 + (start + index) * 1000 }));
 }
 
@@ -16,16 +21,16 @@ function constant(speed: number, count: number): number[] {
   return Array.from({ length: count }, () => speed);
 }
 
-function finalState(fixes: readonly KeptFix[]) {
+function finalState(fixes: readonly SpeedPoint[]) {
   return fixes.reduce(addFix, initialBestState);
 }
 
-function bestsOf(fixes: readonly KeptFix[]): BestSpeeds {
+function bestsOf(fixes: readonly SpeedPoint[]): BestSpeeds {
   return finalState(fixes).bests;
 }
 
 /** The definition of the issue, as written: every stretch without a gap, from every start. */
-function reference(fixes: readonly KeptFix[]): BestSpeeds {
+function reference(fixes: readonly SpeedPoint[]): BestSpeeds {
   const bests: Record<keyof BestSpeeds, number | null> = { ...noBestSpeeds };
   fixes.forEach((start, first) => {
     let meters = 0;
@@ -47,7 +52,7 @@ function reference(fixes: readonly KeptFix[]): BestSpeeds {
   return bests;
 }
 
-function expectToMatchReference(fixes: readonly KeptFix[]): void {
+function expectToMatchReference(fixes: readonly SpeedPoint[]): void {
   const bests = bestsOf(fixes);
   const expected = reference(fixes);
   for (const distance of BEST_DISTANCES_M) {
@@ -149,9 +154,9 @@ function random(seed: number): () => number {
 }
 
 /** A made-up session: runs of different speeds, gybes, noise, missed fixes and an irregular clock. */
-function syntheticTrack(seed: number, gapRate: number): KeptFix[] {
+function syntheticTrack(seed: number, gapRate: number): SpeedPoint[] {
   const next = random(seed);
-  const fixes: KeptFix[] = [];
+  const fixes: SpeedPoint[] = [];
   let timestamp = T0;
   let target = 8;
   let speed = 0;

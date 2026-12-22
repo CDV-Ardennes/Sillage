@@ -1,0 +1,27 @@
+/**
+ * Web build: no measurement, so nothing to save. Same API as `storage.ts`, without loading SQLite.
+ */
+import type { BoatType } from '@/sessions/boat-types';
+import type { SavedSessions } from '@/sessions/types';
+
+export const isStorageSupported = false;
+
+const noSessions: SavedSessions = { status: 'ready', sessions: [] };
+
+export function subscribeToSavedSessions(): () => void {
+  return () => {};
+}
+
+export function getSavedSessions(): SavedSessions {
+  return noSessions;
+}
+
+export function saveSession(): void {}
+
+export function deleteSessionsOf(): void {}
+
+export function getLastBoatType(): BoatType | null {
+  return null;
+}
+
+export function setLastBoatType(): void {}

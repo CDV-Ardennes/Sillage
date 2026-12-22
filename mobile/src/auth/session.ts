@@ -28,7 +28,13 @@ import {
   renameProfile,
   type Profile,
 } from '@/profile/profile';
-import { getSessionSnapshot, stopSession, subscribeToSession } from '@/speed/session';
+import { deleteSessionsOf } from '@/sessions/storage';
+import {
+  dismissResult,
+  getSessionSnapshot,
+  stopSession,
+  subscribeToSession,
+} from '@/speed/session';
 
 export type AuthState =
   /** No login: the web version, or a build without API. */
@@ -74,20 +80,28 @@ function isMeasuring(): boolean {
   return status === 'starting' || status === 'tracking';
 }
 
-/** Another screen must not replace « Arrêter » on the water: it waits for the end of the measurement. */
-function afterMeasurement(action: () => void): void {
+/** The speed screen shows a measurement, or the result that the sailor hasn't closed yet. */
+function isSpeedScreenNeeded(): boolean {
+  return isMeasuring() || getSessionSnapshot().result !== null;
+}
+
+/**
+ * Another screen must not replace « Arrêter » on the water, nor the result: it waits until the sailor has
+ * closed the result.
+ */
+function afterSession(action: () => void): void {
   const current = login;
   const run = () => {
     if (login === current) {
       action();
     }
   };
-  if (!isMeasuring()) {
+  if (!isSpeedScreenNeeded()) {
     run();
     return;
   }
   const unsubscribe = subscribeToSession(() => {
-    if (!isMeasuring()) {
+    if (!isSpeedScreenNeeded()) {
       unsubscribe();
       run();
     }
@@ -112,11 +126,13 @@ async function forget(): Promise<void> {
   await deleteTokens();
   await storeProfile(null);
   login += 1;
+  // The next sailor of this phone must not see it.
+  dismissResult();
   setState({ status: 'loggedOut' });
 }
 
 setLoginExpiredListener(() => {
-  afterMeasurement(() => {
+  afterSession(() => {
     forget().catch(() => setState({ status: 'loggedOut' }));
   });
 });
@@ -150,7 +166,7 @@ async function loadCurrentProfile(): Promise<void> {
     if (profile !== null) {
       setProfile(profile, current);
     } else if (login === current) {
-      afterMeasurement(askNickname);
+      afterSession(askNickname);
     }
   } catch (error) {
     // The listener above handles an expired login.
@@ -222,15 +238,22 @@ export async function changeNickname(nickname: string): Promise<void> {
   } catch (error) {
     // The profile was deleted on another phone.
     if (error instanceof ApiError && error.status === 404) {
-      afterMeasurement(askNickname);
+      afterSession(askNickname);
       return;
     }
     throw error;
   }
 }
 
-/** Deletes the profile and its data, then logs out. The Coupée account stays. */
+/** Deletes the profile and its data, on the API and on this phone, then logs out. The Coupée account stays. */
 export async function deleteAccount(): Promise<void> {
+  const profileId = state.status === 'loggedIn' ? state.profile.id : null;
   await deleteProfile();
+  if (isMeasuring()) {
+    await stopSession();
+  }
+  if (profileId !== null) {
+    deleteSessionsOf(profileId);
+  }
   await logOut();
 }

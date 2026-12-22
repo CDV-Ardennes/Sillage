@@ -1,0 +1,149 @@
+/**
+ * The sessions saved on the phone (ADR 0020), an external store like the speed session.
+ *
+ * The calls are synchronous: a session is written in one go when it stops, and nothing can run in the middle
+ * of its transaction.
+ */
+import { getRandomBytes } from 'expo-crypto';
+import KeyValueStore from 'expo-sqlite/kv-store';
+
+import { isBoatType, type BoatType } from '@/sessions/boat-types';
+import { getDatabase } from '@/sessions/database';
+import type { NewSession, SavedSession, SavedSessions, TrackPoint } from '@/sessions/types';
+import { UUID_RANDOM_BYTES, uuidV7 } from '@/sessions/uuid';
+
+export const isStorageSupported = true;
+
+const LAST_BOAT_TYPE_KEY = 'last-boat-type';
+
+type SessionRow = {
+  id: string;
+  profile_id: string | null;
+  boat_type: string;
+  started_at: number;
+  ended_at: number;
+  best_100m: number | null;
+  best_500m: number | null;
+  best_1000m: number | null;
+  best_1nm: number | null;
+};
+
+/** The last list that was read, until the next write. */
+let cache: { profileId: string | null; saved: SavedSessions } | null = null;
+const listeners = new Set<() => void>();
+
+function publish(): void {
+  cache = null;
+  listeners.forEach((listener) => listener());
+}
+
+export function subscribeToSavedSessions(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function toSession(row: SessionRow): SavedSession {
+  return {
+    id: row.id,
+    profileId: row.profile_id,
+    boatType: isBoatType(row.boat_type) ? row.boat_type : 'other',
+    startedAt: row.started_at,
+    endedAt: row.ended_at,
+    bests: {
+      100: row.best_100m,
+      500: row.best_500m,
+      1000: row.best_1000m,
+      1852: row.best_1nm,
+    },
+  };
+}
+
+function readSessions(profileId: string | null): SavedSessions {
+  try {
+    const rows = getDatabase().getAllSync<SessionRow>(
+      // `IS` also finds the sessions without a sailor.
+      'SELECT * FROM speed_session WHERE profile_id IS ? ORDER BY started_at DESC, id DESC',
+      [profileId],
+    );
+
+    return { status: 'ready', sessions: rows.map(toSession) };
+  } catch {
+    return { status: 'error' };
+  }
+}
+
+/** The sessions of a sailor, the newest first. Null: those recorded without login. */
+export function getSavedSessions(profileId: string | null): SavedSessions {
+  if (cache === null || cache.profileId !== profileId) {
+    cache = { profileId, saved: readSessions(profileId) };
+  }
+
+  return cache.saved;
+}
+
+/** Writes the session with its whole track, or nothing. Throws when it fails. */
+export function saveSession(session: NewSession, track: readonly TrackPoint[]): void {
+  const id = uuidV7(session.startedAt, getRandomBytes(UUID_RANDOM_BYTES));
+  const { bests } = session;
+  const points = track.map((point) => [
+    point.timestamp,
+    point.latitude,
+    point.longitude,
+    point.speed,
+    point.accuracy,
+  ]);
+  const db = getDatabase();
+
+  db.withTransactionSync(() => {
+    db.runSync(
+      `INSERT INTO speed_session
+        (id, profile_id, boat_type, started_at, ended_at, best_100m, best_500m, best_1000m, best_1nm)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        session.profileId,
+        session.boatType,
+        session.startedAt,
+        session.endedAt,
+        bests[100],
+        bests[500],
+        bests[1000],
+        bests[1852],
+      ],
+    );
+    // One call for the thousands of points of a session, instead of one per point.
+    db.runSync(
+      `INSERT INTO fix (session_id, timestamp, latitude, longitude, speed, accuracy)
+        SELECT ?, value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4 FROM json_each(?)`,
+      [id, JSON.stringify(points)],
+    );
+  });
+  publish();
+}
+
+/** Deletes the sessions of a sailor and their tracks. Throws when it fails. */
+export function deleteSessionsOf(profileId: string): void {
+  getDatabase().runSync('DELETE FROM speed_session WHERE profile_id = ?', [profileId]);
+  publish();
+}
+
+/** The boat type of the last start on this phone, null before the first one. */
+export function getLastBoatType(): BoatType | null {
+  try {
+    const stored = KeyValueStore.getItemSync(LAST_BOAT_TYPE_KEY);
+
+    return isBoatType(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setLastBoatType(boatType: BoatType): void {
+  try {
+    KeyValueStore.setItemSync(LAST_BOAT_TYPE_KEY, boatType);
+  } catch {
+    // Only a shortcut for the next start: the session doesn't depend on it.
+  }
+}

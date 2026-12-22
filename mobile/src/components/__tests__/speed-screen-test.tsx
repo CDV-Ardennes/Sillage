@@ -3,9 +3,12 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { AccessibilityInfo, Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { SessionsScreen } from '@/components/sessions-screen';
 import { SpeedScreen, SpeedView } from '@/components/speed-screen';
+import { setKeyValue } from '@/sessions/__tests__/sqlite-mock';
+import { setLastBoatType } from '@/sessions/storage';
 import { location, resetLocationMock, taskExecutor } from '@/speed/__tests__/location-mock';
-import { stopSession } from '@/speed/session';
+import { dismissResult, getSessionSnapshot, stopSession } from '@/speed/session';
 
 jest.mock(
   'expo-location',
@@ -16,6 +19,21 @@ jest.mock(
   () => jest.requireActual('@/speed/__tests__/location-mock').mockTaskManager,
 );
 
+jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
+jest.mock(
+  'expo-sqlite/kv-store',
+  () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockKeyValueStore,
+);
+jest.mock(
+  'expo-secure-store',
+  () => jest.requireActual('@/auth/__tests__/coupee-mock').mockSecureStore,
+);
+jest.mock(
+  'expo-web-browser',
+  () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser,
+);
+jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
+
 jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual('react-native-reanimated'),
   __esModule: true,
@@ -23,6 +41,28 @@ jest.mock('react-native-reanimated', () => ({
   useReducedMotion: jest.fn(() => false),
 }));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+
+async function press(name: string): Promise<void> {
+  await fireEvent.press(await screen.findByRole('button', { name }));
+}
+
+/** Démarrer, a boat type, Confirmer. */
+async function start(boatType = 'Windfoil'): Promise<void> {
+  await press('Démarrer');
+  await fireEvent.press(screen.getByRole('radio', { name: boatType }));
+  await press('Confirmer');
+}
+
+/** What the tests of `SpeedView` don't look at. */
+const view = {
+  step: { name: 'none' },
+  result: null,
+  onStep: jest.fn(),
+  onChoose: jest.fn(),
+  onStart: jest.fn(),
+  onStop: jest.fn(),
+  onCloseResult: jest.fn(),
+} as const;
 
 async function receive(...speeds: number[]): Promise<void> {
   const now = Date.now();
@@ -42,6 +82,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await act(() => stopSession());
+  await act(() => dismissResult());
   jest.useRealTimers();
 });
 
@@ -58,7 +99,7 @@ describe('SpeedScreen', () => {
   it('measures the speed between start and stop', async () => {
     await render(<SpeedScreen />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
     expect(await screen.findByRole('button', { name: 'Arrêter' })).toBeOnTheScreen();
     expect(screen.getByText('Recherche du signal GPS…')).toBeOnTheScreen();
     expect(screen.getByLabelText('Vitesse inconnue')).toBeOnTheScreen();
@@ -68,8 +109,10 @@ describe('SpeedScreen', () => {
     expect(screen.getByLabelText('6,4 nœuds')).toBeOnTheScreen();
     expect(screen.queryByText('Recherche du signal GPS…')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Arrêter' }));
+    await press('Arrêter');
+    await press('Arrêter la session');
     expect(await screen.findByRole('button', { name: 'Démarrer' })).toBeOnTheScreen();
+    await press('Terminé');
     expect(screen.getByText('Prêt à mesurer')).toBeOnTheScreen();
   });
 
@@ -79,7 +122,7 @@ describe('SpeedScreen', () => {
     await render(<SpeedScreen />);
     expect(screen.queryByText(/Meilleure/)).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
     await screen.findByRole('button', { name: 'Arrêter' });
     expect(screen.getAllByLabelText(unknown)[0]).toBeOnTheScreen();
     expect(screen.getByText('—')).toBeOnTheScreen();
@@ -90,10 +133,89 @@ describe('SpeedScreen', () => {
     expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen();
     expect(screen.getByTestId('best-flash', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByText(/500|1000|1852|NM/)).toBeNull();
+  });
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Arrêter' }));
-    await screen.findByRole('button', { name: 'Démarrer' });
-    expect(screen.queryByText(/Meilleure/)).toBeNull();
+  it('asks for the boat type before the first session of the phone', async () => {
+    setKeyValue('last-boat-type', null);
+    await render(<SpeedScreen />);
+    await press('Démarrer');
+
+    expect(screen.getAllByRole('radio')).toHaveLength(10);
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled();
+
+    await press('Annuler');
+    expect(screen.getByText('Prêt à mesurer')).toBeOnTheScreen();
+    expect(getSessionSnapshot().status).toBe('idle');
+  });
+
+  it('starts with the last choice in one tap', async () => {
+    setLastBoatType('dinghy_double');
+    await render(<SpeedScreen />);
+    await press('Démarrer');
+
+    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('Dériveur double');
+    await press('Confirmer');
+    expect(await screen.findByRole('button', { name: 'Arrêter' })).toBeOnTheScreen();
+  });
+
+  it('never stops on a double tap', async () => {
+    await render(<SpeedScreen />);
+    await start();
+    await receive(3);
+
+    await press('Arrêter');
+    expect(screen.getByRole('button', { name: 'Arrêter la session' })).toBeOnTheScreen();
+    expect(screen.getByLabelText('5,8 nœuds')).toBeOnTheScreen();
+    // The second tap lands on the last block of the screen.
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.at(-1)).toHaveAccessibleName('Continuer');
+    await fireEvent.press(buttons[buttons.length - 1]);
+
+    expect(screen.getByRole('button', { name: 'Arrêter' })).toBeOnTheScreen();
+    expect(getSessionSnapshot().status).toBe('tracking');
+  });
+
+  it('shows the result until the next start, then the session is in the list', async () => {
+    await render(<SpeedScreen />);
+    await start('Quillard de sport');
+    // 600 m at 5 m/s.
+    await receive(...Array.from({ length: 121 }, () => 5));
+    await press('Arrêter');
+    await press('Arrêter la session');
+
+    expect(await screen.findByText('Session terminée')).toBeOnTheScreen();
+    expect(screen.getByText('Quillard de sport')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Durée 0:00')).toBeOnTheScreen();
+    expect(screen.getByText('Session enregistrée sur ce téléphone.')).toBeOnTheScreen();
+    const bests = [
+      'Meilleure vitesse sur 100\u00a0m\u00a0: 9,7 nœuds',
+      'Meilleure vitesse sur 500\u00a0m\u00a0: 9,7 nœuds',
+      'Meilleure vitesse sur 1\u202f000\u00a0m\u00a0: distance non atteinte',
+      'Meilleure vitesse sur 1\u00a0mille\u00a0: distance non atteinte',
+    ];
+    bests.forEach((label) => expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen());
+    expect(screen.getAllByText('—')).toHaveLength(2);
+
+    await start();
+    expect(await screen.findByRole('button', { name: 'Arrêter' })).toBeOnTheScreen();
+    expect(screen.queryByText('Session terminée')).toBeNull();
+
+    await screen.unmount();
+    await render(<SessionsScreen />);
+    expect(screen.getAllByText('Quillard de sport')).toHaveLength(1);
+    bests.forEach((label) => expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen());
+  });
+
+  it('says that a session without a valid point is not saved', async () => {
+    await render(<SpeedScreen />);
+    await start();
+    await press('Arrêter');
+    await press('Arrêter la session');
+
+    expect(
+      await screen.findByText('Aucun point GPS valide\u00a0: la session n’est pas enregistrée.'),
+    ).toBeOnTheScreen();
   });
 
   it('does not flash the best with reduced motion', async () => {
@@ -105,8 +227,7 @@ describe('SpeedScreen', () => {
         best100Kn={9.7}
         elapsedMs={0}
         isSupported
-        onStart={jest.fn()}
-        onStop={jest.fn()}
+        {...view}
       />,
     );
 
@@ -118,7 +239,7 @@ describe('SpeedScreen', () => {
   it('hides a speed older than 5 s', async () => {
     jest.useFakeTimers();
     await render(<SpeedScreen />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
     await receive(3);
 
     await act(() => jest.advanceTimersByTime(5000));
@@ -135,7 +256,7 @@ describe('SpeedScreen', () => {
     resetLocationMock({ granted: false });
     await render(<SpeedScreen />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
 
     expect(
       await screen.findByText('Autorisez l’accès à votre position pour mesurer la vitesse.'),
@@ -149,7 +270,7 @@ describe('SpeedScreen', () => {
   it('lets the screen sleep when another tab is shown', async () => {
     await render(<SpeedScreen isFocused={false} />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
 
     expect(await screen.findByRole('button', { name: 'Arrêter' })).toBeOnTheScreen();
     expect(useKeepAwake).not.toHaveBeenCalled();
@@ -159,7 +280,7 @@ describe('SpeedScreen', () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
     await render(<SpeedScreen />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await start();
     await screen.findByRole('button', { name: 'Arrêter' });
     expect(announce).toHaveBeenLastCalledWith('Recherche du signal GPS…');
 
@@ -175,8 +296,7 @@ describe('SpeedScreen', () => {
         best100Kn={null}
         elapsedMs={0}
         isSupported
-        onStart={jest.fn()}
-        onStop={jest.fn()}
+        {...view}
       />,
     );
 
@@ -191,8 +311,7 @@ describe('SpeedScreen', () => {
         best100Kn={null}
         elapsedMs={0}
         isSupported={false}
-        onStart={jest.fn()}
-        onStop={jest.fn()}
+        {...view}
       />,
     );
 

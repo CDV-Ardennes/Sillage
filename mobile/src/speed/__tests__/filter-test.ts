@@ -34,7 +34,7 @@ describe('filterFix', () => {
     const { state, rejected } = filterFix(initialFilterState, fix(0, 3), T0);
 
     expect(rejected).toBeNull();
-    expect(state.kept).toEqual([{ speed: 3, timestamp: T0 }]);
+    expect(state.kept).toEqual([{ speed: 3, accuracy: 5, timestamp: T0 }]);
   });
 
   it.each([

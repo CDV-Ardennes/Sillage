@@ -1,18 +1,21 @@
 /**
- * Speed tracking session: GPS updates through a background location task, filtered, kept in memory only.
+ * Speed tracking session: GPS updates through a background location task, filtered, kept in memory until the
+ * stop, then saved on the phone.
  *
  * Imported from the root layout so that the task is defined at launch (required by expo-task-manager).
- * See ADR 0005.
+ * See ADR 0005 and 0020.
  */
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 import i18n from '@/i18n';
+import { saveSession, setLastBoatType } from '@/sessions/storage';
+import type { TrackPoint } from '@/sessions/types';
 
 import { addFix, initialBestState } from './best';
 import { filterFix, filteredSpeedKn, initialFilterState, lastKeptAt, type Fix } from './filter';
-import { idleSession, type SessionState } from './types';
+import { idleSession, type SessionOutcome, type SessionSetup, type SessionState } from './types';
 
 export const SPEED_TASK = 'sillage-speed-tracking';
 
@@ -37,6 +40,10 @@ function locationTaskOptions(): Location.LocationTaskOptions {
 let session: SessionState = idleSession;
 let filter = initialFilterState;
 let best = initialBestState;
+/** Set at the start of the running session. */
+let setup: SessionSetup | null = null;
+/** Every fix kept by the filter since the start. */
+let track: TrackPoint[] = [];
 const listeners = new Set<() => void>();
 
 function setSession(next: SessionState): void {
@@ -66,7 +73,8 @@ async function stopLocationUpdates(): Promise<void> {
 }
 
 function toFix({ coords, timestamp }: Location.LocationObject): Fix {
-  return { speed: coords.speed, accuracy: coords.accuracy, timestamp };
+  // iOS gives fractions of a millisecond. Rounded before the filter, which drops two fixes at the same time.
+  return { speed: coords.speed, accuracy: coords.accuracy, timestamp: Math.round(timestamp) };
 }
 
 /** Feeds a batch of locations through the filter and publishes the new speed and bests. */
@@ -77,6 +85,8 @@ export function handleLocations(locations: readonly Location.LocationObject[], n
     const kept = next === filter ? undefined : next.kept.at(-1);
     if (kept !== undefined) {
       best = addFix(best, kept);
+      const { latitude, longitude } = location.coords;
+      track.push({ ...kept, latitude, longitude });
     }
     filter = next;
   }
@@ -129,10 +139,13 @@ async function requestNotificationPermission(): Promise<void> {
  * Requests the "while in use" location permission only, and on Android 13+ the notification
  * permission for the foreground service notification.
  */
-export async function startSession(): Promise<void> {
+export async function startSession(chosen: SessionSetup): Promise<void> {
   if (isActive()) {
     return;
   }
+  setLastBoatType(chosen.boatType);
+  setup = chosen;
+  track = [];
   filter = initialFilterState;
   best = initialBestState;
   setSession({ ...idleSession, status: 'starting' });
@@ -145,6 +158,11 @@ export async function startSession(): Promise<void> {
     }
     await requestNotificationPermission();
     await Location.startLocationUpdatesAsync(SPEED_TASK, locationTaskOptions());
+    if (session.status !== 'starting') {
+      // Stopped meanwhile, by a logout.
+      await stopSessionUpdates();
+      return;
+    }
     setSession({ ...session, status: 'tracking', startedAt: Date.now() });
   } catch {
     setSession({ ...idleSession, status: 'error' });
@@ -156,15 +174,49 @@ async function stopSessionUpdates(): Promise<void> {
   try {
     await stopLocationUpdates();
   } catch {
-    setSession({ ...idleSession, status: 'error', bests: session.bests });
+    setSession({ ...idleSession, status: 'error' });
   }
 }
 
-/** Stops the session. Only the best speeds are kept, in memory, until the next start. */
+function save(chosen: SessionSetup, startedAt: number, endedAt: number): SessionOutcome {
+  if (track.length === 0) {
+    return 'empty';
+  }
+  try {
+    saveSession({ ...chosen, startedAt, endedAt, bests: session.bests }, track);
+
+    return 'saved';
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Stops the session, saves it on the phone and publishes its result. */
 export async function stopSession(): Promise<void> {
+  const { startedAt, bests } = session;
+  let { result } = session;
+  if (setup !== null && startedAt !== null) {
+    const endedAt = Date.now();
+    result = {
+      boatType: setup.boatType,
+      durationMs: Math.max(0, endedAt - startedAt),
+      bests,
+      outcome: save(setup, startedAt, endedAt),
+    };
+  }
+  setup = null;
+  track = [];
   filter = initialFilterState;
-  setSession({ ...idleSession, bests: session.bests });
-  await stopSessionUpdates();
+  setSession({ ...idleSession, result });
+  // After a failure, the task stops the updates when it receives the next one.
+  await stopLocationUpdates().catch(() => {});
+}
+
+/** The sailor has read the result. */
+export function dismissResult(): void {
+  if (session.result !== null) {
+    setSession({ ...session, result: null });
+  }
 }
 
 // A fresh JS runtime has no session: updates still registered come from a killed app,

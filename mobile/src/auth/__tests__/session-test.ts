@@ -1,6 +1,14 @@
 import type * as Session from '@/auth/session';
+import { mockKeyValueStore, mockSqlite, resetSqlite } from '@/sessions/__tests__/sqlite-mock';
+import type * as Storage from '@/sessions/storage';
 import type * as SpeedSession from '@/speed/session';
-import { mockLocation, mockTaskManager, resetLocationMock } from '@/speed/__tests__/location-mock';
+import {
+  location,
+  mockLocation,
+  mockTaskManager,
+  resetLocationMock,
+  taskExecutor,
+} from '@/speed/__tests__/location-mock';
 
 import {
   mockCrypto,
@@ -18,15 +26,19 @@ jest.mock('expo-web-browser', () => mockWebBrowser);
 jest.mock('expo-crypto', () => mockCrypto);
 jest.mock('expo-location', () => mockLocation);
 jest.mock('expo-task-manager', () => mockTaskManager);
+jest.mock('expo-sqlite', () => mockSqlite);
+jest.mock('expo-sqlite/kv-store', () => mockKeyValueStore);
 
 let session: typeof Session;
 let speed: typeof SpeedSession;
+let storage: typeof Storage;
 
 /** A launch of the app: the memory is empty, the store of the phone stays. */
 function launch(): void {
   jest.isolateModules(() => {
     session = jest.requireActual('@/auth/session');
     speed = jest.requireActual('@/speed/session');
+    storage = jest.requireActual('@/sessions/storage');
   });
 }
 
@@ -34,11 +46,22 @@ function apiRequests(): string[] {
   return servers.requests.filter((request) => request.includes('/api/'));
 }
 
+/** A measurement with one valid point. */
+async function measure(profileId: string | null): Promise<void> {
+  await speed.startSession({ boatType: 'windsurf', profileId });
+  await taskExecutor()({
+    data: { locations: [location(3)] },
+    error: null,
+    executionInfo: { eventId: '1', taskName: 'sillage-speed-tracking' },
+  });
+}
+
 const camille = { status: 'loggedIn', profile: { id: '019b', nickname: 'Camille' } };
 
 beforeEach(() => {
   resetLocationMock();
   resetServers();
+  resetSqlite();
   launch();
 });
 
@@ -263,11 +286,14 @@ describe('logout', () => {
     expect(session.getAuthSnapshot()).toEqual({ status: 'loggedOut' });
   });
 
-  it('stops the measurement', async () => {
-    await speed.startSession();
+  it('stops the measurement and saves it, without a result for the next sailor', async () => {
+    await measure('019b');
     await session.logOut();
 
-    expect(speed.getSessionSnapshot().status).toBe('idle');
+    expect(speed.getSessionSnapshot()).toMatchObject({ status: 'idle', result: null });
+    expect(storage.getSavedSessions('019b')).toMatchObject({
+      sessions: [{ boatType: 'windsurf' }],
+    });
   });
 
   it('ignores an answer that comes after it', async () => {
@@ -305,6 +331,18 @@ describe('profile', () => {
     expect(session.getAuthSnapshot()).toEqual({ status: 'loggedOut' });
   });
 
+  it('is deleted with the sessions of the sailor on this phone, and no others', async () => {
+    await measure('019c');
+    await speed.stopSession();
+    await measure('019b');
+    await speed.stopSession();
+    await measure('019b');
+    await session.deleteAccount();
+
+    expect(storage.getSavedSessions('019b')).toEqual({ status: 'ready', sessions: [] });
+    expect(storage.getSavedSessions('019c')).toMatchObject({ sessions: [{ profileId: '019c' }] });
+  });
+
   it('stays when the deletion fails', async () => {
     servers.isOnline = false;
     await expect(session.deleteAccount()).rejects.toThrow();
@@ -314,11 +352,11 @@ describe('profile', () => {
 });
 
 describe('on the water', () => {
-  it('waits for the end of the measurement to ask for a login', async () => {
+  it('waits until the result is closed to ask for a login', async () => {
     rememberLogin('Camille');
     servers.isOnline = false;
     await session.restoreAuth();
-    await speed.startSession();
+    await speed.startSession({ boatType: 'windsurf', profileId: '019b' });
 
     servers.isOnline = true;
     servers.sessions.clear();
@@ -326,6 +364,10 @@ describe('on the water', () => {
     expect(session.getAuthSnapshot()).toEqual(camille);
 
     await speed.stopSession();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(session.getAuthSnapshot()).toEqual(camille);
+
+    speed.dismissResult();
     await new Promise((resolve) => setImmediate(resolve));
     expect(session.getAuthSnapshot()).toEqual({ status: 'loggedOut' });
   });

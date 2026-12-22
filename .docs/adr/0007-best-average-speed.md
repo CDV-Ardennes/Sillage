@@ -1,6 +1,6 @@
 # 0007. Best average speed over reference distances
 
-- Status: Accepted
+- Status: Accepted, life of the bests superseded by 0020
 - Date: 2026-12-22
 
 ## Context

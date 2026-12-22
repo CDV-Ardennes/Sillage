@@ -19,6 +19,7 @@ export type Fix = {
 
 export type KeptFix = {
   speed: number;
+  accuracy: number;
   timestamp: number;
 };
 
@@ -39,14 +40,13 @@ export const initialFilterState: FilterState = { kept: [] };
 
 function rejectReason(
   state: FilterState,
-  speed: number,
-  { accuracy, timestamp }: Fix,
+  { speed, accuracy, timestamp }: KeptFix,
   now: number,
 ): RejectReason | null {
   if (speed < 0) {
     return 'no-speed';
   }
-  if (accuracy === null || accuracy > MAX_ACCURACY_M) {
+  if (accuracy > MAX_ACCURACY_M) {
     return 'inaccurate';
   }
   if (speed * MS_TO_KN > MAX_SPEED_KN) {
@@ -75,15 +75,19 @@ function rejectReason(
  * A dropped fix leaves the state unchanged (same object).
  */
 export function filterFix(state: FilterState, fix: Fix, now: number): FilterResult {
-  if (fix.speed === null) {
+  const { speed, accuracy, timestamp } = fix;
+  if (speed === null) {
     return { state, rejected: 'no-speed' };
   }
-  const rejected = rejectReason(state, fix.speed, fix, now);
+  if (accuracy === null) {
+    return { state, rejected: 'inaccurate' };
+  }
+  const rejected = rejectReason(state, { speed, accuracy, timestamp }, now);
   if (rejected !== null) {
     return { state, rejected };
   }
 
-  const kept = [...state.kept, { speed: fix.speed, timestamp: fix.timestamp }];
+  const kept = [...state.kept, { speed, accuracy, timestamp }];
 
   return { state: { kept: kept.slice(-MEDIAN_WINDOW) }, rejected: null };
 }

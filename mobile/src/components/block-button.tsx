@@ -8,24 +8,36 @@ type BlockButtonProps = {
   tone: 'white' | 'red';
   /** The action is running: the block is hollow and doesn't answer. */
   busy?: boolean;
+  /** Something is missing before the action: the block is hollow and doesn't answer. */
+  disabled?: boolean;
   onPress: () => void;
 };
 
 /** The main action of a screen on the blue ground: a full-width block, large enough for a wet thumb. */
-export function BlockButton({ label, tone, busy = false, onPress }: BlockButtonProps) {
+export function BlockButton({
+  label,
+  tone,
+  busy = false,
+  disabled = false,
+  onPress,
+}: BlockButtonProps) {
+  const isHollow = busy || disabled;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: busy, busy }}
-      disabled={busy}
+      accessibilityState={{ disabled: isHollow, busy }}
+      disabled={isHollow}
       onPress={onPress}
       style={({ pressed }) => [
         styles.block,
         tone === 'red' ? styles.red : styles.white,
         pressed && (tone === 'red' ? styles.redPressed : styles.whitePressed),
-        busy && styles.busy,
+        isHollow && styles.hollow,
       ]}>
-      <Text style={[styles.label, (tone === 'red' || busy) && styles.labelOnColor]}>{label}</Text>
+      <Text style={[styles.label, (tone === 'red' || isHollow) && styles.labelOnColor]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -53,7 +65,7 @@ const styles = StyleSheet.create({
   redPressed: {
     backgroundColor: Colors.redPressed,
   },
-  busy: {
+  hollow: {
     backgroundColor: Colors.blue,
   },
   label: {

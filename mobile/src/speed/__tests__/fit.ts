@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { KeptFix } from '@/speed/filter';
+import type { SpeedPoint } from '@/speed/best';
 
 /** FIT times start on 1989-12-31T00:00:00Z. */
 const FIT_EPOCH_S = 631_065_600;
@@ -26,11 +26,11 @@ type Definition = {
  */
 
 /** The speeds recorded by the watch in `fixtures/<name>.fit`, in m/s. Points without a speed are left out. */
-export function readFitFixes(name: string): KeptFix[] {
+export function readFitFixes(name: string): SpeedPoint[] {
   const bytes = readFileSync(join(__dirname, 'fixtures', `${name}.fit`));
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const definitions = new Map<number, Definition>();
-  const fixes: KeptFix[] = [];
+  const fixes: SpeedPoint[] = [];
   let offset = view.getUint8(0);
   const end = offset + view.getUint32(4, true);
 
