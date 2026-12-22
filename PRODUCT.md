@@ -65,7 +65,7 @@ Undecided: the role of the web build beyond a secondary target, and how a record
 - Name: Sillage.
 - The CDV Voile Ardennes logo appears in the app, as the publisher (`mobile/assets/images/cdv-voile-ardennes.png`, drawn from the SVG of the Bosco repository). It needs a white ground.
 - The visual identity is the signal flags (ADR 0006, `DESIGN.md`).
-- Sillage has no logo of its own yet. The app icon and the splash screen still come from the Expo starter and are not commitments.
+- The logo of Sillage is a white square field with the wake of a boat cut out of it, on the blue of the app (`mobile/assets/images/logo.svg`, `DESIGN.md`). It is also the app icon.
 
 ## Evidence on Hand
 

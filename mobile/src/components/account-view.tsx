@@ -6,7 +6,8 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 
 type AccountViewProps = {
-  title: string;
+  /** A text, or an element with its own `heading`. */
+  title: ReactNode;
   /** `hollow` holds no message and no input. */
   field: 'white' | 'hollow';
   /** The main action, always in reach under the field. */
@@ -38,9 +39,13 @@ export function AccountView({
           keyboardShouldPersistTaps="handled"
           style={styles.scroll}
           contentContainerStyle={styles.content}>
-          <Text style={styles.title} role="heading">
-            {title}
-          </Text>
+          {typeof title === 'string' ? (
+            <Text style={styles.title} role="heading">
+              {title}
+            </Text>
+          ) : (
+            title
+          )}
           <View style={[styles.field, field === 'white' ? styles.white : styles.hollow]}>
             {children}
           </View>

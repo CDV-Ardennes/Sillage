@@ -6,12 +6,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex">
         <title>{% block title %}{% endblock %} | Sillage</title>
-        <link rel="icon" href="{{ asset('cdv-voile-ardennes.png') }}">
+        <link rel="icon" href="{{ asset('sillage-icon.png') }}">
         <link rel="stylesheet" href="{{ asset('admin/message.css') }}">
     </head>
     <body>
         <main>
-            <img src="{{ asset('cdv-voile-ardennes.png') }}" alt="" width="96" height="96">
+            <img src="{{ asset('sillage.svg') }}" alt="" width="72" height="72">
             <h1>{{ block('title') }}</h1>
             {% block body %}{% endblock %}
         </main>
