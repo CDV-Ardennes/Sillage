@@ -16,7 +16,8 @@ supersedes the old one, and set the status of the old one to
 | 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) | Accepted |
 | 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted |
-| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted |
+| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted, trigger superseded by 0009 |
+| 0009 | [Start publishing from GitHub Actions](0009-start-publishing-from-github-actions.md) | Accepted |
 
 ## Format
 

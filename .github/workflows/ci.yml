@@ -172,3 +172,63 @@ jobs:
 
       - name: Jest
         run: npm run test:ci
+
+  # Starts the EAS workflow that builds or updates the Android test app (ADR 0009).
+  mobile-publish:
+    name: Mobile / Publish on Expo
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [mobile-quality, mobile-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Compares with the last successful run, not with the previous push: a
+      # cancelled or failed run must not hide a change that was never published.
+      - name: Look for app changes since the last successful run
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" && git diff --quiet "$base" HEAD -- . ':(exclude,glob)**/*.md'; then
+            echo "No app change since $base: nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the Expo token
+        if: steps.changes.outputs.publish
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::The EXPO_TOKEN secret is missing: see .docs/adr/0009-start-publishing-from-github-actions.md"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.changes.outputs.publish
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - if: steps.changes.outputs.publish
+        run: npm ci
+
+      # Without --ref, the CLI uploads the project: Expo doesn't read the repository.
+      - name: Start the EAS workflow
+        if: steps.changes.outputs.publish
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          message=$(git log -1 --format='%h %s')
+          npx --yes eas-cli@28.5.0 workflow:run .eas/workflows/publish-preview.yml --non-interactive -F "message=$message" < /dev/null
