@@ -16,7 +16,7 @@ supersedes the old one, and set the status of the old one to
 | 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) | Accepted |
 | 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted |
-| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted, trigger superseded by 0009, amended by 0018 |
+| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted, trigger superseded by 0009, amended by 0018 and 0019 |
 | 0009 | [Start publishing from GitHub Actions](0009-start-publishing-from-github-actions.md) | Accepted, amended by 0015 |
 | 0010 | [Record areas: PostGIS type and GeoJSON](0010-record-areas-geojson.md) | Accepted, public access superseded by 0014, production data by 0016 |
 | 0011 | [Mobile map: MapLibre and OpenFreeMap](0011-mobile-map.md) | Accepted |
@@ -27,6 +27,7 @@ supersedes the old one, and set the status of the old one to
 | 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) (amends 0010) | Accepted, backups suspended by 0017 |
 | 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted |
 | 0018 | [Keep the APK of the test app in a GitHub release](0018-test-app-on-github-releases.md) (amends 0008) | Accepted |
+| 0019 | [Build the test app for arm64 only, with a cache](0019-faster-android-builds.md) (amends 0008) | Accepted |
 
 ## Format
 

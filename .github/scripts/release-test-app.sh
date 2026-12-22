@@ -31,7 +31,7 @@ curl -fsSL --retry 3 -o "$dir/$apk" "$apk_url"
 unzip -tqq "$dir/$apk"
 
 cat > "$dir/notes.md" <<EOF
-L’application de test de Sillage, pour Android.
+L’application de test de Sillage, pour les téléphones Android 64 bits.
 
 1. Téléchargez \`$apk\` ci-dessous sur le téléphone, puis ouvrez-le.
 2. Android demande l’autorisation d’installer l’application : acceptez.
