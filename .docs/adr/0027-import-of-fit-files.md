@@ -1,6 +1,6 @@
 # 0027. Import of FIT files
 
-- Status: Accepted (amends 0020 and 0021)
+- Status: Accepted (amends 0020 and 0021), amended by 0028
 - Date: 2026-12-22
 
 ## Context

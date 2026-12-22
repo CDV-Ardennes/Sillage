@@ -11,6 +11,7 @@ import '@/i18n';
 import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth-gate';
 import { SplashOverlay } from '@/components/splash-overlay';
+import { startGarminSync } from '@/garmin/sync';
 import { startUploads } from '@/sessions/upload';
 // Defines the speed tracking task at launch (expo-task-manager requirement).
 import '@/speed/session';
@@ -21,6 +22,7 @@ export default function TabLayout() {
   const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
 
   useEffect(() => startUploads(), []);
+  useEffect(() => startGarminSync(), []);
 
   // The splash screen stays until the overlay is laid out. Without the fonts, the system font is used.
   if (!fontsLoaded && fontsError === null) {

@@ -29,3 +29,5 @@ services:
 when@test:
     services:
         App\Tests\Support\FakeOidcProvider: ~
+        App\Tests\Support\FakeWeb:
+            autowire: true

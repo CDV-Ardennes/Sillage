@@ -51,6 +51,8 @@ const MIGRATIONS: readonly string[] = [
   DROP TABLE fix;
   ALTER TABLE new_fix RENAME TO fix;
   `,
+  // Model of the watch, for the sessions of Garmin (ADR 0028).
+  'ALTER TABLE speed_session ADD COLUMN device TEXT',
 ];
 
 let database: SQLiteDatabase | null = null;

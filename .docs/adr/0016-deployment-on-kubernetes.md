@@ -1,6 +1,6 @@
 # 0016. Deployment on Kubernetes with Helm
 
-- Status: Accepted, backups suspended by 0017
+- Status: Accepted, backups suspended by 0017, amended by 0028
 - Date: 2026-12-22
 
 ## Context

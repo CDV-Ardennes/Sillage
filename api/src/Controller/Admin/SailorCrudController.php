@@ -5,14 +5,20 @@ declare(strict_types=1);
 namespace App\Controller\Admin;
 
 use App\Entity\User;
+use App\Garmin\Disconnector;
+use App\Garmin\GarminUnavailableException;
 use App\Repository\SpeedSessionRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\HttpFoundation\Response;
 
 use function Symfony\Component\String\u;
 use function Symfony\Component\Translation\t;
@@ -27,6 +33,7 @@ final class SailorCrudController extends AbstractCrudController
 {
     public function __construct(
         private readonly SpeedSessionRepository $sessions,
+        private readonly Disconnector $disconnector,
     ) {}
 
     #[\Override]
@@ -77,5 +84,25 @@ final class SailorCrudController extends AbstractCrudController
             ->hideOnForm()
             ->setSortable(false)
             ->formatValue(fn(mixed $value, User $user): int => $this->sessions->countOf($user));
+    }
+
+    /** Garmin must know that the sailor is deleted. When it doesn't answer, the profile stays (ADR 0028). */
+    #[\Override]
+    public function delete(AdminContext $context): KeyValueStore|Response
+    {
+        try {
+            return parent::delete($context);
+        } catch (GarminUnavailableException) {
+            $this->addFlash('danger', t('admin.sailor.garmin_unavailable'));
+
+            return $this->redirectToRoute('admin_sailor_index');
+        }
+    }
+
+    #[\Override]
+    public function deleteEntity(EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        $this->disconnector->disconnect($entityInstance);
+        parent::deleteEntity($entityManager, $entityInstance);
     }
 }

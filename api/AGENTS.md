@@ -45,6 +45,8 @@ Key ADRs:
   `0026-admins-by-email.md`: who can open it.
 - `0025-courses.md`: the courses, the definition of a run (`src/Course`), and the command
   `app:course-times:compute`.
+- `0028-import-from-garmin.md`: the connection to Garmin and its notifications (`src/Garmin`), and
+  the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
   There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -231,6 +233,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
     request. `ProfileTestCase` sends requests to `/api/me`;
   - `AdminTestCase` opens the admin, in a transaction that is rolled back.
     `FakeOidcProvider::logIn()` goes through the whole login with Coupée;
+  - `GarminTestCase` connects sailors to `FakeGarmin` and sends its notifications. `FakeWeb` gives each
+    HTTP request of the API to the fake of Coupée or of Garmin;
   - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
     calling real APIs;
   - `ClockSensitiveTrait::mockTime()` to control the time.

@@ -327,6 +327,7 @@ Login, nickname, missing profile and Profil use the column of the Vitesse screen
 
 - **Login:** the logo and the name in place of the title, then a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
 - **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
+- **Garmin:** a part of the Profil field, with its title (bold, 28/36), « Connecté » (bold, 20/28) or a sentence, and « Connecter Garmin » or « Déconnecter Garmin » (`FieldButton`).
 - **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
 - **Error:** ink text in the Secondary action style.
 
@@ -381,7 +382,9 @@ A session already sent has a line for each course that it completed: the name (s
 
 A session that is sent and has a best speed or a time on a course has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
 
-« Importer » (`TextButton`) is at the right of the title. It is absent without a login, during a measurement and on web. An imported session has « Importée » under its date.
+« Importer » (`TextButton`) is at the right of the title. It is absent without a login, during a measurement and on web. An imported session has « Importée » under its date, or « Garmin, fenix 8 » when it comes from Garmin.
+
+A sailor connected to Garmin has a block under the title (`GarminLine`): « Activités Garmin à importer : 3 » (`FieldButton` with a 4 px white edge, because it is on the blue ground), only when there are some, then « Synchroniser » (`TextButton`). A failure is a white sentence under it, only when the sailor has asked. « Afficher les activités ignorées » (`TextButton`) is next to « Synchroniser » when nothing else is offered.
 
 ### Import (`ImportView`)
 
@@ -392,6 +395,7 @@ It takes the place of the Sessions screen, with « Annuler » (`TextButton`) at 
 - **Checkbox:** a 32 px square with a 4 px ink edge, ink with a white check mark when it is ticked. The whole block answers to the tap. A ticked session has its own « Support : … » (`TextButton`) under it.
 - **Not possible:** no checkbox, and the reason in ink (bold, 18/26). A refused file has its name in place of the session.
 - **Action:** « Importer (3) », outside the scrolling part. It is hollow without a ticked session, without a boat type and during a measurement, which a sentence explains.
+- **Garmin:** the same list for the activities of Garmin, with another title and another sentence. « Afficher les activités ignorées » (`TextButton`) is above the sessions. Without any tick, the action is « Ignorer (3) ».
 - **Result:** a white field with the number of sessions (Action), and « Terminé » as the main action.
 
 ### Records (`RecordsScreen`)

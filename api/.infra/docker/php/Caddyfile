@@ -21,6 +21,9 @@
 		}
 	}
 
+	# These URLs hold the secret of the notifications of Garmin, and the codes of its logins (ADR 0028).
+	log_skip /garmin/*
+
 	root /app/public
 	encode zstd br gzip
 
