@@ -5,3 +5,8 @@ This nickname is already used.: Ce pseudo est déjà utilisé.
 The session must end after its start.: La session doit se terminer après son début.
 A GPS point of the session is not valid.: Un point GPS de la session n’est pas valide.
 The GPS points of the session must be in time order.: Les points GPS de la session doivent être dans l’ordre du temps.
+The outline must be a GeoJSON polygon.: Le contour doit être un polygone GeoJSON.
+'The outline must be a single line, without a hole.': Le contour doit être un seul polygone, sans trou.
+'The outline must have at least 3 points, and end at its first point.': Le contour doit avoir au moins 3 points, et se terminer sur son premier point.
+A point of the outline is not on the globe.: 'Un point du contour est hors du globe : la longitude va de -180 à 180, et la latitude de -90 à 90.'
+The sides of the outline must not cross or touch each other.: Les côtés du contour ne doivent ni se croiser ni se toucher.

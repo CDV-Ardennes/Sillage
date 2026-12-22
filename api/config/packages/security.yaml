@@ -1,15 +1,24 @@
 # yaml-language-server: $schema=../schema.json
 security:
+    providers:
+        # The people who log in to the admin (ADR 0024).
+        admin_users:
+            id: App\Security\AdminUserProvider
+        # A user made of the claims of the token, for the API. With a single provider, Symfony would use admin_users there.
+        token_claims:
+            oidc: ~
+
     firewalls:
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
-        # The mobile app sends an access token of Coupée, the SSO of the CDV Ardennes (ADR 0014). There is no user
-        # provider: a person who has no profile yet is authenticated too, and can create it.
+        # The mobile app sends an access token of Coupée, the SSO of the CDV Ardennes (ADR 0014). The
+        # user comes from the token only: a person who has no profile yet is authenticated too, and can create it.
         api:
             pattern: ^/api
             stateless: true
+            provider: token_claims
             access_token:
                 token_handler:
                     oidc:
@@ -22,6 +31,28 @@ security:
                         allowed_time_drift: 10
                         # Keycloak gives the type "JWT" to its access tokens. Its ID tokens have another audience.
                         enforce_at_jwt_type: false
+        # The admins log in with Coupée in their browser, and have a session (ADR 0024). /oidc/check is the redirect URI
+        # of the client "sillage" in Coupée.
+        admin:
+            pattern: ^/(admin|oidc)(/|$)
+            provider: admin_users
+            access_denied_handler: App\Security\RefusalPage
+            oidc_login:
+                provider_uri: '%env(OIDC_ISSUER)%'
+                client_id: '%env(OIDC_CLIENT_ID)%'
+                client_authentication:
+                    client_secret_basic: '%env(OIDC_CLIENT_SECRET)%'
+                check_path: /oidc/check
+                default_target_path: admin
+                failure_path: admin_login_failed
+                allowed_time_drift: 10
+                # The logout ends the session of Coupée too. Without it, Coupée logs the same person in again.
+                enable_end_session: true
+                post_logout_redirect_path: admin
+            logout:
+                path: /admin/deconnexion
+                target: admin
+                enable_csrf: true
 
     # Note: Only the *first* matching rule is applied
     access_control:
@@ -29,3 +60,6 @@ security:
         - { path: ^/api(/|/index(\.\w+)?|\.\w+)?$, roles: PUBLIC_ACCESS }
         - { path: ^/api/(docs(\.\w+)?$|contexts/|errors/|validation_errors/), roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        # The route of the dev login exists in dev only.
+        - { path: ^/admin/(connexion/echec$|_dev/connexion/), roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }

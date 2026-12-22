@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use App\Validator\Nickname;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
@@ -31,7 +32,9 @@ class User
     #[ORM\Column(length: 255)]
     public private(set) string $coupeeSubject;
 
+    /** The API checks the nickname in its DTOs. This constraint is for the admin, which validates the entity. */
     #[ORM\Column(length: 24)]
+    #[Nickname]
     public private(set) string $nickname;
 
     /** Longer than the nickname: the lowercase of some letters has two characters. */
@@ -40,6 +43,10 @@ class User
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     public private(set) \DateTimeImmutable $createdAt;
+
+    /** Opens the admin (ADR 0024). Never sent nor accepted by the API. */
+    #[ORM\Column(options: ['default' => false])]
+    public private(set) bool $isAdmin = false;
 
     public function __construct(string $coupeeSubject, string $nickname)
     {
@@ -53,6 +60,16 @@ class User
     {
         $this->nickname = $nickname;
         $this->nicknameCanonical = self::canonicalize($nickname);
+    }
+
+    public function grantAdmin(): void
+    {
+        $this->isAdmin = true;
+    }
+
+    public function revokeAdmin(): void
+    {
+        $this->isAdmin = false;
     }
 
     /** Two nicknames with the same canonical form are the same for the sailors. */

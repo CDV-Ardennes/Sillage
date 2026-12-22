@@ -1,6 +1,6 @@
 # 0023. Rankings
 
-- Status: Accepted (amends 0021 and 0022)
+- Status: Accepted (amends 0021 and 0022), amended by 0024
 - Date: 2026-12-22
 
 ## Context

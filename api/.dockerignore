@@ -3,8 +3,10 @@
 
 # And explicitly include the following files and directories
 !.infra/docker
+!assets
 !bin
 !config
+!importmap.php
 !public
 !src
 !templates
@@ -14,3 +16,6 @@
 !symfony.lock
 
 .infra/docker/tls
+
+# importmap:install downloads the packages during the build.
+assets/vendor

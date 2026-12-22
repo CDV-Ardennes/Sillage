@@ -5,26 +5,23 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Repository\RecordAreaRepository;
-use App\Repository\SpeedSessionAreaBestRepository;
-use App\Repository\SpeedSessionRepository;
-use App\Speed\AreaBestWriter;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Speed\AreaBestUpdater;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Uid\Uuid;
 
-/** An upload computes its own best speeds. This command is for the sessions that were there before (ADR 0023). */
+/**
+ * An upload computes its own best speeds, and the admin those of the area that it saves (ADR 0024). This command is for
+ * the sessions that both missed (ADR 0023).
+ */
 #[AsCommand('app:area-bests:compute', 'Compute the missing best speeds of the sessions in the record areas')]
 final readonly class ComputeAreaBestsCommand
 {
     public function __construct(
         private RecordAreaRepository $areas,
-        private SpeedSessionRepository $sessions,
-        private SpeedSessionAreaBestRepository $areaBests,
-        private AreaBestWriter $writer,
-        private EntityManagerInterface $entityManager,
+        private AreaBestUpdater $areaBests,
     ) {}
 
     public function __invoke(
@@ -33,28 +30,18 @@ final readonly class ComputeAreaBestsCommand
         ?string $area = null,
     ): int {
         if (null !== $area) {
-            if (!Uuid::isValid($area) || null === $this->areas->find($area)) {
+            $recordArea = Uuid::isValid($area) ? $this->areas->find($area) : null;
+            if (null === $recordArea) {
                 $io->error('There is no area with this identifier.');
 
                 return Command::FAILURE;
             }
 
-            $this->areaBests->deleteOfArea(Uuid::fromString($area));
+            $this->areaBests->forget($recordArea);
         }
 
-        $ids = $this->areaBests->findIncompleteSessions();
-        foreach ($io->progressIterate($ids) as $id) {
-            $session = $this->sessions->find($id);
-            // Deleted with its profile since the list was read.
-            if (null !== $session) {
-                $this->writer->write($session);
-            }
-
-            // A session has thousands of points: only one stays in memory.
-            $this->entityManager->clear();
-        }
-
-        $io->success(\sprintf('%d session(s) computed.', \count($ids)));
+        $count = $this->areaBests->computeMissing($io->progressIterate(...));
+        $io->success(\sprintf('%d session(s) computed.', $count));
 
         return Command::SUCCESS;
     }

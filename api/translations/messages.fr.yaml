@@ -1,1 +1,39 @@
-# The texts that the API sends to the mobile app, with dotted keys grouped by feature (ADR 0004).
+# The texts that the API sends to the mobile app, and those of the admin, with dotted keys grouped by feature
+# (ADR 0004).
+admin:
+    area:
+        singular: Zone
+        plural: Zones
+        new: Ajouter une zone
+        name: Nom
+        outline: Contour
+        delete_confirmation: 'Supprimer la zone « %name% » ? Ses records sont supprimés aussi. Les sessions restent.'
+    sailor:
+        singular: Marin
+        plural: Marins
+        nickname: Pseudo
+        created_at: Créé le
+        sessions: Sessions
+        is_admin: Administrateur
+        is_admin_help: Un administrateur gère les zones et les marins, et donne l’accès à d’autres marins.
+        own_access_help: Vous ne pouvez pas retirer votre propre accès. Un autre administrateur peut le faire.
+        delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
+    outline:
+        help: 'Touchez la carte pour poser les points, puis touchez le premier point pour fermer le contour. Ensuite, faites glisser un point pour le déplacer, ou un point intermédiaire pour en ajouter un. Pour supprimer un point : clic droit, ou appui long sur un écran tactile.'
+        redraw: Effacer et redessiner
+        geojson: GeoJSON
+        geojson_help: Vous pouvez aussi coller un contour ici. Il apparaît sur la carte.
+        unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut un seul polygone GeoJSON, sans trou.
+        no_map: La carte n’est pas disponible. Vous pouvez coller un contour GeoJSON.
+        map: Carte du contour
+        zoom_in: Zoom avant
+        zoom_out: Zoom arrière
+        attribution: Afficher ou masquer les sources de la carte
+    refused:
+        title: Accès refusé
+        text: Votre compte n’a pas accès à l’administration de Sillage. Un administrateur peut vous donner l’accès, une fois votre profil créé dans l’application.
+        logout: Se déconnecter
+    login_failed:
+        title: Connexion impossible
+        text: La connexion avec Coupée n’a pas abouti.
+        retry: Réessayer

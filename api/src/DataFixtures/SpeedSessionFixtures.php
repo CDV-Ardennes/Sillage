@@ -15,8 +15,8 @@ use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\Uid\UuidV7;
 
 /**
- * Made-up sailors and sessions, so that the rankings of a dev database aren't empty. Nobody can log in as one of these
- * sailors: their subject isn't one of Coupée.
+ * Made-up sailors and sessions, so that the rankings of a dev database aren't empty. Their subject isn't one of
+ * Coupée: only App\Controller\Admin\DevLoginController logs them in, in the dev environment. Camille opens the admin.
  */
 final class SpeedSessionFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -45,6 +45,7 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
     public function load(ObjectManager $manager): void
     {
         $camille = $this->sailor($manager, 'Camille');
+        $camille->grantAdmin();
         $dominique = $this->sailor($manager, 'Dominique');
         $alix = $this->sailor($manager, 'Alix');
 
