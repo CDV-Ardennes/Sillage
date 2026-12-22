@@ -1,4 +1,4 @@
-# The environment that isn't secret. The deploy job of the CI writes the Secrets "sillage" and "sillage-backup".
+# The environment that isn't secret. The deploy job of the CI writes the Secret "sillage".
 apiVersion: v1
 kind: ConfigMap
 metadata:

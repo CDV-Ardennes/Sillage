@@ -39,8 +39,8 @@ Key ADRs:
   profile of the sailor (`/api/me`).
 - `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
   the resources.
-- `0016-deployment-on-kubernetes.md`: production, the rules of the migrations, the
-  backups and how to restore them.
+- `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
+  There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 
