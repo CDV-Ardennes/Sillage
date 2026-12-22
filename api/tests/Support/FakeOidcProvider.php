@@ -10,30 +10,83 @@ use Jose\Component\KeyManagement\JWKFactory;
 use Jose\Component\Signature\Algorithm\RS256;
 use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
 /**
- * Stands for Coupée, the SSO of the CDV Ardennes (ADR 0014). It signs its access tokens with a key made for the test
+ * Stands for Coupée, the SSO of the CDV Ardennes (ADR 0014, 0024). It signs its tokens with a key made for the test
  * run. In the test environment, it answers to every HTTP request of the API (config/packages/http_client.yaml).
  */
 final class FakeOidcProvider
 {
     public const string ISSUER = 'https://sso.test/realms/test';
 
+    private const string ENDPOINT = self::ISSUER . '/protocol/openid-connect';
+
     private static ?JWK $key = null;
+
+    /** The person who logs in to the admin, and the nonce of their login. */
+    private string $subject = '';
+    private string $nonce = '';
 
     public function __invoke(string $method, string $url): MockResponse
     {
         return match ($url) {
             self::ISSUER . '/.well-known/openid-configuration' => self::json([
                 'issuer' => self::ISSUER,
-                'jwks_uri' => self::ISSUER . '/protocol/openid-connect/certs',
+                'authorization_endpoint' => self::ENDPOINT . '/auth',
+                'token_endpoint' => self::ENDPOINT . '/token',
+                'userinfo_endpoint' => self::ENDPOINT . '/userinfo',
+                'jwks_uri' => self::ENDPOINT . '/certs',
+                'end_session_endpoint' => self::ENDPOINT . '/logout',
+                'response_types_supported' => ['code'],
+                'subject_types_supported' => ['public'],
+                'id_token_signing_alg_values_supported' => ['RS256'],
             ]),
-            self::ISSUER . '/protocol/openid-connect/certs' => self::json([
+            self::ENDPOINT . '/certs' => self::json([
                 'keys' => [self::key()->toPublic()->all()],
             ]),
+            self::ENDPOINT . '/token' => self::json([
+                'access_token' => self::accessToken($this->subject),
+                'token_type' => 'Bearer',
+                'expires_in' => 300,
+                'id_token' => self::accessToken($this->subject, [
+                    'aud' => 'sillage',
+                    'azp' => 'sillage',
+                    'nonce' => $this->nonce,
+                ]),
+            ]),
+            self::ENDPOINT . '/userinfo' => self::json(['sub' => $this->subject]),
             default => throw new \LogicException(\sprintf('Unexpected request: %s %s', $method, $url)),
         };
+    }
+
+    /**
+     * Opens the admin without a session, then comes back from Coupée as this person. The client must keep its kernel
+     * (disableReboot), which holds this fake.
+     */
+    public function logIn(KernelBrowser $client, string $subject): void
+    {
+        $client->request('GET', '/admin');
+        $query = self::authorizationQuery($client);
+        $this->subject = $subject;
+        $this->nonce = $query['nonce'];
+
+        $client->request('GET', '/oidc/check', ['state' => $query['state'], 'code' => 'code']);
+    }
+
+    /** @return array<array-key, string> the query of the authorization request that the last response redirects to */
+    public static function authorizationQuery(KernelBrowser $client): array
+    {
+        $location = $client->getResponse()->headers->get('Location') ?? '';
+        if (!str_starts_with($location, self::ENDPOINT . '/auth?')) {
+            throw new \LogicException(\sprintf('The response redirects to "%s", not to Coupée.', $location));
+        }
+
+        $query = [];
+        parse_str((string) parse_url($location, \PHP_URL_QUERY), $query);
+
+        return array_filter($query, \is_string(...));
     }
 
     /**

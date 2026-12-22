@@ -7,6 +7,7 @@ erDiagram
         varchar(24) nickname
         varchar(48) nickname_canonical UK
         timestamptz(0) created_at
+        boolean is_admin "default false, opens the admin"
     }
     record_area {
         uuid id PK

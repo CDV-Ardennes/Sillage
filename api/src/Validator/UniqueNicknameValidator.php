@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Validator;
 
+use App\Entity\User;
 use App\Repository\UserRepository;
 use App\State\CurrentUser;
 use Symfony\Component\Validator\Constraint;
@@ -34,8 +35,11 @@ final class UniqueNicknameValidator extends ConstraintValidator
         }
 
         $owner = $this->users->findOneByNickname($value);
-        // Sailors can change the case of their own nickname.
-        if (null === $owner || $owner->coupeeSubject === $this->currentUser->subject()) {
+        // The admin validates the profile of a sailor. The API validates a DTO, for the person who sends the request.
+        $validated = $this->context->getObject();
+        $subject = $validated instanceof User ? $validated->coupeeSubject : $this->currentUser->subject();
+        // The case of a nickname can change.
+        if (null === $owner || $owner->coupeeSubject === $subject) {
             return;
         }
 

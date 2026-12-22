@@ -1,0 +1,8 @@
+{% extends 'admin/_message.html.twig' %}
+
+{% block title %}{{ 'admin.refused.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p>{{ 'admin.refused.text'|trans }}</p>
+    <a class="button" href="{{ logout_path('admin') }}">{{ 'admin.refused.logout'|trans }}</a>
+{% endblock %}

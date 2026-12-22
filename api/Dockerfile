@@ -83,5 +83,6 @@ RUN mkdir -p var/cache var/log; \
     composer dump-autoload --optimize --no-dev --classmap-authoritative; \
     composer dump-env prod; \
     composer run-script --no-dev post-install-cmd; \
+    php bin/console asset-map:compile; \
     chmod +x bin/console; \
     sync

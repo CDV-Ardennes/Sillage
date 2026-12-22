@@ -1,0 +1,4 @@
+# yaml-language-server: $schema=../schema.json
+# The components of EasyAdmin. The bundle has no default for this directory.
+twig_component:
+    anonymous_template_directory: 'components/'

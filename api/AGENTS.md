@@ -41,6 +41,7 @@ Key ADRs:
   the resources.
 - `0023-rankings.md`: the rankings, the best speeds in each area (`src/Speed`), and
   the command `app:area-bests:compute`.
+- `0024-admin.md`: the admin (EasyAdmin), its login, and the map of the outlines.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
   There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -70,6 +71,9 @@ Key ADRs:
   docker compose exec php bin/console <command>
   ```
 
+- The admin is on https://localhost/admin. `/admin/_dev/connexion/Camille` logs in the
+  admin of the fixtures, without Coupée. Another nickname shows the refusal page.
+  The login with Coupée needs `OIDC_CLIENT_SECRET` in `.env.local`.
 - Xdebug is off. Start the containers with `XDEBUG_MODE=debug make up` to use
   it. PCOV gives the coverage: `docker compose exec -T php bin/phpunit
   --coverage-text`.
@@ -128,6 +132,21 @@ default.
 - The mobile app consumes this API. A change to a resource, a field or an
   operation is a contract change: check the mobile code that uses it, and
   update it in the same change.
+
+## Admin
+
+The admin is in `src/Controller/Admin` (ADR 0024). Its labels are translation keys
+under `admin.`.
+
+- Entities have no public setter. A form field writes with the option `setter`, which
+  calls a method of the entity. The constraints of the forms are on the entities.
+- A rule on what an admin can do is a voter (`App\Security\SailorVoter`), given to
+  `setPermission()`. `displayIf()` only hides a button.
+- The JavaScript is in `assets/`, delivered by AssetMapper. `importmap.php` pins the
+  packages: `bin/console importmap:require`, and `--no-esm` for MapLibre. There is no
+  Node. Try a change of the map in a browser: no test runs the JavaScript.
+- An entry of AssetMapper goes in `configureAssets()` of the CRUD controller: the forms
+  of EasyAdmin don't load the entry of a field.
 
 ## Translations
 
@@ -206,6 +225,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
 - These helpers replace a lot of setup code:
   - `FakeOidcProvider::accessToken('subject')` for the `auth_bearer` option of a
     request. `ProfileTestCase` sends requests to `/api/me`;
+  - `AdminTestCase` opens the admin, in a transaction that is rolled back.
+    `FakeOidcProvider::logIn()` goes through the whole login with Coupée;
   - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
     calling real APIs;
   - `ClockSensitiveTrait::mockTime()` to control the time.

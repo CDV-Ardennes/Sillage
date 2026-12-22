@@ -1,0 +1,8 @@
+{% extends 'admin/_message.html.twig' %}
+
+{% block title %}{{ 'admin.login_failed.title'|trans }}{% endblock %}
+
+{% block body %}
+    <p>{{ 'admin.login_failed.text'|trans }}</p>
+    <a class="button" href="{{ path('admin') }}">{{ 'admin.login_failed.retry'|trans }}</a>
+{% endblock %}

@@ -10,7 +10,7 @@ Monorepo layout. Each app has its own agent file with its stack, commands and qu
 
 | Path | What | Agent file | Quality gate |
 | --- | --- | --- | --- |
-| `api/` | Symfony 8.2 + API Platform 5 + PostGIS, in Docker Compose | [`api/AGENTS.md`](api/AGENTS.md) | `make qa` (Mago fmt/lint/analyze + Symfony linters + PHPUnit + Doctrine mapping) |
+| `api/` | Symfony 8.2 + API Platform 5 + PostGIS, and the admin (EasyAdmin), in Docker Compose | [`api/AGENTS.md`](api/AGENTS.md) | `make qa` (Mago fmt/lint/analyze + Symfony linters + PHPUnit + Doctrine mapping) |
 | `mobile/` | Expo SDK 58 / React Native app, TypeScript | [`mobile/AGENTS.md`](mobile/AGENTS.md) | `npm run check` (Prettier + ESLint expo + tsc + Jest) |
 | `.docs/` | ADRs and data model | n/a | n/a |
 
