@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 
 import { pickFiles } from '@/imports/files';
 import type { FoundSession } from '@/imports/found-session';
-import { readFiles, saveSessions, type FoundFiles } from '@/imports/import';
-import { tickSailing } from '@/imports/selection';
+import { readFiles, saveSessions, type RefusedFile } from '@/imports/import';
+import { tickSailing, type Candidate } from '@/imports/selection';
 import type { BoatType } from '@/sessions/boat-types';
 import { getLastBoatType, getSavedSessions, setLastBoatType } from '@/sessions/storage';
 
-export type ImportChoice = FoundFiles & {
+/** The files and Garmin give their own type of sessions. */
+export type ImportChoice<Session extends Candidate = FoundSession> = {
+  sessions: readonly Session[];
+  refused: readonly RefusedFile[];
   /** The ids of the ticked sessions. */
   ticked: ReadonlySet<string>;
   /** For every session without its own. Null until the first choice on this phone. */
@@ -18,11 +21,11 @@ export type ImportChoice = FoundFiles & {
   failedIds: ReadonlySet<string>;
 };
 
-export type ImportState =
-  /** `hasFailed`: the picker of the phone couldn't open. */
+export type ImportState<Session extends Candidate = FoundSession> =
+  /** `hasFailed`: the list couldn't open, for example without the picker of the phone. */
   | { step: 'none'; hasFailed: boolean }
   | { step: 'reading'; done: number; total: number }
-  | { step: 'choosing'; choice: ImportChoice }
+  | { step: 'choosing'; choice: ImportChoice<Session> }
   | { step: 'saving'; done: number; total: number }
   | { step: 'done'; count: number };
 
@@ -96,7 +99,16 @@ export function useSessionImport(profileId: string | null) {
     const chosen = sessions.flatMap((session) => {
       const boatType = choice.ownBoatTypes.get(session.id) ?? choice.boatType;
 
-      return boatType === null ? [] : [{ session, boatType }];
+      return boatType === null
+        ? []
+        : [
+            {
+              id: session.id,
+              boatType,
+              origin: { source: 'file' as const, device: null },
+              read: async () => session,
+            },
+          ];
     });
     if (choice.boatType !== null) {
       setLastBoatType(choice.boatType);

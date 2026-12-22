@@ -10,27 +10,41 @@ import { ChoiceRow, ChoiceView } from '@/components/records-choices';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import type { ImportChoice, ImportState } from '@/hooks/use-session-import';
-import type { FoundSession } from '@/imports/found-session';
 import type { RefusedFile } from '@/imports/import';
-import { findBlock, type Block } from '@/imports/selection';
+import { findBlock, type Block, type Candidate } from '@/imports/selection';
 import { toSportName } from '@/imports/sports';
 import { BOAT_TYPES, type BoatType } from '@/sessions/boat-types';
 import type { SavedSession } from '@/sessions/types';
 import { formatDateTime, formatDuration, formatMiles } from '@/speed/format';
 
-type ImportViewProps = {
-  state: Exclude<ImportState, { step: 'none' }>;
+/** What only the import from Garmin has (ADR 0028). */
+export type GarminImport = {
+  ignoredCount: number;
+  /** The ignored activities are coming back. */
+  isRestoring: boolean;
+  onShowIgnored: () => void;
+};
+
+type ImportViewProps<Session extends Candidate> = {
+  state: Exclude<ImportState<Session>, { step: 'none' }>;
   /** Those of the sailor on this phone. */
   saved: readonly SavedSession[];
   /** Nothing is imported during a measurement. */
   isMeasuring: boolean;
-  onChange: (changes: Partial<ImportChoice>) => void;
-  onSave: (choice: ImportChoice, sessions: readonly FoundSession[]) => void;
+  onChange: (changes: Partial<ImportChoice<Session>>) => void;
+  /** `sessions` are the ticked ones that can be imported. */
+  onSave: (choice: ImportChoice<Session>, sessions: readonly Session[]) => void;
   onClose: () => void;
+  /** Undefined for the files. */
+  garmin?: GarminImport;
 };
 
-/** The import of the files of a watch, in place of the Sessions screen (ADR 0027). */
-export function ImportView({ state, onClose, ...props }: ImportViewProps) {
+/** The import of the files of a watch, or of the activities of Garmin, in place of the Sessions screen (ADR 0027). */
+export function ImportView<Session extends Candidate>({
+  state,
+  onClose,
+  ...props
+}: ImportViewProps<Session>) {
   const { t } = useTranslation();
 
   switch (state.step) {
@@ -63,20 +77,33 @@ export function ImportView({ state, onClose, ...props }: ImportViewProps) {
   }
 }
 
-type ChoosingProps = Pick<ImportViewProps, 'saved' | 'isMeasuring' | 'onChange' | 'onSave'> & {
-  choice: ImportChoice;
+type ChoosingProps<Session extends Candidate> = Pick<
+  ImportViewProps<Session>,
+  'saved' | 'isMeasuring' | 'onChange' | 'onSave' | 'garmin'
+> & {
+  choice: ImportChoice<Session>;
   onCancel: () => void;
 };
 
 /** `all`, or the id of one session. */
 type BoatTypeTarget = { id: string | 'all' };
 
-function Choosing({ choice, saved, isMeasuring, onChange, onSave, onCancel }: ChoosingProps) {
+function Choosing<Session extends Candidate>({
+  choice,
+  saved,
+  isMeasuring,
+  onChange,
+  onSave,
+  onCancel,
+  garmin,
+}: ChoosingProps<Session>) {
   const { t } = useTranslation();
   const [target, setTarget] = useState<BoatTypeTarget | null>(null);
   const { sessions, refused, ticked, boatType, ownBoatTypes, failedIds } = choice;
   const tickedSessions = sessions.filter(({ id }) => ticked.has(id));
   const toImport = tickedSessions.filter((session) => findBlock(session, saved) === null);
+  // Without any tick, the action ignores the whole list.
+  const isIgnoring = garmin !== undefined && tickedSessions.length === 0;
   const typeOf = (id: string) => ownBoatTypes.get(id) ?? boatType;
 
   if (target !== null) {
@@ -110,19 +137,25 @@ function Choosing({ choice, saved, isMeasuring, onChange, onSave, onCancel }: Ch
 
   return (
     <ImportLayout
-      title={t('imports.choosing.title')}
+      title={t(garmin === undefined ? 'imports.choosing.title' : 'garmin.choosing.title')}
       onCancel={onCancel}
       action={
         <BlockButton
-          label={t('imports.choosing.import', { number: toImport.length })}
+          label={
+            isIgnoring
+              ? t('garmin.choosing.ignore', { number: sessions.length })
+              : t('imports.choosing.import', { number: toImport.length })
+          }
           tone="white"
           disabled={
-            isMeasuring || toImport.length === 0 || toImport.some(({ id }) => typeOf(id) === null)
+            isMeasuring ||
+            (isIgnoring ? sessions.length === 0 : toImport.length === 0) ||
+            toImport.some(({ id }) => typeOf(id) === null)
           }
           onPress={() => onSave(choice, toImport)}
         />
       }>
-      <FlatList<FoundSession | RefusedFile>
+      <FlatList<Session | RefusedFile>
         data={[...sessions, ...refused]}
         keyExtractor={(item, index) => ('id' in item ? item.id : String(index))}
         alwaysBounceVertical={false}
@@ -130,7 +163,9 @@ function Choosing({ choice, saved, isMeasuring, onChange, onSave, onCancel }: Ch
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.listHeader}>
-            <Text style={styles.caption}>{t('imports.choosing.privacy')}</Text>
+            <Text style={styles.caption}>
+              {t(garmin === undefined ? 'imports.choosing.privacy' : 'garmin.choosing.caption')}
+            </Text>
             {isMeasuring && (
               <Text style={styles.caption} role="alert">
                 {t('imports.choosing.measuring')}
@@ -142,6 +177,15 @@ function Choosing({ choice, saved, isMeasuring, onChange, onSave, onCancel }: Ch
                 value={t(boatType === null ? 'imports.choosing.choose' : `boatTypes.${boatType}`)}
                 onPress={() => setTarget({ id: 'all' })}
               />
+            )}
+            {garmin !== undefined && garmin.ignoredCount > 0 && (
+              <View style={styles.ignored}>
+                <TextButton
+                  label={t('garmin.sessions.showIgnored')}
+                  disabled={garmin.isRestoring}
+                  onPress={garmin.onShowIgnored}
+                />
+              </View>
             )}
           </View>
         }
@@ -169,7 +213,7 @@ function Choosing({ choice, saved, isMeasuring, onChange, onSave, onCancel }: Ch
 }
 
 type SessionRowProps = {
-  session: FoundSession;
+  session: Candidate;
   block: Block | null;
   isTicked: boolean;
   /** The phone couldn't save it. */
@@ -422,6 +466,10 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.bold,
     fontSize: 18,
     lineHeight: 26,
+  },
+  ignored: {
+    alignItems: 'flex-start',
+    paddingVertical: Spacing.one,
   },
   boatType: {
     alignItems: 'flex-start',

@@ -108,7 +108,9 @@
       "imported": "Importée",
       "import": "Importer",
       "importHint": "Vous pouvez aussi importer les sessions enregistrées par votre montre.",
-      "importError": "Le choix des fichiers n’a pas pu s’ouvrir. Réessayez."
+      "importError": "Le choix des fichiers n’a pas pu s’ouvrir. Réessayez.",
+      "garmin": "Garmin",
+      "garminDevice": "Garmin, {{device}}"
     }
   },
   "records": {
@@ -195,7 +197,8 @@
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
-      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo."
+      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo.",
+      "deleteGarminError": "Garmin ne répond pas : votre compte n’a pas été supprimé. Réessayez plus tard."
     }
   },
   "distance": {
@@ -244,6 +247,7 @@
       "sailing": "Voile",
       "windsurfing": "Planche à voile",
       "kitesurfing": "Kitesurf",
+      "wind_kite_surfing": "Planche à voile ou kitesurf",
       "boating": "Bateau",
       "surfing": "Surf",
       "stand_up_paddleboarding": "Paddle",
@@ -257,6 +261,40 @@
       "multisport": "Multisport",
       "unknown": "Sport non précisé",
       "other": "Autre sport"
+    }
+  },
+  "garmin": {
+    "sessions": {
+      "offered": "Activités Garmin à importer : {{number}}",
+      "sync": "Synchroniser",
+      "syncing": "Synchronisation…",
+      "syncLabel": "Synchroniser les activités Garmin",
+      "offline": "Pas de connexion. Réessayez avec du réseau.",
+      "failed": "Les activités Garmin n’ont pas pu être chargées. Réessayez.",
+      "showIgnored": "Afficher les activités ignorées",
+      "showIgnoredError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
+    },
+    "choosing": {
+      "title": "Activités Garmin",
+      "caption": "Cochez les sessions à importer. Les autres seront ignorées.",
+      "ignore": "Ignorer ({{number}})"
+    },
+    "profile": {
+      "title": "Garmin",
+      "intro": "Connectez votre compte Garmin pour importer les sessions de votre montre.",
+      "onlyNew": "Seules les activités enregistrées après la connexion peuvent être importées. Pour les plus anciennes, importez leurs fichiers dans l’onglet Sessions.",
+      "connect": "Connecter Garmin",
+      "connecting": "Connexion…",
+      "connected": "Connecté",
+      "disconnect": "Déconnecter Garmin",
+      "disconnecting": "Déconnexion…",
+      "notShared": "Vous ne partagez pas vos activités avec Sillage : rien ne peut être importé. Autorisez ce partage dans votre compte Garmin Connect, ou déconnectez Garmin, puis reconnectez-le.",
+      "refused": "Vous n’avez pas autorisé Sillage à lire vos activités Garmin : rien ne peut être importé.",
+      "alreadyUsed": "Ce compte Garmin est déjà connecté à un autre profil Sillage.",
+      "garminUnavailable": "Garmin ne répond pas. Réessayez plus tard.",
+      "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
+      "unknown": "La connexion à Garmin n’a pas pu être vérifiée. Vérifiez votre réseau.",
+      "retry": "Réessayer"
     }
   }
 }

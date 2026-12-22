@@ -15,6 +15,7 @@ admin:
         created_at: Créé le
         sessions: Sessions
         delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
+        garmin_unavailable: 'Garmin ne répond pas : ce marin n’a pas été supprimé. Réessayez plus tard.'
     admin:
         singular: Administrateur
         plural: Administrateurs

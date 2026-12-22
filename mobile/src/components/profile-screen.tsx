@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { ApiError } from '@/api/client';
 import { changeNickname, deleteAccount, logOut } from '@/auth/session';
 import { AccountError, AccountText } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { BlockButton } from '@/components/block-button';
 import { FieldButton } from '@/components/field-button';
+import { GarminSection } from '@/components/garmin-section';
 import { NicknameField } from '@/components/nickname-field';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
@@ -31,7 +33,14 @@ function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boo
   const { t } = useTranslation();
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
   const [draft, setDraft] = useState(nickname);
-  const { running, error, clearError, run } = useAction(t('profile.screen.error'));
+  const { running, error, clearError, run } = useAction((reason) =>
+    t(
+      // The API can't delete the account without Garmin (ADR 0028). Nothing else answers 503.
+      reason instanceof ApiError && reason.status === 503
+        ? 'profile.screen.deleteGarminError'
+        : 'profile.screen.error',
+    ),
+  );
   const isBusy = running !== null;
 
   const open = (next: 'view' | 'edit' | 'delete') => {
@@ -128,6 +137,7 @@ function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boo
         disabled={isBusy}
         onPress={() => open('edit')}
       />
+      <GarminSection disabled={isBusy} />
       <View style={styles.space} />
       <FieldButton
         label={t('profile.screen.delete')}

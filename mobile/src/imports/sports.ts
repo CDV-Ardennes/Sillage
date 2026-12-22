@@ -1,8 +1,9 @@
-/** The sports of the FIT format that have a name in the app. The others are « Autre sport ». */
+/** The sports of the FIT format, and those of Garmin, that have a name in the app. The others are « Autre sport ». */
 const NAMED_SPORTS = [
   'sailing',
   'windsurfing',
   'kitesurfing',
+  'wind_kite_surfing',
   'boating',
   'surfing',
   'stand_up_paddleboarding',

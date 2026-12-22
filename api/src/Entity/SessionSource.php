@@ -11,4 +11,6 @@ enum SessionSource: string
     case Phone = 'phone';
     /** Imported from a file of a watch (ADR 0027). */
     case File = 'file';
+    /** Sent by Garmin (ADR 0028). */
+    case Garmin = 'garmin';
 }

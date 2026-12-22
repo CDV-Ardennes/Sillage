@@ -9,12 +9,13 @@ import KeyValueStore from 'expo-sqlite/kv-store';
 
 import { isBoatType, type BoatType } from '@/sessions/boat-types';
 import { getDatabase } from '@/sessions/database';
-import type {
-  NewSession,
-  SavedSession,
-  SavedSessions,
-  SessionSource,
-  TrackPoint,
+import {
+  SESSION_SOURCES,
+  type NewSession,
+  type SavedSession,
+  type SavedSessions,
+  type SessionOrigin,
+  type TrackPoint,
 } from '@/sessions/types';
 import { UUID_RANDOM_BYTES, uuidV7 } from '@/sessions/uuid';
 
@@ -35,6 +36,7 @@ type SessionRow = {
   uploaded_at: number | null;
   ranked: number;
   source: string;
+  device: string | null;
 };
 
 /** The last list that was read, until the next write. */
@@ -68,7 +70,8 @@ function toSession(row: SessionRow): SavedSession {
     },
     isUploaded: row.uploaded_at !== null,
     isRanked: row.ranked !== 0,
-    source: row.source === 'file' ? 'file' : 'phone',
+    source: SESSION_SOURCES.find((source) => source === row.source) ?? 'phone',
+    device: row.device,
   };
 }
 
@@ -97,7 +100,10 @@ export function getSavedSessions(profileId: string | null): SavedSessions {
 
 /** Writes a measurement with its whole track, or nothing. Throws when it fails. */
 export function saveSession(session: NewSession, track: readonly TrackPoint[]): void {
-  insert(uuidV7(session.startedAt, getRandomBytes(UUID_RANDOM_BYTES)), 'phone', session, track);
+  insert(uuidV7(session.startedAt, getRandomBytes(UUID_RANDOM_BYTES)), session, track, {
+    source: 'phone',
+    device: null,
+  });
 }
 
 /** Writes an import with its whole track, or nothing. Throws when it fails, and when its id is already there. */
@@ -105,15 +111,16 @@ export function saveImportedSession(
   id: string,
   session: NewSession,
   track: readonly TrackPoint[],
+  origin: SessionOrigin = { source: 'file', device: null },
 ): void {
-  insert(id, 'file', session, track);
+  insert(id, session, track, origin);
 }
 
 function insert(
   id: string,
-  source: SessionSource,
   session: NewSession,
   track: readonly TrackPoint[],
+  { source, device }: SessionOrigin,
 ): void {
   const { bests } = session;
   const points = track.map((point) => [
@@ -129,8 +136,8 @@ function insert(
     db.runSync(
       `INSERT INTO speed_session
         (id, profile_id, boat_type, started_at, ended_at, best_100m, best_500m, best_1000m, best_1nm,
-          source)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          source, device)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         session.profileId,
@@ -142,6 +149,7 @@ function insert(
         bests[1000],
         bests[1852],
         source,
+        device,
       ],
     );
     // One call for the thousands of points of a session, instead of one per point.

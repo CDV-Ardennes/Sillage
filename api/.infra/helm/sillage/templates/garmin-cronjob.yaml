@@ -1,0 +1,41 @@
+# The daily job of the import from Garmin (ADR 0028): it renews the tokens before they expire, and deletes the activities
+# older than 90 days. The tokens last 90 days and are renewed 30 days before their end, so a failed night has no effect.
+# By hand: kubectl -n sillage create job --from=cronjob/garmin garmin-manual
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garmin
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+    app.kubernetes.io/component: garmin
+spec:
+  schedule: "0 4 * * *"
+  timeZone: Europe/Paris
+  # Two renewals at the same time would lose a token.
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            {{- include "sillage.selectorLabels" "garmin" | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          {{- include "sillage.podSecurityContext" . | nindent 10 }}
+          containers:
+            - name: garmin
+              image: {{ include "sillage.image" . | quote }}
+              args: [ bin/console, app:garmin:maintain ]
+              env:
+                {{- include "sillage.env" . | nindent 16 }}
+              {{- include "sillage.envFrom" . | nindent 14 }}
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 384Mi

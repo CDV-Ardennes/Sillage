@@ -63,7 +63,7 @@ beforeEach(() => {
 describe('sessions', () => {
   it('has none on a new phone', () => {
     expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
   });
 
   it('are still there after a restart, with their track', () => {
@@ -77,6 +77,7 @@ describe('sessions', () => {
       isUploaded: false,
       isRanked: true,
       source: 'phone',
+      device: null,
       id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-/),
     });
     expect(query('SELECT * FROM fix')).toEqual(
@@ -186,6 +187,7 @@ describe('sessions', () => {
 
   it('of the first version of the database stay, and wait for the API', () => {
     storage.saveSession(session(), track);
+    execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
     execute('ALTER TABLE speed_session DROP COLUMN uploaded_at');
@@ -193,13 +195,14 @@ describe('sessions', () => {
     launch();
 
     expect(saved('camille')).toEqual([expect.objectContaining({ isUploaded: false })]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
   });
 
   it('of the second version of the database are in the rankings', () => {
     storage.saveSession(session(), track);
     storage.markUploaded(saved('camille')[0].id);
+    execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
     execute('PRAGMA user_version = 2');
@@ -208,12 +211,13 @@ describe('sessions', () => {
     expect(saved('camille')).toEqual([
       expect.objectContaining({ isUploaded: true, isRanked: true }),
     ]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
   });
 
   it('of the third version of the database keep their points, and come from the phone', () => {
     storage.saveSession(session(), track);
     storage.saveSession(session({ profileId: 'dominique' }), track);
+    execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE fix RENAME TO former_fix');
     execute(`CREATE TABLE fix (session_id TEXT NOT NULL REFERENCES speed_session (id) ON DELETE CASCADE,
@@ -227,7 +231,7 @@ describe('sessions', () => {
     const [found] = saved('camille');
     expect(found.source).toBe('phone');
     expect(storage.getTrack(found.id)).toEqual(track);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 4 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
 
     storage.deleteSessionsOf('camille');
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
@@ -239,11 +243,39 @@ describe('sessions', () => {
     launch();
 
     expect(saved('camille')).toEqual([
-      { ...session(), id: 'from-a-file', source: 'file', isUploaded: false, isRanked: true },
+      {
+        ...session(),
+        id: 'from-a-file',
+        source: 'file',
+        device: null,
+        isUploaded: false,
+        isRanked: true,
+      },
     ]);
     expect(storage.getTrack('from-a-file')).toEqual(recorded);
     expect(() => storage.saveImportedSession('from-a-file', session(), recorded)).toThrow();
     expect(saved('camille')).toHaveLength(1);
+  });
+
+  it('of the fourth version of the database keep their source, without a watch', () => {
+    storage.saveImportedSession('from-a-file', session(), track);
+    execute('ALTER TABLE speed_session DROP COLUMN device');
+    execute('PRAGMA user_version = 4');
+    launch();
+
+    expect(saved('camille')).toEqual([expect.objectContaining({ source: 'file', device: null })]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+  });
+
+  it('can come from Garmin, with the model of the watch', () => {
+    storage.saveImportedSession('from-garmin', session(), track, {
+      source: 'garmin',
+      device: 'fenix 8',
+    });
+
+    expect(saved('camille')).toEqual([
+      expect.objectContaining({ id: 'from-garmin', source: 'garmin', device: 'fenix 8' }),
+    ]);
   });
 
   it('take what the API already has', () => {

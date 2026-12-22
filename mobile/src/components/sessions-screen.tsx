@@ -1,4 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,13 +7,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountError } from '@/components/account-text';
 import { BestSpeeds } from '@/components/best-speeds';
 import { Figure } from '@/components/figure';
+import { GarminLine, type GarminLineProps } from '@/components/garmin-line';
 import { ImportView } from '@/components/import-screen';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { fetchCourseTimes, type CourseTime } from '@/courses/course-times';
+import { syncGarmin } from '@/garmin/sync';
 import { useAction } from '@/hooks/use-action';
 import { useProfileId } from '@/hooks/use-auth';
 import { useCollection } from '@/hooks/use-collection';
+import { importableActivities, useGarmin } from '@/hooks/use-garmin';
+import { useGarminImport } from '@/hooks/use-garmin-import';
 import { useIsMeasuring } from '@/hooks/use-is-measuring';
 import { useSavedSessions } from '@/hooks/use-saved-sessions';
 import { useSessionImport } from '@/hooks/use-session-import';
@@ -34,6 +39,13 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
         <Text style={styles.date}>{formatDateTime(session.startedAt)}</Text>
         {session.source === 'file' && (
           <Text style={styles.date}>{t('sessions.screen.imported')}</Text>
+        )}
+        {session.source === 'garmin' && (
+          <Text style={styles.date}>
+            {session.device === null
+              ? t('sessions.screen.garmin')
+              : t('sessions.screen.garminDevice', { device: session.device })}
+          </Text>
         )}
         <View style={styles.boat}>
           <Text style={styles.boatType}>{t(`boatTypes.${session.boatType}`)}</Text>
@@ -134,6 +146,8 @@ type SessionsViewProps = {
   onImport?: () => void;
   /** The picker of the phone couldn't open. */
   hasImportError?: boolean;
+  /** Undefined when the sailor isn't connected to Garmin. */
+  garmin?: GarminLineProps;
 };
 
 /** What the Sessions screen shows for a given history. */
@@ -144,6 +158,7 @@ export function SessionsView({
   hasCourseTimesError = false,
   onImport,
   hasImportError = false,
+  garmin,
 }: SessionsViewProps) {
   const { t } = useTranslation();
   const sessions = isSupported && saved.status === 'ready' ? saved.sessions : [];
@@ -177,6 +192,7 @@ export function SessionsView({
                 {t('sessions.screen.importError')}
               </Text>
             )}
+            {garmin !== undefined && <GarminLine {...garmin} />}
             {sessions.length > 0 && <Text style={styles.caption}>{t('speed.bests.caption')}</Text>}
             {hasCourseTimesError && (
               <Text style={styles.caption}>{t('sessions.screen.courseTimesError')}</Text>
@@ -202,7 +218,11 @@ export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   const profileId = useProfileId();
   const isMeasuring = useIsMeasuring();
   const { state, open, change, save, close } = useSessionImport(profileId);
+  const garmin = useGarmin();
+  const garminImport = useGarminImport(profileId);
+  const [isSyncAsked, setIsSyncAsked] = useState(false);
   const sessions = saved.status === 'ready' ? saved.sessions : [];
+  const { offered, ignored } = importableActivities(garmin.activities, sessions);
   // Only the API computes the times. Each session that it receives can bring new ones.
   const uploadedCount = sessions.filter(({ isUploaded }) => isUploaded).length;
   const courseTimes = useCollection(
@@ -214,7 +234,21 @@ export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   return (
     <>
       {isFocused && <StatusBar style="light" />}
-      {state.step === 'none' ? (
+      {garminImport.state.step !== 'none' ? (
+        <ImportView
+          state={garminImport.state}
+          saved={sessions}
+          isMeasuring={isMeasuring}
+          onChange={garminImport.change}
+          onSave={(choice, chosen) => void garminImport.save(choice, chosen)}
+          onClose={garminImport.close}
+          garmin={{
+            ignoredCount: ignored.length,
+            isRestoring: garminImport.isRestoring,
+            onShowIgnored: () => void garminImport.showIgnored(),
+          }}
+        />
+      ) : state.step === 'none' ? (
         <SessionsView
           saved={saved}
           isSupported={isStorageSupported}
@@ -226,6 +260,25 @@ export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
               : undefined
           }
           hasImportError={state.hasFailed}
+          garmin={
+            garmin.connection?.isConnected === true && saved.status === 'ready'
+              ? {
+                  status: garmin.status,
+                  offeredCount: offered.length,
+                  ignoredCount: ignored.length,
+                  isMeasuring,
+                  isRestoring: garminImport.isRestoring,
+                  hasRestoreError: garminImport.state.hasFailed,
+                  isAsked: isSyncAsked,
+                  onOpen: garminImport.open,
+                  onShowIgnored: () => void garminImport.showIgnored(),
+                  onSync: () => {
+                    setIsSyncAsked(true);
+                    void syncGarmin();
+                  },
+                }
+              : undefined
+          }
         />
       ) : (
         <ImportView

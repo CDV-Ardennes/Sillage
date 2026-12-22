@@ -1,7 +1,5 @@
 import type { SavedSession } from '@/sessions/types';
 
-import type { FoundSession } from './found-session';
-
 /** Why a session can't be ticked. */
 export type Block =
   | 'imported'
@@ -17,9 +15,23 @@ const SAILING_SPORTS: readonly (string | null)[] = [
   'sailing',
   'windsurfing',
   'kitesurfing',
+  'wind_kite_surfing',
 ];
 
-type Period = Pick<FoundSession, 'id' | 'startedAt' | 'endedAt'>;
+type Period = {
+  id: string;
+  /** Milliseconds since epoch. */
+  startedAt: number;
+  endedAt: number;
+};
+
+/** A session of the list, read in a file or sent by Garmin. */
+export type Candidate = Period & {
+  /** Code of the sport, null when it is unknown. */
+  sport: string | null;
+  /** Meters. */
+  distance: number | null;
+};
 
 function overlaps(one: Period, other: Period): boolean {
   return one.startedAt < other.endedAt && other.startedAt < one.endedAt;
@@ -45,10 +57,10 @@ export function findBlock(
 
 /** The ids of the sessions ticked when the list opens. */
 export function tickSailing(
-  found: readonly FoundSession[],
+  found: readonly Candidate[],
   saved: readonly SavedSession[],
 ): ReadonlySet<string> {
-  const ticked: FoundSession[] = [];
+  const ticked: Candidate[] = [];
   for (const session of found) {
     if (SAILING_SPORTS.includes(session.sport) && findBlock(session, saved, ticked) === null) {
       ticked.push(session);

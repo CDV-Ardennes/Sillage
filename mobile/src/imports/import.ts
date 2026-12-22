@@ -1,14 +1,16 @@
-/** The two long parts of an import: reading the files, then saving the ticked sessions (ADR 0027). */
+/** The two long parts of an import: reading the files (ADR 0027), then saving the ticked sessions, also from Garmin. */
 import { getAuthSnapshot } from '@/auth/session';
 import { MAX_FILE_BYTES } from '@/constants/imports';
 import type { BoatType } from '@/sessions/boat-types';
 import { getSavedSessions, saveImportedSession } from '@/sessions/storage';
+import type { SessionOrigin } from '@/sessions/types';
 import { isMeasuring } from '@/speed/session';
 
 import { extractEntry, isArchive, listFitEntries } from './archive';
 import type { PickedFile } from './files';
 import { readFit } from './fit';
 import { toFoundSession, type FoundSession, type Refusal } from './found-session';
+import type { MeasuredTrack } from './measure';
 import { findBlock } from './selection';
 
 export type RefusedFile = { name: string; reason: Refusal };
@@ -19,7 +21,13 @@ export type FoundFiles = {
   refused: RefusedFile[];
 };
 
-export type ChosenSession = { session: FoundSession; boatType: BoatType };
+export type ChosenSession = {
+  id: string;
+  boatType: BoatType;
+  origin: SessionOrigin;
+  /** Gives the points, or the reason why nothing can be imported. It can need the network. */
+  read: () => Promise<MeasuredTrack | Refusal>;
+};
 
 /** Between two blocks of work: long enough for the app to draw and to answer to a touch. */
 const PAUSE_MS = 16;
@@ -118,9 +126,20 @@ export async function saveSessions(
   let savedCount = 0;
   let isInterrupted = false;
 
-  for (const [index, { session, boatType }] of chosen.entries()) {
+  for (const [index, { id, boatType, origin, read }] of chosen.entries()) {
     onProgress(index);
     await pause();
+    if (isCancelled()) {
+      break;
+    }
+    let measured: MeasuredTrack | Refusal;
+    try {
+      measured = await read();
+    } catch {
+      failedIds.add(id);
+      continue;
+    }
+    // Reading can take time: everything is checked after it.
     const auth = getAuthSnapshot();
     if (isCancelled() || auth.status !== 'loggedIn' || auth.profile.id !== profileId) {
       break;
@@ -129,14 +148,20 @@ export async function saveSessions(
       isInterrupted = true;
       break;
     }
-    const { id, startedAt, endedAt, bests, track } = session;
     try {
+      if (typeof measured === 'string') {
+        throw new Error(`Nothing can be imported: ${measured}`);
+      }
+      const { startedAt, endedAt, bests, track } = measured;
       const saved = getSavedSessions(profileId);
       // The list can be older than the last measurement.
-      if (saved.status === 'error' || findBlock(session, saved.sessions) !== null) {
+      if (
+        saved.status === 'error' ||
+        findBlock({ id, startedAt, endedAt }, saved.sessions) !== null
+      ) {
         throw new Error('The session cannot be saved');
       }
-      saveImportedSession(id, { profileId, boatType, startedAt, endedAt, bests }, track);
+      saveImportedSession(id, { profileId, boatType, startedAt, endedAt, bests }, track, origin);
       savedCount += 1;
     } catch {
       failedIds.add(id);

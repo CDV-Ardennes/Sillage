@@ -40,6 +40,7 @@ const session: SavedSession = {
   isUploaded: false,
   isRanked: true,
   source: 'phone',
+  device: null,
 };
 
 describe('SessionsView', () => {

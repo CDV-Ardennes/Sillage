@@ -252,6 +252,7 @@ describe('the selection', () => {
     isUploaded: false,
     isRanked: true,
     source: 'phone',
+    device: null,
   });
 
   it('refuses what is already on the phone, and what is at the same time', () => {

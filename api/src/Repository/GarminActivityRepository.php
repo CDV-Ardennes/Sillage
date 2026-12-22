@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\ApiResource\GarminActivityListItem;
+use App\Entity\GarminActivity;
+use App\Entity\User;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
+
+/** @extends ServiceEntityRepository<GarminActivity> */
+final class GarminActivityRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, GarminActivity::class);
+    }
+
+    /** Changes nothing when the activity is already there, or when the sailor has already imported it. */
+    public function add(GarminActivity $activity): void
+    {
+        $this
+            ->getEntityManager()
+            ->getConnection()
+            ->executeStatement(<<<'SQL'
+                INSERT INTO garmin_activity
+                    (id, user_id, sport, device, distance, started_at, ended_at, fixes, ignored)
+                SELECT :id, :user, :sport, :device, :distance, :startedAt, :endedAt, :fixes, :ignored
+                WHERE NOT EXISTS (SELECT 1 FROM speed_session WHERE id = :id)
+                ON CONFLICT (id) DO NOTHING
+                SQL, [
+                'id' => $activity->id,
+                'user' => $activity->user->id,
+                'sport' => $activity->sport->value,
+                'device' => $activity->device,
+                'distance' => $activity->distance,
+                'startedAt' => $activity->startedAt,
+                'endedAt' => $activity->endedAt,
+                'fixes' => $activity->fixes,
+                'ignored' => $activity->ignored,
+            ], [
+                'id' => 'uuid',
+                'user' => 'uuid',
+                'distance' => Types::FLOAT,
+                'startedAt' => Types::DATETIMETZ_IMMUTABLE,
+                'endedAt' => Types::DATETIMETZ_IMMUTABLE,
+                'fixes' => Types::JSONB,
+                'ignored' => Types::BOOLEAN,
+            ]);
+    }
+
+    /**
+     * The activities of a sailor, the newest first. The points stay in the database.
+     *
+     * @return list<GarminActivityListItem>
+     */
+    public function findItemsOf(User $user): array
+    {
+        /** @var list<GarminActivityListItem> */
+        return $this
+            ->createQueryBuilder('activity')
+            ->select(\sprintf(
+                'NEW %s(activity.id, activity.sport, activity.device, activity.distance, activity.startedAt, '
+                . 'activity.endedAt, activity.ignored)',
+                GarminActivityListItem::class,
+            ))
+            ->where('activity.user = :user')
+            ->orderBy('activity.startedAt', 'DESC')
+            ->addOrderBy('activity.id', 'DESC')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findOneOf(User $user, Uuid $id): ?GarminActivity
+    {
+        return $this->findOneBy(['id' => $id, 'user' => $user]);
+    }
+
+    public function deleteOf(User $user): void
+    {
+        $this
+            ->createQueryBuilder('activity')
+            ->delete()
+            ->where('activity.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->execute();
+    }
+
+    /** The sailor has imported it: the session has the same id. */
+    public function deleteImported(Uuid $sessionId): void
+    {
+        $this
+            ->createQueryBuilder('activity')
+            ->delete()
+            ->where('activity.id = :id')
+            ->setParameter('id', $sessionId, 'uuid')
+            ->getQuery()
+            ->execute();
+    }
+
+    /** @return int the number of deleted activities */
+    public function deleteStartedBefore(\DateTimeImmutable $time): int
+    {
+        /** @var int */
+        return $this
+            ->createQueryBuilder('activity')
+            ->delete()
+            ->where('activity.startedAt < :time')
+            ->setParameter('time', $time)
+            ->getQuery()
+            ->execute();
+    }
+}

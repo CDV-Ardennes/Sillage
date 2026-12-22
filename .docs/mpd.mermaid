@@ -32,7 +32,7 @@ erDiagram
         jsonb fixes "time, latitude, longitude, speed (m/s), accuracy of each point"
         geography(LineString,4326) track "nullable, null with one point"
         boolean ranked "default true, false when the sailor took it out of the rankings"
-        varchar(16) source "default phone, file for an import"
+        varchar(16) source "default phone, file or garmin for an import"
     }
     speed_session_area_best {
         uuid session_id PK, FK
@@ -55,7 +55,31 @@ erDiagram
         integer time_ms "nullable, null without a valid run"
         varchar(16) direction "nullable, start_to_finish or finish_to_start"
     }
+    garmin_connection {
+        uuid id PK
+        uuid user_id FK, UK
+        varchar(64) garmin_user_id UK
+        text access_token "encrypted"
+        text refresh_token "encrypted"
+        timestamptz(0) access_token_expires_at
+        timestamptz(0) refresh_token_expires_at
+        boolean activities_shared "false when the sailor keeps their activities private"
+        timestamptz(0) connected_at
+    }
+    garmin_activity {
+        uuid id PK "v5, the id of the session once it is imported"
+        uuid user_id FK
+        varchar(32) sport
+        varchar(100) device "nullable, model of the watch"
+        double distance "nullable, meters"
+        timestamptz(0) started_at "indexed, deleted 90 days after"
+        timestamptz(0) ended_at
+        jsonb fixes "as in speed_session, accuracy always null"
+        boolean ignored "default false"
+    }
     app_user ||--o{ speed_session : "deleted with the profile"
+    app_user ||--o| garmin_connection : "user_id, deleted with the profile"
+    app_user ||--o{ garmin_activity : "user_id, deleted with the profile"
     speed_session ||--o{ speed_session_area_best : "session_id, deleted with the session"
     record_area ||--o{ speed_session_area_best : "area_id, deleted with the area"
     speed_session ||--o{ speed_session_course_time : "session_id, deleted with the session"

@@ -13,9 +13,11 @@ use Jose\Component\Signature\Serializer\CompactSerializer;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+use function Symfony\Component\Clock\now;
+
 /**
  * Stands for Coupée, the SSO of the CDV Ardennes (ADR 0014, 0024). It signs its tokens with a key made for the test
- * run. In the test environment, it answers to every HTTP request of the API (config/packages/http_client.yaml).
+ * run. In the test environment, FakeWeb gives it the HTTP requests of the API to Coupée.
  */
 final class FakeOidcProvider
 {
@@ -102,7 +104,7 @@ final class FakeOidcProvider
      */
     public static function accessToken(string $subject, array $claims = [], ?JWK $key = null): string
     {
-        $now = time();
+        $now = now()->getTimestamp();
         $payload = json_encode(
             [
                 'iss' => self::ISSUER,
