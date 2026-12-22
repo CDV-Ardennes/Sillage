@@ -79,6 +79,11 @@ export function query(source: string): Record<string, unknown>[] {
     .map((row) => ({ ...row }));
 }
 
+/** Changes the database without the app. */
+export function execute(source: string): void {
+  file.exec(source);
+}
+
 /** Null deletes it. */
 export function setKeyValue(key: string, value: string | null): void {
   if (value === null) {

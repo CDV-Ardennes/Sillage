@@ -2,7 +2,7 @@
  * Web build: no measurement, so nothing to save. Same API as `storage.ts`, without loading SQLite.
  */
 import type { BoatType } from '@/sessions/boat-types';
-import type { SavedSessions } from '@/sessions/types';
+import type { SavedSession, SavedSessions, TrackPoint } from '@/sessions/types';
 
 export const isStorageSupported = false;
 
@@ -17,6 +17,18 @@ export function getSavedSessions(): SavedSessions {
 }
 
 export function saveSession(): void {}
+
+export function getUnsentSessions(): SavedSession[] {
+  return [];
+}
+
+export function getTrack(): TrackPoint[] {
+  return [];
+}
+
+export function markUploaded(): void {}
+
+export function adoptSessions(): void {}
 
 export function deleteSessionsOf(): void {}
 

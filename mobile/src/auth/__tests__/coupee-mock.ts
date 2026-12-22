@@ -1,5 +1,5 @@
 /**
- * Fakes of the phone, of Coupée and of the profile of the API. Usage:
+ * Fakes of the phone, of Coupée, and of the profile and the speed sessions of the API. Usage:
  *
  *   jest.mock('expo-secure-store', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockSecureStore);
  *   jest.mock('expo-web-browser', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser);
@@ -37,6 +37,10 @@ export const servers = {
   tokenAnswer: null as Answer | null,
   /** Replaces the next answers of `/api/me`, in order. */
   apiAnswers: [] as Answer[],
+  /** Replaces the next answers of `/api/speed_sessions`, in order. Null: the answer is lost, after the session is saved. */
+  uploadAnswers: [] as (Answer | null)[],
+  /** The body of each session that the API has, by id. */
+  speedSessions: new Map<string, Record<string, unknown>>(),
   /** The refresh tokens that Coupée accepts. */
   sessions: new Set<string>(),
   issued: 0,
@@ -109,7 +113,23 @@ function answerCoupee(endpoint: string, body: URLSearchParams): Answer {
   }
 }
 
+function answerUpload(id: string, body: string | null): Answer {
+  const next = servers.uploadAnswers.shift();
+  if (next) {
+    return next;
+  }
+  servers.speedSessions.set(id, JSON.parse(body ?? '{}'));
+  if (next === null) {
+    throw new TypeError('Network request failed');
+  }
+
+  return { status: 200, body: { id } };
+}
+
 function answerApi(method: string, path: string, body: string | null): Answer {
+  if (method === 'PUT' && path.startsWith('/api/speed_sessions/')) {
+    return answerUpload(path.slice('/api/speed_sessions/'.length), body);
+  }
   const next = servers.apiAnswers.shift();
   if (next !== undefined) {
     return next;
@@ -138,6 +158,8 @@ export function resetServers(): void {
     nickname: null,
     tokenAnswer: null,
     apiAnswers: [],
+    uploadAnswers: [],
+    speedSessions: new Map(),
     sessions: new Set<string>(),
     issued: 0,
     requests: [],

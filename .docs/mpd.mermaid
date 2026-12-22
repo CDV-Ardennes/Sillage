@@ -13,3 +13,17 @@ erDiagram
         varchar(255) name
         geography(Polygon,4326) polygon
     }
+    speed_session {
+        uuid id PK "made by the phone"
+        uuid user_id FK
+        varchar(32) boat_type
+        timestamptz(0) started_at
+        timestamptz(0) ended_at
+        double best_100m "nullable, knots"
+        double best_500m "nullable, knots"
+        double best_1000m "nullable, knots"
+        double best_1nm "nullable, knots"
+        jsonb fixes "time, latitude, longitude, speed (m/s), accuracy of each point"
+        geography(LineString,4326) track "nullable, null with one point"
+    }
+    app_user ||--o{ speed_session : "deleted with the profile"

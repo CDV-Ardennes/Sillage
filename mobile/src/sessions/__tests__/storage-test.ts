@@ -2,6 +2,7 @@ import type * as Storage from '@/sessions/storage';
 import type { NewSession, TrackPoint } from '@/sessions/types';
 
 import {
+  execute,
   failSqlite,
   mockKeyValueStore,
   mockSqlite,
@@ -62,7 +63,7 @@ beforeEach(() => {
 describe('sessions', () => {
   it('has none on a new phone', () => {
     expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 1 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
   });
 
   it('are still there after a restart, with their track', () => {
@@ -73,6 +74,7 @@ describe('sessions', () => {
     expect(others).toEqual([]);
     expect(found).toEqual({
       ...session(),
+      isUploaded: false,
       id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-/),
     });
     expect(query('SELECT * FROM fix')).toEqual(
@@ -136,6 +138,59 @@ describe('sessions', () => {
     expect(saved('dominique')).toHaveLength(1);
     expect(saved(null)).toHaveLength(1);
     expect(query('SELECT * FROM fix')).toHaveLength(2 * track.length);
+  });
+
+  it('wait for the API until they are marked, the oldest first', () => {
+    storage.saveSession(session({ startedAt: T0 + 5000, boatType: 'kitefoil' }), track);
+    storage.saveSession(session({ boatType: 'windsurf' }), track);
+    storage.saveSession(session({ profileId: 'dominique' }), track);
+    const [first, second, ...others] = storage.getUnsentSessions('camille');
+    expect([first.boatType, second.boatType, others]).toEqual(['windsurf', 'kitefoil', []]);
+    const listener = jest.fn();
+    storage.subscribeToSavedSessions(listener);
+
+    storage.markUploaded(first.id);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(storage.getUnsentSessions('camille')).toEqual([second]);
+    launch();
+    expect(saved('camille').map(({ isUploaded }) => isUploaded)).toEqual([false, true]);
+  });
+
+  it('give their track back in time order', () => {
+    storage.saveSession(session(), track);
+    storage.saveSession(session(), track.slice(1));
+    const [first] = storage.getUnsentSessions('camille');
+
+    expect(storage.getTrack(first.id)).toEqual(track);
+    expect(storage.getTrack('unknown')).toEqual([]);
+  });
+
+  it('recorded without login go to the first sailor', () => {
+    storage.saveSession(session({ profileId: null }), track);
+    storage.saveSession(session({ profileId: 'dominique' }), track);
+    const listener = jest.fn();
+    storage.subscribeToSavedSessions(listener);
+
+    storage.adoptSessions('camille');
+    storage.adoptSessions('dominique');
+
+    expect(saved(null)).toEqual([]);
+    expect(saved('camille')).toHaveLength(1);
+    expect(saved('dominique')).toHaveLength(1);
+    // The second call changed nothing.
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('of the first version of the database stay, and wait for the API', () => {
+    storage.saveSession(session(), track);
+    execute('ALTER TABLE speed_session DROP COLUMN uploaded_at');
+    execute('PRAGMA user_version = 1');
+    launch();
+
+    expect(saved('camille')).toEqual([expect.objectContaining({ isUploaded: false })]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+    expect(query('SELECT * FROM fix')).toHaveLength(track.length);
   });
 
   it('report a database that cannot be opened, and work once it can', () => {

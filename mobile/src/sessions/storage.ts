@@ -26,6 +26,7 @@ type SessionRow = {
   best_500m: number | null;
   best_1000m: number | null;
   best_1nm: number | null;
+  uploaded_at: number | null;
 };
 
 /** The last list that was read, until the next write. */
@@ -57,6 +58,7 @@ function toSession(row: SessionRow): SavedSession {
       1000: row.best_1000m,
       1852: row.best_1nm,
     },
+    isUploaded: row.uploaded_at !== null,
   };
 }
 
@@ -121,6 +123,56 @@ export function saveSession(session: NewSession, track: readonly TrackPoint[]): 
     );
   });
   publish();
+}
+
+/** The sessions of a sailor that the API doesn't have, the oldest first. Throws when it fails. */
+export function getUnsentSessions(profileId: string): SavedSession[] {
+  return getDatabase()
+    .getAllSync<SessionRow>(
+      `SELECT * FROM speed_session WHERE profile_id = ? AND uploaded_at IS NULL
+        ORDER BY started_at, id`,
+      [profileId],
+    )
+    .map(toSession);
+}
+
+/** The points of a session, in time order. Throws when it fails. */
+export function getTrack(sessionId: string): TrackPoint[] {
+  // One row for the thousands of points of a session, as in `saveSession`.
+  const row = getDatabase().getFirstSync<{ points: string }>(
+    `SELECT json_group_array(json_array(timestamp, latitude, longitude, speed, accuracy)) AS points
+      FROM (SELECT * FROM fix WHERE session_id = ? ORDER BY timestamp)`,
+    [sessionId],
+  );
+  const points: [number, number, number, number, number][] = JSON.parse(row?.points ?? '[]');
+
+  return points.map(([timestamp, latitude, longitude, speed, accuracy]) => ({
+    timestamp,
+    latitude,
+    longitude,
+    speed,
+    accuracy,
+  }));
+}
+
+/** The API has the session. Throws when it fails. */
+export function markUploaded(sessionId: string): void {
+  getDatabase().runSync('UPDATE speed_session SET uploaded_at = ? WHERE id = ?', [
+    Date.now(),
+    sessionId,
+  ]);
+  publish();
+}
+
+/** Gives the sessions recorded without login to a sailor (ADR 0021). Throws when it fails. */
+export function adoptSessions(profileId: string): void {
+  const { changes } = getDatabase().runSync(
+    'UPDATE speed_session SET profile_id = ? WHERE profile_id IS NULL',
+    [profileId],
+  );
+  if (changes > 0) {
+    publish();
+  }
 }
 
 /** Deletes the sessions of a sailor and their tracks. Throws when it fails. */

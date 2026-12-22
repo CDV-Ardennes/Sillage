@@ -357,7 +357,7 @@ A yellow block with the 4 best speeds, `—` for a distance not reached. The res
 
 ### Sessions (`SessionsScreen`)
 
-A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, and the yellow row of its best speeds. The list has no action. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
+A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, « Envoyée » or « En attente d’envoi » (semi-bold, 14/20, only with a login), and the yellow row of its best speeds. The list has no action. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
 
 ## Do's and Don'ts
 

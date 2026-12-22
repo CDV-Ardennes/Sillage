@@ -1,6 +1,6 @@
 # 0020. Sessions stored on the phone
 
-- Status: Accepted (amends 0005 and 0007)
+- Status: Accepted (amends 0005 and 0007), amended by 0021
 - Date: 2026-12-22
 
 ## Context

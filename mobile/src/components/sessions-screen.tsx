@@ -29,6 +29,12 @@ function SessionItem({ session }: { session: SavedSession }) {
             accessibilityLabel={t('speed.screen.durationLabel', { duration })}
           />
         </View>
+        {/* Without login, a session is never sent. */}
+        {session.profileId !== null && (
+          <Text style={styles.date}>
+            {t(session.isUploaded ? 'sessions.screen.uploaded' : 'sessions.screen.waiting')}
+          </Text>
+        )}
       </View>
       <BestSpeeds bests={session.bests} size="small" />
     </View>

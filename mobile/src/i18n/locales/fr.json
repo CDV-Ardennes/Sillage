@@ -76,6 +76,8 @@
       "title": "Vos sessions",
       "empty": "Aucune session enregistrée",
       "emptyHint": "Démarrez une mesure dans l’onglet Vitesse. Elle apparaîtra ici après l’arrêt.",
+      "uploaded": "Envoyée",
+      "waiting": "En attente d’envoi",
       "error": "Vos sessions n’ont pas pu être lues. Fermez l’application, puis rouvrez-la.",
       "unsupported": "Sessions disponibles uniquement sur l’application mobile."
     }

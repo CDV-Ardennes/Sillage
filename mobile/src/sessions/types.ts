@@ -15,6 +15,8 @@ export type NewSession = {
 export type SavedSession = NewSession & {
   /** UUID v7 made on the phone. It becomes the id on the API. */
   id: string;
+  /** The API has the session (ADR 0021). */
+  isUploaded: boolean;
 };
 
 /** A fix kept by the filter, before the median: the input of the best speeds. */

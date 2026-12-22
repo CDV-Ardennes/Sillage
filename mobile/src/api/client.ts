@@ -1,7 +1,7 @@
 /** Requests to the Sillage API (JSON-LD with Hydra), with the access token of the sailor (ADR 0014). */
 import { getAccessToken } from '@/auth/tokens';
 
-type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 type RequestOptions = { body?: object; signal?: AbortSignal };
 
 /** The API answered with an error. */

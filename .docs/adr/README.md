@@ -25,10 +25,12 @@ supersedes the old one, and set the status of the old one to
 | 0014 | [Authentication with Coupée](0014-authentication-with-coupee.md) (amends 0010) | Accepted |
 | 0015 | [Publish on Expo without git, and wait for the result](0015-publish-on-expo-without-git.md) (amends 0009) | Accepted |
 | 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) (amends 0010) | Accepted, backups suspended by 0017 |
-| 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted |
+| 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted, amended by 0021 |
 | 0018 | [Keep the APK of the test app in a GitHub release](0018-test-app-on-github-releases.md) (amends 0008) | Accepted |
 | 0019 | [Build the test app for arm64 only, with a cache](0019-faster-android-builds.md) (amends 0008) | Accepted |
-| 0020 | [Sessions stored on the phone](0020-sessions-stored-on-the-phone.md) (amends 0005, 0007) | Accepted |
+| 0020 | [Sessions stored on the phone](0020-sessions-stored-on-the-phone.md) (amends 0005, 0007) | Accepted, amended by 0021 |
+| 0021 | [Sessions sent to the API](0021-sessions-sent-to-the-api.md) (amends 0017, 0020) | Accepted |
+| 0022 | [Track storage on the API](0022-track-storage-on-the-api.md) | Accepted |
 
 ## Format
 

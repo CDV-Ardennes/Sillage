@@ -1,6 +1,6 @@
 # 0017. No database backup for now
 
-- Status: Accepted (amends 0016)
+- Status: Accepted (amends 0016), amended by 0021
 - Date: 2026-12-22
 
 ## Context
