@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
 import { FieldButton } from '@/components/field-button';
 import { Figure, figureSizeToFit } from '@/components/figure';
+import { PublisherLogo } from '@/components/publisher-logo';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { formatKnots, WIDEST_SPEED } from '@/speed/format';
 import type { SessionStatus } from '@/speed/types';
@@ -70,15 +70,7 @@ function Ready() {
   return (
     <View style={styles.ready}>
       <Text style={styles.readyText}>{t('speed.screen.ready')}</Text>
-      <View style={styles.publisher}>
-        <Image
-          source={require('@/assets/images/cdv-voile-ardennes.png')}
-          accessible
-          accessibilityLabel={t('app.publisher')}
-          contentFit="contain"
-          style={styles.publisherLogo}
-        />
-      </View>
+      <PublisherLogo />
     </View>
   );
 }
@@ -176,18 +168,5 @@ const styles = StyleSheet.create({
     fontSize: 44,
     lineHeight: 54,
     padding: Spacing.four,
-  },
-  publisher: {
-    alignSelf: 'flex-start',
-    backgroundColor: Colors.white,
-    // Over the edge of the field, for the same reason as `fill`.
-    marginLeft: -4,
-    marginBottom: -4,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  publisherLogo: {
-    width: 128,
-    aspectRatio: 988 / 459,
   },
 });

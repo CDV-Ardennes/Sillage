@@ -1,0 +1,14 @@
+import { redirectSystemPath } from '@/auth/native-intent';
+
+describe('redirectSystemPath', () => {
+  it('keeps the current screen when Coupée comes back to the app', () => {
+    const path = 'fr.cdvardennes.sillage://auth?state=x&code=y';
+
+    expect(redirectSystemPath({ path, initial: false })).toBeNull();
+    expect(redirectSystemPath({ path, initial: true })).toBe('/');
+  });
+
+  it('leaves the other links', () => {
+    expect(redirectSystemPath({ path: 'sillage://map', initial: false })).toBe('sillage://map');
+  });
+});

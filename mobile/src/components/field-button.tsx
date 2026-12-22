@@ -2,11 +2,20 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 
+type FieldButtonProps = {
+  label: string;
+  /** Another action is running. */
+  disabled?: boolean;
+  onPress: () => void;
+};
+
 /** The secondary action of a white block, such as opening the settings after a refusal. */
-export function FieldButton({ label, onPress }: { label: string; onPress: () => void }) {
+export function FieldButton({ label, disabled = false, onPress }: FieldButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
       <Text style={styles.label}>{label}</Text>

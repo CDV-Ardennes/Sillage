@@ -5,7 +5,8 @@
   },
   "tabs": {
     "speed": "Vitesse",
-    "map": "Carte"
+    "map": "Carte",
+    "profile": "Profil"
   },
   "speed": {
     "notification": {
@@ -40,6 +41,46 @@
       "denied": "Autorisez l’accès à votre position pour la voir sur la carte.",
       "openSettings": "Ouvrir les réglages",
       "unsupported": "Carte disponible uniquement sur l’application mobile."
+    }
+  },
+  "auth": {
+    "login": {
+      "welcome": "Connectez-vous pour mesurer votre vitesse",
+      "submit": "Se connecter avec Coupée",
+      "submitting": "Connexion…",
+      "error": "La connexion a échoué. Vérifiez votre réseau, puis réessayez."
+    },
+    "nickname": {
+      "title": "Choisissez votre pseudo",
+      "explanation": "Les autres marins ne voient que votre pseudo, jamais votre nom ni votre adresse e-mail.",
+      "submit": "Valider",
+      "submitting": "Enregistrement…"
+    },
+    "unavailable": {
+      "message": "Votre profil n’a pas pu être chargé. Vérifiez votre réseau, puis réessayez.",
+      "retry": "Réessayer",
+      "retrying": "Chargement…"
+    }
+  },
+  "profile": {
+    "nickname": {
+      "label": "Votre pseudo",
+      "rules": "De 3 à 24 caractères : lettres, chiffres, espaces, tirets et tirets bas."
+    },
+    "screen": {
+      "title": "Votre profil",
+      "change": "Changer de pseudo",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "logOut": "Se déconnecter",
+      "loggingOut": "Déconnexion…",
+      "delete": "Supprimer mon compte",
+      "deleteWarning": "Votre profil Sillage et toutes ses données seront supprimés définitivement. Votre compte Coupée ne change pas.",
+      "confirmDelete": "Supprimer définitivement",
+      "deleting": "Suppression…",
+      "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
+      "disabled": "Le profil n’est pas disponible dans cette version de l’application."
     }
   }
 }

@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Carte screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
+This file describes the Vitesse screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
 
 The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
 
@@ -317,9 +317,22 @@ The Carte screen: a pale map up to the edges, and a white band under it. The ban
 - **Position:** the dot of MapLibre, with its circle of accuracy.
 - **Web:** a white field on the blue ground, with a message.
 
+### Account screens (`AccountView`)
+
+Login, nickname, missing profile and Profil use the column of the Vitesse screen: a title, one field, and the main action under it.
+
+- **Login:** a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
+- **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
+- **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
+- **Error:** ink text in the Secondary action style.
+
+### Text field (`NicknameField`)
+
+A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge is blue when it has the focus. Its label is above, in the Signal style. The rules are under it (semi-bold, 14/20), then the error.
+
 ### Publisher logo
 
-The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 128 px wide, on a white block at the bottom left of the hollow field, with 8 px and 16 px of padding. It has blue and red parts, so it needs a white ground. Its colors are not colors of the system.
+The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 128 px wide, on a white block at the bottom left of a hollow field (Vitesse and login), with 8 px and 16 px of padding. It has blue and red parts, so it needs a white ground. Its colors are not colors of the system.
 
 ### Not built yet
 
