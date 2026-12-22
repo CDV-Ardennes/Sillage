@@ -21,6 +21,12 @@ export default function AppTabs() {
         <TabTrigger name="map" href="/map" asChild>
           <TabButton label={t('tabs.map')} icon={require('@/assets/images/tabIcons/map.svg')} />
         </TabTrigger>
+        <TabTrigger name="profile" href="/profile" asChild>
+          <TabButton
+            label={t('tabs.profile')}
+            icon={require('@/assets/images/tabIcons/profile.svg')}
+          />
+        </TabTrigger>
       </TabList>
     </Tabs>
   );

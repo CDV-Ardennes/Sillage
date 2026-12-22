@@ -1,0 +1,183 @@
+/**
+ * Fakes of the phone, of Coupée and of the profile of the API. Usage:
+ *
+ *   jest.mock('expo-secure-store', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockSecureStore);
+ *   jest.mock('expo-web-browser', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser);
+ *   jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
+ */
+const ISSUER = 'https://coupee.cdv-ardennes.fr/realms/coupee';
+const API = 'https://api.example.com';
+
+/** What stays on the phone between two launches. */
+export const store = new Map<string, string>();
+
+export const mockSecureStore = {
+  getItemAsync: jest.fn(async (key: string) => store.get(key) ?? null),
+  setItemAsync: jest.fn(async (key: string, value: string) => void store.set(key, value)),
+  deleteItemAsync: jest.fn(async (key: string) => void store.delete(key)),
+};
+
+export const mockCrypto = {
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  CryptoEncoding: { BASE64: 'base64' },
+  getRandomBytes: (size: number) => new Uint8Array(size).fill(7),
+  getRandomValues: (values: Uint8Array) => values.fill(7),
+  digestStringAsync: async () => 'challenge',
+};
+
+type Answer = { status: number; body?: unknown };
+
+/** The state of the servers. A test changes it, `resetServers` restores it. */
+export const servers = {
+  isOnline: true,
+  /** The browser is closed before the login. */
+  isCancelled: false,
+  nickname: null as string | null,
+  /** Replaces the answers of the token endpoint. */
+  tokenAnswer: null as Answer | null,
+  /** Replaces the next answers of `/api/me`, in order. */
+  apiAnswers: [] as Answer[],
+  /** The refresh tokens that Coupée accepts. */
+  sessions: new Set<string>(),
+  issued: 0,
+  /** `METHOD path token` for the API, the endpoint for Coupée. */
+  requests: [] as string[],
+  /** The query of the last page opened in the browser. */
+  authorization: null as URLSearchParams | null,
+};
+
+export const mockWebBrowser = {
+  openAuthSessionAsync: jest.fn(async (url: string, redirectUri: string) => {
+    servers.authorization = new URL(url).searchParams;
+    if (servers.isCancelled) {
+      return { type: 'cancel' };
+    }
+
+    return {
+      type: 'success',
+      url: `${redirectUri}?code=code&state=${servers.authorization.get('state')}`,
+    };
+  }),
+  maybeCompleteAuthSession: jest.fn(),
+  dismissAuthSession: jest.fn(),
+};
+
+function issueTokens(): Answer {
+  servers.issued += 1;
+  const refreshToken = `refresh-${servers.issued}`;
+  servers.sessions.add(refreshToken);
+
+  return {
+    status: 200,
+    body: {
+      access_token: `access-${servers.issued}`,
+      refresh_token: refreshToken,
+      expires_in: 300,
+      token_type: 'Bearer',
+    },
+  };
+}
+
+function answerCoupee(endpoint: string, body: URLSearchParams): Answer {
+  servers.requests.push(endpoint);
+  switch (endpoint) {
+    case '/.well-known/openid-configuration':
+      return {
+        status: 200,
+        body: {
+          authorization_endpoint: `${ISSUER}/auth`,
+          token_endpoint: `${ISSUER}/token`,
+          end_session_endpoint: `${ISSUER}/logout`,
+        },
+      };
+    case '/token':
+      if (servers.tokenAnswer !== null) {
+        return servers.tokenAnswer;
+      }
+      if (
+        body.get('grant_type') === 'refresh_token' &&
+        !servers.sessions.has(body.get('refresh_token') ?? '')
+      ) {
+        return { status: 400, body: { error: 'invalid_grant' } };
+      }
+      return issueTokens();
+    case '/logout':
+      servers.sessions.clear();
+      return { status: 204 };
+    default:
+      throw new Error(`Unexpected endpoint: ${endpoint}`);
+  }
+}
+
+function answerApi(method: string, path: string, body: string | null): Answer {
+  const next = servers.apiAnswers.shift();
+  if (next !== undefined) {
+    return next;
+  }
+  if (path !== '/api/me') {
+    throw new Error(`Unexpected path: ${path}`);
+  }
+  if (method === 'POST' || (method === 'PATCH' && servers.nickname !== null)) {
+    servers.nickname = JSON.parse(body ?? '{}').nickname;
+  } else if (servers.nickname === null) {
+    return { status: 404, body: {} };
+  } else if (method === 'DELETE') {
+    servers.nickname = null;
+    return { status: 204 };
+  }
+
+  return { status: 200, body: { '@id': '/api/me', id: '019b', nickname: servers.nickname } };
+}
+
+/** A new phone, and servers that work. */
+export function resetServers(): void {
+  store.clear();
+  Object.assign(servers, {
+    isOnline: true,
+    isCancelled: false,
+    nickname: null,
+    tokenAnswer: null,
+    apiAnswers: [],
+    sessions: new Set<string>(),
+    issued: 0,
+    requests: [],
+    authorization: null,
+  });
+  jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    if (!servers.isOnline) {
+      throw new TypeError('Network request failed');
+    }
+    const url = String(input);
+    const method = init?.method ?? 'GET';
+    const body = typeof init?.body === 'string' ? init.body : null;
+    let answer: Answer;
+    if (url.startsWith(ISSUER)) {
+      answer = answerCoupee(url.slice(ISSUER.length), new URLSearchParams(body ?? ''));
+    } else {
+      const path = url.slice(API.length);
+      const authorization = new Headers(init?.headers).get('Authorization') ?? 'anonymous';
+      servers.requests.push(`${method} ${path} ${authorization.replace('Bearer ', '')}`);
+      answer = answerApi(method, path, body);
+    }
+
+    return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {
+      status: answer.status,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  process.env.EXPO_PUBLIC_API_URL = API;
+}
+
+/** The phone of a sailor who has logged in before. */
+export function rememberLogin(nickname: string | null): void {
+  store.set('refresh-token', 'refresh-0');
+  servers.sessions.add('refresh-0');
+  servers.nickname = nickname;
+  if (nickname !== null) {
+    store.set('profile', JSON.stringify({ id: '019b', nickname }));
+  }
+}
+
+export function violation(message: string): Answer {
+  return { status: 422, body: { violations: [{ propertyPath: 'nickname', message }] } };
+}

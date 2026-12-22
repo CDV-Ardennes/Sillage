@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sillage",
+    "scheme": ["sillage", "fr.cdvardennes.sillage"],
     "runtimeVersion": {
       "policy": "fingerprint"
     },
@@ -15,6 +15,7 @@
     },
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "fr.cdvardennes.sillage",
       "icon": "./assets/expo.icon",
       "infoPlist": {
         "CFBundleDevelopmentRegion": "fr",
@@ -54,7 +55,9 @@
           "imageWidth": 76
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "expo-web-browser",
+      ["expo-secure-store", { "faceIDPermission": false }]
     ],
     "experiments": {
       "typedRoutes": true,

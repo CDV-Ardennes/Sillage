@@ -12,6 +12,9 @@ services:
       APP_SECRET: ${APP_SECRET:-!ChangeMe!}
       DATABASE_URL: 'postgresql://${DATABASE_USER:-app}:${DATABASE_PASSWORD:-!ChangeMe!}@database:5432/${DATABASE_DB:-app}?serverVersion=18&charset=utf8'
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$}
+      # Coupée, the SSO of the CDV Ardennes (ADR 0014).
+      OIDC_ISSUER: ${OIDC_ISSUER:-https://coupee.cdv-ardennes.fr/realms/coupee}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:-sillage}
     build:
       context: .
       target: app_prod

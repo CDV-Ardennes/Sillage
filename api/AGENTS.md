@@ -35,6 +35,8 @@ Key ADRs:
 - `0003-postgresql-with-postgis.md`: the database, the PostGIS extension and
   the Doctrine schema filter.
 - `0013-api-resources-as-dtos.md`: one DTO per operation, never an entity.
+- `0014-authentication-with-coupee.md`: the access tokens of Coupée, and the
+  profile of the sailor (`/api/me`).
 - `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
   the resources.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -98,6 +100,9 @@ Key ADRs:
   Example: `RecordAreaListItem` and `RecordAreaDetail`.
 - Entities go in `src/Entity`, repositories in `src/Repository`, migrations in
   `src/Migrations`.
+- Every resource needs an access token of Coupée (ADR 0014). `App\State\CurrentUser`
+  gives the profile of the person who sends the request. A response never
+  contains the `sub`, the name or the email of a sailor.
 - Validate input with Validator constraints on the resource. A DTO only
   has the fields of its operation: serialization groups aren't needed.
 - The mobile app consumes this API. A change to a resource, a field or an
@@ -177,7 +182,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
 - Tests that use the database need `make reset-test` first. The test database
   is `app_test`.
 - These helpers replace a lot of setup code:
-  - `$client->loginUser($user)` instead of an authentication request;
+  - `FakeOidcProvider::accessToken('subject')` for the `auth_bearer` option of a
+    request. `ProfileTestCase` sends requests to `/api/me`;
   - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
     calling real APIs;
   - `ClockSensitiveTrait::mockTime()` to control the time.

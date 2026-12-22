@@ -1,0 +1,221 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
+
+import {
+  rememberLogin,
+  resetServers,
+  servers,
+  store,
+  violation,
+} from '@/auth/__tests__/coupee-mock';
+import { getAuthSnapshot, logOut } from '@/auth/session';
+import { AuthGate } from '@/components/auth-gate';
+import { ProfileScreen } from '@/components/profile-screen';
+import { resetLocationMock } from '@/speed/__tests__/location-mock';
+
+jest.mock(
+  'expo-secure-store',
+  () => jest.requireActual('@/auth/__tests__/coupee-mock').mockSecureStore,
+);
+jest.mock(
+  'expo-web-browser',
+  () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser,
+);
+jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
+jest.mock(
+  'expo-location',
+  () => jest.requireActual('@/speed/__tests__/location-mock').mockLocation,
+);
+jest.mock(
+  'expo-task-manager',
+  () => jest.requireActual('@/speed/__tests__/location-mock').mockTaskManager,
+);
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
+);
+
+const ALREADY_USED = 'Ce pseudo est déjà utilisé.';
+
+/** The app, with the profile as its only tab. */
+async function launch(): Promise<void> {
+  await render(
+    <AuthGate>
+      <Text>Onglets</Text>
+      <ProfileScreen />
+    </AuthGate>,
+  );
+}
+
+async function press(name: string): Promise<void> {
+  await fireEvent.press(await screen.findByRole('button', { name }));
+}
+
+async function type(nickname: string): Promise<void> {
+  await fireEvent.changeText(await screen.findByLabelText('Votre pseudo'), nickname);
+}
+
+beforeEach(() => {
+  resetLocationMock();
+  resetServers();
+});
+
+afterEach(async () => {
+  servers.isOnline = true;
+  await act(() => logOut());
+  jest.restoreAllMocks();
+  delete process.env.EXPO_PUBLIC_API_URL;
+});
+
+describe('AuthGate', () => {
+  it('shows nothing of the app before the login and the nickname', async () => {
+    await launch();
+    expect(
+      await screen.findByRole('button', { name: 'Se connecter avec Coupée' }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText('Onglets')).toBeNull();
+
+    await press('Se connecter avec Coupée');
+    expect(await screen.findByText('Choisissez votre pseudo')).toBeOnTheScreen();
+    expect(screen.queryByText('Onglets')).toBeNull();
+
+    await type('Camille');
+    await press('Valider');
+    expect(await screen.findByText('Onglets')).toBeOnTheScreen();
+    expect(screen.getByText('Camille')).toBeOnTheScreen();
+  });
+
+  it('shows the app without login in a build without API', async () => {
+    delete process.env.EXPO_PUBLIC_API_URL;
+    await launch();
+
+    expect(await screen.findByText('Onglets')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Le profil n’est pas disponible dans cette version de l’application.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('can load the profile again', async () => {
+    rememberLogin(null);
+    servers.isOnline = false;
+    await launch();
+    expect(await screen.findByRole('alert')).toHaveTextContent(/n’a pas pu être chargé/);
+
+    servers.isOnline = true;
+    servers.nickname = 'Camille';
+    await press('Réessayer');
+    expect(await screen.findByText('Onglets')).toBeOnTheScreen();
+  });
+});
+
+describe('LoginScreen', () => {
+  it('shows no error when the browser is closed', async () => {
+    servers.isCancelled = true;
+    await launch();
+    await press('Se connecter avec Coupée');
+
+    expect(await screen.findByRole('button', { name: 'Se connecter avec Coupée' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows a failure, and can try again', async () => {
+    await launch();
+    await screen.findByRole('button', { name: 'Se connecter avec Coupée' });
+    servers.tokenAnswer = { status: 500, body: {} };
+    await press('Se connecter avec Coupée');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/La connexion a échoué/);
+
+    servers.tokenAnswer = null;
+    await press('Se connecter avec Coupée');
+    expect(await screen.findByText('Choisissez votre pseudo')).toBeOnTheScreen();
+  });
+});
+
+describe('NicknameScreen', () => {
+  beforeEach(async () => {
+    rememberLogin(null);
+    await launch();
+    await screen.findByText('Choisissez votre pseudo');
+  });
+
+  it('shows the message of the API for a refused nickname, and keeps the text', async () => {
+    servers.apiAnswers = [violation(ALREADY_USED)];
+    await type('Yohan');
+    await press('Valider');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(ALREADY_USED);
+    expect(screen.getByLabelText('Votre pseudo')).toHaveDisplayValue('Yohan');
+  });
+
+  it('can leave for another account', async () => {
+    await press('Se déconnecter');
+
+    expect(
+      await screen.findByRole('button', { name: 'Se connecter avec Coupée' }),
+    ).toBeOnTheScreen();
+  });
+});
+
+describe('ProfileScreen', () => {
+  beforeEach(async () => {
+    rememberLogin('Camille');
+    await launch();
+    await screen.findByText('Camille');
+  });
+
+  it('changes the nickname', async () => {
+    await press('Changer de pseudo');
+    servers.apiAnswers = [violation(ALREADY_USED)];
+    await type('Yohan');
+    await press('Enregistrer');
+    expect(await screen.findByRole('alert')).toHaveTextContent(ALREADY_USED);
+
+    await type('Embruns');
+    await press('Enregistrer');
+    expect(await screen.findByText('Embruns')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Votre pseudo')).toBeNull();
+  });
+
+  it('forgets a change that is cancelled', async () => {
+    await press('Changer de pseudo');
+    await type('Embruns');
+    await press('Annuler');
+    expect(screen.getByText('Camille')).toBeOnTheScreen();
+
+    await press('Changer de pseudo');
+    expect(screen.getByLabelText('Votre pseudo')).toHaveDisplayValue('Camille');
+  });
+
+  it('logs out', async () => {
+    await press('Se déconnecter');
+
+    expect(
+      await screen.findByRole('button', { name: 'Se connecter avec Coupée' }),
+    ).toBeOnTheScreen();
+    expect(store.size).toBe(0);
+  });
+
+  it('deletes the account after a confirmation only', async () => {
+    await press('Supprimer mon compte');
+    expect(screen.getByText(/seront supprimés définitivement/)).toBeOnTheScreen();
+    await press('Annuler');
+    expect(servers.nickname).toBe('Camille');
+
+    await press('Supprimer mon compte');
+    await press('Supprimer définitivement');
+    expect(
+      await screen.findByRole('button', { name: 'Se connecter avec Coupée' }),
+    ).toBeOnTheScreen();
+    expect(servers.nickname).toBeNull();
+  });
+
+  it('says when the deletion fails', async () => {
+    await press('Supprimer mon compte');
+    servers.isOnline = false;
+    await press('Supprimer définitivement');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/L’opération a échoué/);
+    expect(getAuthSnapshot().status).toBe('loggedIn');
+  });
+});

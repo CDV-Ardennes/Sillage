@@ -1,0 +1,151 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { changeNickname, deleteAccount, logOut } from '@/auth/session';
+import { AccountError, AccountText } from '@/components/account-text';
+import { AccountView } from '@/components/account-view';
+import { BlockButton } from '@/components/block-button';
+import { FieldButton } from '@/components/field-button';
+import { NicknameField } from '@/components/nickname-field';
+import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { useAction } from '@/hooks/use-action';
+import { useAuth } from '@/hooks/use-auth';
+
+export function ProfileScreen({ isFocused = true }: { isFocused?: boolean }) {
+  const { t } = useTranslation();
+  const auth = useAuth();
+
+  if (auth.status !== 'loggedIn') {
+    return (
+      <AccountView title={t('profile.screen.title')} field="white" hasTabBar isFocused={isFocused}>
+        <AccountText>{t('profile.screen.disabled')}</AccountText>
+      </AccountView>
+    );
+  }
+
+  return <ProfileView nickname={auth.profile.nickname} isFocused={isFocused} />;
+}
+
+function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boolean }) {
+  const { t } = useTranslation();
+  const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
+  const [draft, setDraft] = useState(nickname);
+  const { running, error, clearError, run } = useAction(t('profile.screen.error'));
+  const isBusy = running !== null;
+
+  const open = (next: 'view' | 'edit' | 'delete') => {
+    clearError();
+    setDraft(nickname);
+    setMode(next);
+  };
+  const save = async () => {
+    if (await run('save', () => changeNickname(draft))) {
+      setMode('view');
+    }
+  };
+
+  if (mode === 'edit') {
+    return (
+      <AccountView
+        title={t('profile.screen.title')}
+        field="white"
+        hasTabBar
+        isFocused={isFocused}
+        action={
+          <BlockButton
+            label={t(isBusy ? 'profile.screen.saving' : 'profile.screen.save')}
+            tone="white"
+            busy={isBusy}
+            onPress={() => void save()}
+          />
+        }>
+        <NicknameField
+          value={draft}
+          error={error}
+          editable={!isBusy}
+          onChange={setDraft}
+          onSubmit={() => void save()}
+        />
+        <FieldButton
+          label={t('profile.screen.cancel')}
+          disabled={isBusy}
+          onPress={() => open('view')}
+        />
+      </AccountView>
+    );
+  }
+
+  if (mode === 'delete') {
+    return (
+      <AccountView
+        title={t('profile.screen.delete')}
+        field="white"
+        hasTabBar
+        isFocused={isFocused}
+        // The safe choice is at the place of the main action.
+        action={
+          <BlockButton
+            label={t('profile.screen.cancel')}
+            tone="white"
+            busy={isBusy}
+            onPress={() => open('view')}
+          />
+        }>
+        <AccountText>{t('profile.screen.deleteWarning')}</AccountText>
+        {error !== null && <AccountError>{error}</AccountError>}
+        <FieldButton
+          label={t(isBusy ? 'profile.screen.deleting' : 'profile.screen.confirmDelete')}
+          disabled={isBusy}
+          onPress={() => void run('delete', deleteAccount)}
+        />
+      </AccountView>
+    );
+  }
+
+  return (
+    <AccountView
+      title={t('profile.screen.title')}
+      field="white"
+      hasTabBar
+      isFocused={isFocused}
+      action={
+        <BlockButton
+          label={t(isBusy ? 'profile.screen.loggingOut' : 'profile.screen.logOut')}
+          tone="white"
+          busy={isBusy}
+          onPress={() => void run('logOut', logOut)}
+        />
+      }>
+      <View>
+        <AccountText>{t('profile.nickname.label')}</AccountText>
+        <Text style={styles.nickname}>{nickname}</Text>
+      </View>
+      {error !== null && <AccountError>{error}</AccountError>}
+      <FieldButton
+        label={t('profile.screen.change')}
+        disabled={isBusy}
+        onPress={() => open('edit')}
+      />
+      <View style={styles.space} />
+      <FieldButton
+        label={t('profile.screen.delete')}
+        disabled={isBusy}
+        onPress={() => open('delete')}
+      />
+    </AccountView>
+  );
+}
+
+const styles = StyleSheet.create({
+  nickname: {
+    paddingVertical: Spacing.one,
+    color: Colors.ink,
+    fontFamily: Lexend.bold,
+    fontSize: 36,
+    lineHeight: 45,
+  },
+  space: {
+    flexGrow: 1,
+  },
+});

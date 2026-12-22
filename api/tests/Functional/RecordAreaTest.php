@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use ApiPlatform\Test\ApiTestCase;
+use ApiPlatform\Test\Client;
 use App\ApiResource\RecordAreaDetail;
 use App\ApiResource\RecordAreaListItem;
+use App\Tests\Support\FakeOidcProvider;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /** Reads the areas of RecordAreaFixtures, loaded by "make reset-test". */
@@ -17,7 +19,7 @@ final class RecordAreaTest extends ApiTestCase
 
     public function testCollectionReturnsEveryAreaWithItsPolygon(): void
     {
-        $response = static::createClient()->request('GET', '/api/record_areas');
+        $response = self::createLoggedInClient()->request('GET', '/api/record_areas');
 
         static::assertResponseIsSuccessful();
         static::assertResponseHeaderSame('content-type', 'application/ld+json');
@@ -44,7 +46,7 @@ final class RecordAreaTest extends ApiTestCase
 
     public function testItemReturnsOneArea(): void
     {
-        $client = static::createClient();
+        $client = self::createLoggedInClient();
         /** @var array{member: list<array{'@id': string, id: string, name: string}>} $collection */
         $collection = $client->request('GET', '/api/record_areas')->toArray();
         $area = $collection['member'][0];
@@ -58,18 +60,23 @@ final class RecordAreaTest extends ApiTestCase
 
     public function testUnknownAreaIsNotFound(): void
     {
-        static::createClient()->request('GET', '/api/record_areas/019b0000-0000-7000-8000-000000000000');
+        self::createLoggedInClient()->request('GET', '/api/record_areas/019b0000-0000-7000-8000-000000000000');
 
         static::assertResponseStatusCodeSame(404);
     }
 
     public function testAreasAreReadOnly(): void
     {
-        static::createClient()->request('POST', '/api/record_areas', [
+        self::createLoggedInClient()->request('POST', '/api/record_areas', [
             'headers' => ['Content-Type' => 'application/ld+json'],
             'json' => ['name' => 'Lac du Der'],
         ]);
 
         static::assertResponseStatusCodeSame(405);
+    }
+
+    private static function createLoggedInClient(): Client
+    {
+        return static::createClient([], ['auth_bearer' => FakeOidcProvider::accessToken('camille')]);
     }
 }

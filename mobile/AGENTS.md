@@ -4,7 +4,7 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 
 ## Sillage specifics
 
-- Stack: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, npm (`package-lock.json`). Tabs: Vitesse (speed session) and Carte (record areas).
+- Stack: Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, npm (`package-lock.json`). Tabs: Vitesse (speed session), Carte (record areas) and Profil (nickname, logout).
 - Backend: the Symfony + API Platform app in `../api/` (JSON-LD/Hydra by default). Type API payloads explicitly; don't let `any` leak from network responses.
 - `app.json` experiments: `typedRoutes` (route types generated in `.expo/types/`) and `reactCompiler` (don't add manual `useMemo`/`useCallback`/`memo` unless profiling shows a need).
 - Web output is `server` mode.
@@ -12,13 +12,14 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 
 ### Architecture
 
-- Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs`.
+- Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs` inside `AuthGate`.
 - One look on iOS, Android and web (ADR 0006): `app-tabs.tsx` is a custom bar built with the headless `expo-router/ui` tabs, for every platform. A route that isn't in its `TabList` can't be opened. Files are split by platform suffix only for behavior (`session.web.ts`, `animated-icon.web.tsx`).
 - Speed session (ADR 0005): `src/speed/session.ts` runs GPS updates through an `expo-location` background task defined at module top level and imported from `_layout.tsx`; `session.web.ts` is the no-op web version. `src/speed/filter.ts` is the pure fix filter, its thresholds live in `src/constants/speed-filter.ts`. `useSpeedSession()` exposes it to the UI. "While in use" location permission only.
 - Best average speeds (ADR 0007): `src/speed/best.ts` is the pure calculation, fed by `session.ts` with the kept fixes before the median; its constants live in `src/constants/best-speed.ts`. The bests stay in the session state after the stop, until the next start.
 - Map (ADR 0011, 0012): `src/components/map-screen.tsx` shows the record areas (`src/record-areas/`) with MapLibre; `map-screen.web.tsx` is a message and must not import MapLibre. The location is read only while the tab is on the screen.
-- API reads: `src/api/client.ts`, with the base URL `EXPO_PUBLIC_API_URL`. Pass a type guard: a payload is `unknown` until it is checked. Tests replace `fetch` with `src/record-areas/__tests__/api-mock.ts`.
-- MapLibre and background location need a development build (`npx expo run:android|ios`), not Expo Go.
+- Login (ADR 0014): `src/auth/session.ts` is the store of the login and the profile, `tokens.ts` keeps the tokens, `coupee.ts` talks to Coupée. `AuthGate` shows the login, the nickname or the retry screen instead of the tabs. Only `invalid_grant` logs the sailor out, and nothing replaces the speed screen during a measurement. Without `EXPO_PUBLIC_API_URL` and on web, there is no login. Tests use the fake servers of `src/auth/__tests__/coupee-mock.ts`.
+- API requests: `src/api/client.ts`, with the base URL `EXPO_PUBLIC_API_URL` and the access token. Pass a type guard: a payload is `unknown` until it is checked. Tests replace `fetch` with `src/record-areas/__tests__/api-mock.ts`.
+- MapLibre, background location and the return from Coupée need a development build (`npx expo run:android|ios`), not Expo Go.
 - Route files stay thin so that their screen can be tested outside `src/app/`: `index.tsx` only passes the focus to `src/components/speed-screen.tsx`. `SpeedView` in that file draws any state of the session from its props. Tests mock `expo-location`/`expo-task-manager` with `src/speed/__tests__/location-mock.ts`.
 - Theming (ADR 0006): read `../DESIGN.md` before any UI work. `src/constants/theme.ts` holds `Colors` (one daylight look, no dark version; each flag color has one job), `Lexend` (one family per weight, never `fontWeight`), `Spacing`, `MaxFieldWidth`. Values that change on screen use `Figure`: Lexend has no tabular figures.
 

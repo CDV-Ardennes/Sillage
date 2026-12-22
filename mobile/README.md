@@ -4,7 +4,7 @@ The Expo (React Native) app of Sillage. `AGENTS.md` describes its structure, its
 
 ## Run the app
 
-The map and the background location are native code: the app needs a development build, not Expo Go.
+The map and the background location are native code, and Coupée only comes back to the scheme of the app: it needs a development build, not Expo Go.
 
 ```bash
 npm install
@@ -13,7 +13,9 @@ npx expo run:android # or run:ios
 
 ## Connect the app to a local API
 
-The Carte tab reads the record areas from the API. `EXPO_PUBLIC_API_URL` gives its base URL. Without it, the map says that the areas aren't available.
+`EXPO_PUBLIC_API_URL` gives the base URL of the API. Without it, the app has no login and no profile, and the map says that the areas aren't available.
+
+With it, the app asks for a login with a real Coupée account (https://coupee.cdv-ardennes.fr), in development too. The profile stays in your local database.
 
 A phone doesn't trust the local TLS certificate, so the API must also answer in HTTP on the address of your computer (`192.168.1.10` in this example):
 

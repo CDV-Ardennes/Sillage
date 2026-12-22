@@ -25,3 +25,7 @@ services:
     # PostGIS columns in Doctrine (ADR 0010).
     Jsor\Doctrine\PostGIS\Driver\Middleware:
         tags: [doctrine.middleware]
+
+when@test:
+    services:
+        App\Tests\Support\FakeOidcProvider: ~

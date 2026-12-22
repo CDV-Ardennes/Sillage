@@ -1,6 +1,6 @@
 # 0010. Record areas: PostGIS type and GeoJSON
 
-- Status: Accepted
+- Status: Accepted, public access superseded by 0014
 - Date: 2026-12-22
 
 ## Context
