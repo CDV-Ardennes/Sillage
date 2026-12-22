@@ -1,6 +1,6 @@
 # 0009. Start publishing from GitHub Actions
 
-- Status: Accepted
+- Status: Accepted, amended by 0015
 - Date: 2026-12-22
 
 ## Context

@@ -173,7 +173,7 @@ jobs:
       - name: Jest
         run: npm run test:ci
 
-  # Starts the EAS workflow that builds or updates the Android test app (ADR 0009).
+  # Runs the EAS workflow that builds or updates the Android test app (ADR 0009, 0015).
   mobile-publish:
     name: Mobile / Publish on Expo
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -225,10 +225,14 @@ jobs:
         run: npm ci
 
       # Without --ref, the CLI uploads the project: Expo doesn't read the repository.
-      - name: Start the EAS workflow
+      # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0015).
+      # --wait makes the job fail when the build or the update fails on Expo.
+      - name: Run the EAS workflow
         if: steps.changes.outputs.publish
+        timeout-minutes: 90
         env:
+          EAS_NO_VCS: 1
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           message=$(git log -1 --format='%h %s')
-          npx --yes eas-cli@28.5.0 workflow:run .eas/workflows/publish-preview.yml --non-interactive -F "message=$message" < /dev/null
+          npx --yes eas-cli@28.5.0 workflow:run .eas/workflows/publish-preview.yml --non-interactive --wait -F "message=$message" < /dev/null
