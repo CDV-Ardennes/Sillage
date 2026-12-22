@@ -14,6 +14,7 @@ enum BoatType: string
     case Wingfoil = 'wingfoil';
     case DinghySingle = 'dinghy_single';
     case DinghyDouble = 'dinghy_double';
+    case Catamaran = 'catamaran';
     case Sportsboat = 'sportsboat';
     case Offshore = 'offshore';
     case Other = 'other';

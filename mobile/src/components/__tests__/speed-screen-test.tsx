@@ -140,7 +140,7 @@ describe('SpeedScreen', () => {
     await render(<SpeedScreen />);
     await press('Démarrer');
 
-    expect(screen.getAllByRole('radio')).toHaveLength(10);
+    expect(screen.getAllByRole('radio')).toHaveLength(11);
     expect(screen.queryByRole('radio', { checked: true })).toBeNull();
     expect(screen.getByRole('button', { name: 'Confirmer' })).toBeDisabled();
 
