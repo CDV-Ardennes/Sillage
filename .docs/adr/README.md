@@ -24,7 +24,8 @@ supersedes the old one, and set the status of the old one to
 | 0013 | [API resources as DTOs](0013-api-resources-as-dtos.md) (amends 0002) | Accepted |
 | 0014 | [Authentication with Coupée](0014-authentication-with-coupee.md) (amends 0010) | Accepted |
 | 0015 | [Publish on Expo without git, and wait for the result](0015-publish-on-expo-without-git.md) (amends 0009) | Accepted |
-| 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) (amends 0010) | Accepted |
+| 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) (amends 0010) | Accepted, backups suspended by 0017 |
+| 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted |
 
 ## Format
 

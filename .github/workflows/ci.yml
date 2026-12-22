@@ -244,7 +244,7 @@ jobs:
     name: API / Deploy
     if: needs.changes.outputs.api == 'true'
     needs: [changes, api-quality, api-tests, api-docker, api-helm]
-    # APP_SECRET and S3_* are secrets of the environment "prod", which only the branch main can deploy. OKE_KUBECONFIG
+    # APP_SECRET is a secret of the environment "prod", which only the branch main can deploy. OKE_KUBECONFIG
     # and OCI_* are secrets of the organisation, written by CDV-Ardennes/kubernetes-cluster.
     environment:
       name: prod
@@ -262,13 +262,11 @@ jobs:
       - name: Check the secrets
         env:
           APP_SECRET: ${{ secrets.APP_SECRET }}
-          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
-          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
           OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
           OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
         run: |
           missing=
-          for name in APP_SECRET S3_ACCESS_KEY S3_SECRET_KEY OKE_KUBECONFIG OCI_API_KEY; do
+          for name in APP_SECRET OKE_KUBECONFIG OCI_API_KEY; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
@@ -315,21 +313,14 @@ jobs:
           umask 077
           printf '%s\n' "$OKE_KUBECONFIG" > ~/.kube/config
 
-      # The chart only refers to these Secrets. The database credentials come from CloudNativePG. The key of the backups
-      # has its own Secret, which the web pod doesn't read.
-      - name: Write the Secrets
+      # The chart only refers to this Secret. The database credentials come from CloudNativePG.
+      - name: Write the Secret
         env:
           APP_SECRET: ${{ secrets.APP_SECRET }}
-          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
-          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
         run: |
           kubectl create namespace sillage --dry-run=client -o yaml | kubectl apply -f -
           kubectl create secret generic sillage --namespace sillage \
             --from-literal=APP_SECRET="$APP_SECRET" \
-            --dry-run=client -o yaml | kubectl apply -f -
-          kubectl create secret generic sillage-backup --namespace sillage \
-            --from-literal=S3_ACCESS_KEY="$S3_ACCESS_KEY" \
-            --from-literal=S3_SECRET_KEY="$S3_SECRET_KEY" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Helm upgrade

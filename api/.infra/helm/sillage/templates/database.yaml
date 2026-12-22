@@ -1,6 +1,6 @@
 # The PostgreSQL of Sillage, run by the CloudNativePG operator of the cluster. The operator creates the Service
 # sillage-db-rw and the Secret sillage-db-app (the credentials of the owner), which gives DATABASE_URL. One instance on
-# longhorn-cnpg: no standby. backup-cronjob.yaml saves it each night (ADR 0016).
+# longhorn-cnpg: no standby, and no backup for now (ADR 0017).
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:

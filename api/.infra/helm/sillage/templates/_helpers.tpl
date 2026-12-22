@@ -17,8 +17,7 @@ ghcr.io/cdv-ardennes/sillage:{{ required "image.tag is required (sha-<commit>)" 
 {{- end }}
 
 {{/*
-The PostgreSQL of the database and of its backup, which must have the same major version. The versions of PostgreSQL and
-PostGIS are those of dev (compose.yaml).
+The PostgreSQL of the database. The versions of PostgreSQL and PostGIS are those of dev (compose.yaml).
 */}}
 {{- define "sillage.postgresImage" -}}
 ghcr.io/cloudnative-pg/postgis:18-3.7-standard-trixie
