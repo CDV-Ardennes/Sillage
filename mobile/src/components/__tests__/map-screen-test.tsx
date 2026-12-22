@@ -33,9 +33,15 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   };
 });
 
-const HINT = 'Touchez une zone pour voir son nom.';
+const HINT = 'Touchez une zone pour voir son nom et ses records.';
 const ERROR = 'Les zones de record ne sont pas disponibles.';
 const DENIED = 'Autorisez l’accès à votre position pour la voir sur la carte.';
+
+const onShowRecords = jest.fn();
+
+function Screen({ isFocused = true }: { isFocused?: boolean }) {
+  return <MapScreen isFocused={isFocused} onShowRecords={onShowRecords} />;
+}
 
 function permission(status: 'undetermined' | 'granted' | 'denied') {
   return {
@@ -68,7 +74,7 @@ afterEach(() => {
 describe('MapScreen', () => {
   it('shows every area and moves the map to them', async () => {
     mockApi(collection(bairon, vieillesForges));
-    await render(<MapScreen />);
+    await render(<Screen />);
 
     expect(await screen.findByText(HINT)).toBeOnTheScreen();
     expect(screen.getByTestId('areas').props.data.features).toHaveLength(2);
@@ -77,7 +83,7 @@ describe('MapScreen', () => {
 
   it('shows the name of the area that is tapped, until the map is tapped', async () => {
     mockApi(collection(bairon, vieillesForges));
-    await render(<MapScreen />);
+    await render(<Screen />);
     await screen.findByText(HINT);
 
     await press(vieillesForges.id);
@@ -91,9 +97,21 @@ describe('MapScreen', () => {
     expect(screen.getByText(HINT)).toBeOnTheScreen();
   });
 
+  it('opens the records of the area that is tapped', async () => {
+    mockApi(collection(bairon, vieillesForges));
+    await render(<Screen />);
+    await screen.findByText(HINT);
+    expect(screen.queryByRole('button', { name: 'Voir les records' })).toBeNull();
+
+    await press(bairon.id);
+    await fireEvent.press(screen.getByRole('button', { name: 'Voir les records' }));
+
+    expect(onShowRecords).toHaveBeenCalledWith(bairon.id);
+  });
+
   it('loads the areas again after a failure', async () => {
     mockApi({}, 500);
-    await render(<MapScreen />);
+    await render(<Screen />);
     expect(await screen.findByText(ERROR)).toBeOnTheScreen();
     expect(screen.getByTestId('map')).toBeOnTheScreen();
 
@@ -104,20 +122,20 @@ describe('MapScreen', () => {
 
   it('keeps the areas and the camera when a reload fails or changes them', async () => {
     mockApi(collection(bairon));
-    await render(<MapScreen />);
+    await render(<Screen />);
     await screen.findByText(HINT);
     const { bounds } = screen.getByTestId('camera').props;
 
     mockApi({}, 500);
-    await screen.rerender(<MapScreen isFocused={false} />);
-    await screen.rerender(<MapScreen />);
+    await screen.rerender(<Screen isFocused={false} />);
+    await screen.rerender(<Screen />);
     await act(async () => {});
     expect(screen.getByText(HINT)).toBeOnTheScreen();
     expect(screen.getByTestId('areas').props.data.features).toHaveLength(1);
 
     mockApi(collection(bairon, vieillesForges));
-    await screen.rerender(<MapScreen isFocused={false} />);
-    await screen.rerender(<MapScreen />);
+    await screen.rerender(<Screen isFocused={false} />);
+    await screen.rerender(<Screen />);
     await act(async () => {});
     expect(screen.getByTestId('areas').props.data.features).toHaveLength(2);
     expect(screen.getByTestId('camera').props.bounds).toEqual(bounds);
@@ -131,7 +149,7 @@ describe('MapScreen', () => {
       .mocked(Location.requestForegroundPermissionsAsync)
       .mockResolvedValue(permission('granted'));
     mockApi(collection(bairon));
-    await render(<MapScreen />);
+    await render(<Screen />);
 
     expect(await screen.findByTestId('user-location')).toBeOnTheScreen();
     expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1);
@@ -140,7 +158,7 @@ describe('MapScreen', () => {
   it('keeps the map after a refusal, and does not ask again', async () => {
     jest.mocked(Location.getForegroundPermissionsAsync).mockResolvedValue(permission('denied'));
     mockApi(collection(bairon));
-    await render(<MapScreen />);
+    await render(<Screen />);
 
     expect(await screen.findByText(DENIED)).toBeOnTheScreen();
     expect(screen.queryByTestId('user-location')).toBeNull();
@@ -156,16 +174,16 @@ describe('MapScreen', () => {
 
   it('does not use the location when another tab is shown', async () => {
     mockApi(collection(bairon));
-    await render(<MapScreen />);
+    await render(<Screen />);
     expect(await screen.findByTestId('user-location')).toBeOnTheScreen();
 
-    await screen.rerender(<MapScreen isFocused={false} />);
+    await screen.rerender(<Screen isFocused={false} />);
     expect(screen.queryByTestId('user-location')).toBeNull();
   });
 
   it('does nothing before the tab is shown', async () => {
     const fetch = mockApi(collection(bairon));
-    await render(<MapScreen isFocused={false} />);
+    await render(<Screen isFocused={false} />);
 
     expect(fetch).not.toHaveBeenCalled();
     expect(Location.getForegroundPermissionsAsync).not.toHaveBeenCalled();

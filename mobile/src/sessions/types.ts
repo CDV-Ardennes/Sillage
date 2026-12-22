@@ -17,6 +17,8 @@ export type SavedSession = NewSession & {
   id: string;
   /** The API has the session (ADR 0021). */
   isUploaded: boolean;
+  /** False: the sailor took it out of the rankings (ADR 0023). */
+  isRanked: boolean;
 };
 
 /** A fix kept by the filter, before the median: the input of the best speeds. */

@@ -121,6 +121,7 @@ function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boo
         <AccountText>{t('profile.nickname.label')}</AccountText>
         <Text style={styles.nickname}>{nickname}</Text>
       </View>
+      <AccountText>{t('profile.screen.visibility')}</AccountText>
       {error !== null && <AccountError>{error}</AccountError>}
       <FieldButton
         label={t('profile.screen.change')}

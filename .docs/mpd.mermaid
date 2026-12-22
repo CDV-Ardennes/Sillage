@@ -25,5 +25,16 @@ erDiagram
         double best_1nm "nullable, knots"
         jsonb fixes "time, latitude, longitude, speed (m/s), accuracy of each point"
         geography(LineString,4326) track "nullable, null with one point"
+        boolean ranked "default true, false when the sailor took it out of the rankings"
+    }
+    speed_session_area_best {
+        uuid session_id PK, FK
+        uuid area_id PK, FK
+        double best_100m "nullable, knots"
+        double best_500m "nullable, knots"
+        double best_1000m "nullable, knots"
+        double best_1nm "nullable, knots"
     }
     app_user ||--o{ speed_session : "deleted with the profile"
+    speed_session ||--o{ speed_session_area_best : "session_id, deleted with the session"
+    record_area ||--o{ speed_session_area_best : "area_id, deleted with the area"

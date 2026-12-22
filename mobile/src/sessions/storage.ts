@@ -27,6 +27,7 @@ type SessionRow = {
   best_1000m: number | null;
   best_1nm: number | null;
   uploaded_at: number | null;
+  ranked: number;
 };
 
 /** The last list that was read, until the next write. */
@@ -59,6 +60,7 @@ function toSession(row: SessionRow): SavedSession {
       1852: row.best_1nm,
     },
     isUploaded: row.uploaded_at !== null,
+    isRanked: row.ranked !== 0,
   };
 }
 
@@ -159,6 +161,15 @@ export function getTrack(sessionId: string): TrackPoint[] {
 export function markUploaded(sessionId: string): void {
   getDatabase().runSync('UPDATE speed_session SET uploaded_at = ? WHERE id = ?', [
     Date.now(),
+    sessionId,
+  ]);
+  publish();
+}
+
+/** The API has taken the session out of the rankings, or put it back. Throws when it fails. */
+export function markRanked(sessionId: string, isRanked: boolean): void {
+  getDatabase().runSync('UPDATE speed_session SET ranked = ? WHERE id = ?', [
+    isRanked ? 1 : 0,
     sessionId,
   ]);
   publish();

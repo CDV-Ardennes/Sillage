@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   AccessibilityInfo,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -20,9 +19,10 @@ import { BoatTypeChoice } from '@/components/boat-type-choice';
 import { Figure } from '@/components/figure';
 import { SessionResult } from '@/components/session-result';
 import { SpeedField } from '@/components/speed-field';
+import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { useSpeedSession } from '@/hooks/use-speed-session';
-import type { BoatType } from '@/sessions/boat-types';
+import { BOAT_TYPES, type BoatType } from '@/sessions/boat-types';
 import { getLastBoatType } from '@/sessions/storage';
 import { formatDuration } from '@/speed/format';
 import type { SessionResult as SessionResultData, SessionStatus } from '@/speed/types';
@@ -94,7 +94,7 @@ export function SpeedView({
     return (
       <SpeedLayout
         title={t('speed.boatChoice.title')}
-        aside={<HeaderButton label={t('speed.boatChoice.cancel')} onPress={cancel} />}
+        aside={<TextButton label={t('speed.boatChoice.cancel')} onPress={cancel} />}
         action={
           <BlockButton
             label={t('speed.boatChoice.confirm')}
@@ -108,6 +108,7 @@ export function SpeedView({
           />
         }>
         <BoatTypeChoice
+          boatTypes={BOAT_TYPES}
           selected={selected}
           onSelect={(boatType) => onStep({ name: 'choosing', selected: boatType })}
         />
@@ -175,17 +176,6 @@ function Duration({ elapsedMs }: { elapsedMs: number }) {
       color={Colors.white}
       accessibilityLabel={t('speed.screen.durationLabel', { duration })}
     />
-  );
-}
-
-function HeaderButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.headerButton, pressed && styles.headerButtonPressed]}>
-      <Text style={styles.headerButtonLabel}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -303,23 +293,5 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.semiBold,
     fontSize: 20,
     lineHeight: 28,
-  },
-  // Its target is 48 px high, but the header isn't.
-  headerButton: {
-    minHeight: 48,
-    justifyContent: 'center',
-    marginVertical: -Spacing.two,
-    marginRight: -Spacing.two,
-    paddingHorizontal: Spacing.two,
-  },
-  headerButtonPressed: {
-    backgroundColor: Colors.ink,
-  },
-  headerButtonLabel: {
-    color: Colors.white,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
-    textDecorationLine: 'underline',
   },
 });

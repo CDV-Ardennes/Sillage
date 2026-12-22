@@ -11,7 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A speed session recorded by the phone of a sailor (ADR 0021). It never changes once it is saved.
+ * A speed session recorded by the phone of a sailor (ADR 0021). Once it is saved, only its place in the
+ * rankings can change (ADR 0023).
  */
 #[ORM\Entity(repositoryClass: SpeedSessionRepository::class)]
 class SpeedSession
@@ -19,6 +20,10 @@ class SpeedSession
     /** The positions of the points, null when there is only one: a line needs two. */
     #[ORM\Column(type: GeoJsonLineStringType::NAME, nullable: true)]
     public private(set) ?array $track;
+
+    /** False: the sailor took the session out of the rankings. */
+    #[ORM\Column(options: ['default' => true])]
+    public bool $ranked = true;
 
     // @mago-expect lint:excessive-parameter-list - One parameter per column: a session is written once, as a whole.
     public function __construct(

@@ -28,6 +28,8 @@ export function getTrack(): TrackPoint[] {
 
 export function markUploaded(): void {}
 
+export function markRanked(): void {}
+
 export function adoptSessions(): void {}
 
 export function deleteSessionsOf(): void {}

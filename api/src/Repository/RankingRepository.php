@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repository;
+
+use App\ApiResource\Ranking;
+use App\ApiResource\RankingEntry;
+use App\Entity\BoatType;
+use App\Speed\ReferenceDistance;
+use Doctrine\DBAL\Connection;
+use Symfony\Component\Uid\Uuid;
+
+/** Reads the rankings (ADR 0023). Nothing is stored: a session taken out leaves them at once. */
+final readonly class RankingRepository
+{
+    private const int LENGTH = 100;
+
+    /** %1$s: the table of the speeds. %2$s: its column for the distance. %3$s: the join and the filter of the area. */
+    private const string QUERY = <<<'SQL'
+        WITH best AS (
+            SELECT DISTINCT ON (session.user_id)
+                session.user_id, session.id, session.started_at, %1$s.%2$s AS speed
+            FROM speed_session session
+            %3$s
+            WHERE session.boat_type = :boatType AND session.ranked AND %1$s.%2$s IS NOT NULL
+            ORDER BY session.user_id, speed DESC, session.started_at, session.id
+        ), ranking AS (
+            SELECT best.*, row_number() OVER (ORDER BY speed DESC, started_at, id) AS rank FROM best
+        )
+        SELECT
+            ranking.rank,
+            sailor.nickname,
+            ranking.speed,
+            to_char(ranking.started_at AT TIME ZONE 'Europe/Paris', 'YYYY-MM-DD') AS date,
+            sailor.id = :me AS is_me
+        FROM ranking
+        JOIN app_user sailor ON sailor.id = ranking.user_id
+        WHERE ranking.rank <= :length OR sailor.id = :me
+        ORDER BY ranking.rank
+        SQL;
+
+    private const string AREA_JOIN = 'JOIN speed_session_area_best area_best ON area_best.session_id = session.id AND area_best.area_id = :area';
+
+    public function __construct(
+        private Connection $connection,
+    ) {}
+
+    /** Without an area, the best speeds are those sent by the phones, inside an area or not. */
+    public function read(BoatType $boatType, ReferenceDistance $distance, ?Uuid $areaId, Uuid $sailorId): Ranking
+    {
+        $query = null === $areaId
+            ? \sprintf(self::QUERY, 'session', $distance->column(), '')
+            : \sprintf(self::QUERY, 'area_best', $distance->column(), self::AREA_JOIN);
+        $parameters = ['boatType' => $boatType->value, 'me' => $sailorId->toRfc4122(), 'length' => self::LENGTH];
+        if (null !== $areaId) {
+            $parameters['area'] = $areaId->toRfc4122();
+        }
+
+        /** @var list<array{rank: int, nickname: string, speed: float, date: string, is_me: bool}> $rows */
+        $rows = $this->connection->fetchAllAssociative($query, $parameters);
+
+        $entries = [];
+        $me = null;
+        foreach ($rows as $row) {
+            $entry = new RankingEntry($row['rank'], $row['nickname'], $row['speed'], $row['date']);
+            if ($row['rank'] <= self::LENGTH) {
+                $entries[] = $entry;
+            }
+
+            if ($row['is_me']) {
+                $me = $entry;
+            }
+        }
+
+        return new Ranking($entries, $me);
+    }
+}

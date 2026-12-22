@@ -63,7 +63,7 @@ beforeEach(() => {
 describe('sessions', () => {
   it('has none on a new phone', () => {
     expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
   });
 
   it('are still there after a restart, with their track', () => {
@@ -75,6 +75,7 @@ describe('sessions', () => {
     expect(found).toEqual({
       ...session(),
       isUploaded: false,
+      isRanked: true,
       id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-/),
     });
     expect(query('SELECT * FROM fix')).toEqual(
@@ -184,13 +185,42 @@ describe('sessions', () => {
 
   it('of the first version of the database stay, and wait for the API', () => {
     storage.saveSession(session(), track);
+    execute('ALTER TABLE speed_session DROP COLUMN ranked');
     execute('ALTER TABLE speed_session DROP COLUMN uploaded_at');
     execute('PRAGMA user_version = 1');
     launch();
 
     expect(saved('camille')).toEqual([expect.objectContaining({ isUploaded: false })]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 2 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
+  });
+
+  it('of the second version of the database are in the rankings', () => {
+    storage.saveSession(session(), track);
+    storage.markUploaded(saved('camille')[0].id);
+    execute('ALTER TABLE speed_session DROP COLUMN ranked');
+    execute('PRAGMA user_version = 2');
+    launch();
+
+    expect(saved('camille')).toEqual([
+      expect.objectContaining({ isUploaded: true, isRanked: true }),
+    ]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 3 }]);
+  });
+
+  it('remember if they are in the rankings', () => {
+    storage.saveSession(session(), track);
+    const [{ id }] = saved('camille');
+    const listener = jest.fn();
+    storage.subscribeToSavedSessions(listener);
+
+    storage.markRanked(id, false);
+    expect(listener).toHaveBeenCalledTimes(1);
+    launch();
+    expect(saved('camille')[0].isRanked).toBe(false);
+
+    storage.markRanked(id, true);
+    expect(saved('camille')[0].isRanked).toBe(true);
   });
 
   it('report a database that cannot be opened, and work once it can', () => {
