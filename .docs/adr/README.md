@@ -13,9 +13,9 @@ supersedes the old one, and set the status of the old one to
 | 0002 | [API Platform and Doctrine ORM](0002-api-platform-and-doctrine-orm.md)   | Accepted |
 | 0003 | [PostgreSQL with PostGIS](0003-postgresql-with-postgis.md)               | Accepted |
 | 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted |
-| 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted |
+| 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted, persistence superseded by 0020 |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) | Accepted |
-| 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted |
+| 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted, life of the bests superseded by 0020 |
 | 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted, trigger superseded by 0009, amended by 0018 and 0019 |
 | 0009 | [Start publishing from GitHub Actions](0009-start-publishing-from-github-actions.md) | Accepted, amended by 0015 |
 | 0010 | [Record areas: PostGIS type and GeoJSON](0010-record-areas-geojson.md) | Accepted, public access superseded by 0014, production data by 0016 |
@@ -28,6 +28,7 @@ supersedes the old one, and set the status of the old one to
 | 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted |
 | 0018 | [Keep the APK of the test app in a GitHub release](0018-test-app-on-github-releases.md) (amends 0008) | Accepted |
 | 0019 | [Build the test app for arm64 only, with a cache](0019-faster-android-builds.md) (amends 0008) | Accepted |
+| 0020 | [Sessions stored on the phone](0020-sessions-stored-on-the-phone.md) (amends 0005, 0007) | Accepted |
 
 ## Format
 

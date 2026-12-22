@@ -17,6 +17,24 @@ export function formatKnots(speedKn: number | null): string {
   return knots.format(speedKn);
 }
 
+/** A best average speed: `—` for a distance that wasn't reached. */
+export function formatBest(speedKn: number | null): string {
+  return speedKn === null ? '—' : formatKnots(speedKn);
+}
+
+const dateTime = new Intl.DateTimeFormat(defaultLocale, {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** Formats a time (milliseconds since epoch) in the time zone of the phone: `22 décembre 2026 à 14:05`. */
+export function formatDateTime(timestamp: number): string {
+  return dateTime.format(timestamp);
+}
+
 /** Formats a duration: `42:18`, then `1:02:09` from one hour. */
 export function formatDuration(milliseconds: number): string {
   const seconds = Math.floor(milliseconds / 1000);

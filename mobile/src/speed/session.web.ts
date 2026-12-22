@@ -16,3 +16,5 @@ export function subscribeToSession(): () => void {
 export async function startSession(): Promise<void> {}
 
 export async function stopSession(): Promise<void> {}
+
+export function dismissResult(): void {}

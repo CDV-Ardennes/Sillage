@@ -1,0 +1,24 @@
+%% Sillage — physical data model of the database on the phone (SQLite, ADR 0020)
+%% Keep in sync with the migrations of mobile/src/sessions/database.ts.
+%% Times are in milliseconds since epoch. Best speeds are in knots, the speed of a fix is in m/s.
+erDiagram
+    speed_session {
+        text id PK "UUID v7"
+        text profile_id "nullable, id of the profile on the API"
+        text boat_type
+        integer started_at
+        integer ended_at
+        real best_100m "nullable"
+        real best_500m "nullable"
+        real best_1000m "nullable"
+        real best_1nm "nullable"
+    }
+    fix {
+        text session_id PK, FK
+        integer timestamp PK
+        real latitude
+        real longitude
+        real speed
+        real accuracy
+    }
+    speed_session ||--|{ fix : "track, deleted with the session"

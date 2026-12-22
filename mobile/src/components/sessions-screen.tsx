@@ -1,0 +1,199 @@
+import { StatusBar } from 'expo-status-bar';
+import { useTranslation } from 'react-i18next';
+import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { BestSpeeds } from '@/components/best-speeds';
+import { Figure } from '@/components/figure';
+import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { useSavedSessions } from '@/hooks/use-saved-sessions';
+import { isStorageSupported } from '@/sessions/storage';
+import type { SavedSession, SavedSessions } from '@/sessions/types';
+import { formatDateTime, formatDuration } from '@/speed/format';
+
+function SessionItem({ session }: { session: SavedSession }) {
+  const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
+  const duration = formatDuration(Math.max(0, session.endedAt - session.startedAt));
+
+  return (
+    <View style={styles.item}>
+      <View style={styles.itemHeader}>
+        <Text style={styles.date}>{formatDateTime(session.startedAt)}</Text>
+        <View style={styles.boat}>
+          <Text style={styles.boatType}>{t(`boatTypes.${session.boatType}`)}</Text>
+          <Figure
+            text={duration}
+            size={20 * fontScale}
+            color={Colors.ink}
+            accessibilityLabel={t('speed.screen.durationLabel', { duration })}
+          />
+        </View>
+      </View>
+      <BestSpeeds bests={session.bests} size="small" />
+    </View>
+  );
+}
+
+function Message({ children }: { children: string }) {
+  return (
+    <View style={styles.message}>
+      <Text style={styles.messageText}>{children}</Text>
+    </View>
+  );
+}
+
+function Empty() {
+  const { t } = useTranslation();
+
+  return (
+    <View style={styles.empty}>
+      <Text style={styles.emptyTitle}>{t('sessions.screen.empty')}</Text>
+      <Text style={styles.emptyHint}>{t('sessions.screen.emptyHint')}</Text>
+    </View>
+  );
+}
+
+type SessionsViewProps = {
+  saved: SavedSessions;
+  isSupported: boolean;
+};
+
+/** What the Sessions screen shows for a given history. */
+export function SessionsView({ saved, isSupported }: SessionsViewProps) {
+  const { t } = useTranslation();
+  const sessions = isSupported && saved.status === 'ready' ? saved.sessions : [];
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <FlatList
+        data={sessions}
+        keyExtractor={(session) => session.id}
+        renderItem={({ item }) => <SessionItem session={item} />}
+        alwaysBounceVertical={false}
+        contentContainerStyle={styles.content}
+        ListHeaderComponentStyle={styles.header}
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.title} role="heading">
+              {t('sessions.screen.title')}
+            </Text>
+            {sessions.length > 0 && <Text style={styles.caption}>{t('speed.bests.caption')}</Text>}
+          </View>
+        }
+        ListEmptyComponent={
+          !isSupported ? (
+            <Message>{t('sessions.screen.unsupported')}</Message>
+          ) : saved.status === 'error' ? (
+            <Message>{t('sessions.screen.error')}</Message>
+          ) : (
+            <Empty />
+          )
+        }
+      />
+    </SafeAreaView>
+  );
+}
+
+export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
+  const saved = useSavedSessions();
+
+  return (
+    <>
+      {isFocused && <StatusBar style="light" />}
+      <SessionsView saved={saved} isSupported={isStorageSupported} />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: Colors.blue,
+  },
+  content: {
+    flexGrow: 1,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: MaxFieldWidth,
+    gap: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.four,
+  },
+  // With the gap of the list: as far from the title as on the other screens.
+  header: {
+    paddingBottom: Spacing.two,
+  },
+  title: {
+    minHeight: 32,
+    color: Colors.white,
+    fontFamily: Lexend.semiBold,
+    fontSize: 20,
+    lineHeight: 28,
+  },
+  caption: {
+    color: Colors.white,
+    fontFamily: Lexend.semiBold,
+    fontSize: 18,
+    lineHeight: 26,
+  },
+  item: {
+    backgroundColor: Colors.white,
+  },
+  itemHeader: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
+  date: {
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  boat: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: Spacing.three,
+  },
+  boatType: {
+    flexShrink: 1,
+    color: Colors.ink,
+    fontFamily: Lexend.bold,
+    fontSize: 20,
+    lineHeight: 28,
+  },
+  message: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: Spacing.four,
+    backgroundColor: Colors.white,
+  },
+  messageText: {
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 24,
+    lineHeight: 34,
+  },
+  empty: {
+    flexGrow: 1,
+    gap: Spacing.three,
+    padding: Spacing.four,
+    borderWidth: 4,
+    borderColor: Colors.white,
+  },
+  emptyTitle: {
+    color: Colors.white,
+    fontFamily: Lexend.bold,
+    fontSize: 36,
+    lineHeight: 45,
+  },
+  emptyHint: {
+    color: Colors.white,
+    fontFamily: Lexend.semiBold,
+    fontSize: 18,
+    lineHeight: 26,
+  },
+});

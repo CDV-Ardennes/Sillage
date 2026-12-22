@@ -5,8 +5,21 @@
   },
   "tabs": {
     "speed": "Vitesse",
+    "sessions": "Sessions",
     "map": "Carte",
     "profile": "Profil"
+  },
+  "boatTypes": {
+    "windsurf": "Planche à voile",
+    "windfoil": "Windfoil",
+    "kitesurf": "Kitesurf",
+    "kitefoil": "Kitefoil",
+    "wingfoil": "Wingfoil",
+    "dinghy_single": "Dériveur solitaire",
+    "dinghy_double": "Dériveur double",
+    "sportsboat": "Quillard de sport",
+    "offshore": "Habitable",
+    "other": "Autre"
   },
   "speed": {
     "notification": {
@@ -21,15 +34,50 @@
       "unknownBest100": "Meilleure vitesse sur 100 m : pas encore 100 m parcourus",
       "start": "Démarrer",
       "stop": "Arrêter",
+      "confirmStop": "Arrêter la session",
+      "continue": "Continuer",
       "searching": "Recherche du signal GPS…",
       "denied": "Autorisez l’accès à votre position pour mesurer la vitesse.",
       "error": "La mesure a échoué. Vérifiez que la localisation est activée.",
       "unsupported": "Mesure disponible uniquement sur l’application mobile.",
       "ready": "Prêt à mesurer",
       "tracking": "Mesure en cours",
+      "confirming": "La mesure continue",
       "durationLabel": "Durée {{duration}}",
       "openSettings": "Ouvrir les réglages",
       "starting": "Démarrage…"
+    },
+    "boatChoice": {
+      "title": "Votre support",
+      "confirm": "Confirmer",
+      "cancel": "Annuler"
+    },
+    "distances": {
+      "100": "100 m",
+      "500": "500 m",
+      "1000": "1 000 m",
+      "1852": "1 mille"
+    },
+    "bests": {
+      "caption": "Meilleures vitesses, en nœuds",
+      "value": "Meilleure vitesse sur {{distance}} : {{speed}} nœuds",
+      "unknown": "Meilleure vitesse sur {{distance}} : distance non atteinte"
+    },
+    "result": {
+      "title": "Session terminée",
+      "saved": "Session enregistrée sur ce téléphone.",
+      "empty": "Aucun point GPS valide : la session n’est pas enregistrée.",
+      "failed": "L’enregistrement a échoué. Cette session ne sera pas dans vos sessions.",
+      "close": "Terminé"
+    }
+  },
+  "sessions": {
+    "screen": {
+      "title": "Vos sessions",
+      "empty": "Aucune session enregistrée",
+      "emptyHint": "Démarrez une mesure dans l’onglet Vitesse. Elle apparaîtra ici après l’arrêt.",
+      "error": "Vos sessions n’ont pas pu être lues. Fermez l’application, puis rouvrez-la.",
+      "unsupported": "Sessions disponibles uniquement sur l’application mobile."
     }
   },
   "map": {

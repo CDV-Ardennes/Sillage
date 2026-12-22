@@ -3,12 +3,15 @@ import { MAX_SPEED_KN, MS_TO_KN } from '@/constants/speed-filter';
 
 import type { KeptFix } from './filter';
 
+/** The positions and the accuracy play no part (ADR 0007). */
+export type SpeedPoint = Pick<KeptFix, 'speed' | 'timestamp'>;
+
 export type BestDistance = (typeof BEST_DISTANCES_M)[number];
 
 /** Best average speed over each reference distance in knots, null until that distance is covered. */
 export type BestSpeeds = Readonly<Record<BestDistance, number | null>>;
 
-type RunPoint = KeptFix & {
+type RunPoint = SpeedPoint & {
   /** Distance since the start of the run, in meters. */
   distance: number;
 };
@@ -60,7 +63,7 @@ function improve(bests: BestSpeeds, run: readonly RunPoint[], end: RunPoint): Be
  * The best over a distance D is the highest `distance / duration` of the stretches that cover at least D
  * without a gap. The distance is the integral of the Doppler speed, not the distance between positions.
  */
-export function addFix(state: BestState, { speed, timestamp }: KeptFix): BestState {
+export function addFix(state: BestState, { speed, timestamp }: SpeedPoint): BestState {
   const last = state.run.at(-1);
   if (last === undefined || timestamp - last.timestamp > MAX_GAP_MS) {
     return { run: [{ speed, timestamp, distance: 0 }], bests: state.bests };

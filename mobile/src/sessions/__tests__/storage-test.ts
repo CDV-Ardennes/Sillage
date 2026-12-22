@@ -1,0 +1,169 @@
+import type * as Storage from '@/sessions/storage';
+import type { NewSession, TrackPoint } from '@/sessions/types';
+
+import {
+  failSqlite,
+  mockKeyValueStore,
+  mockSqlite,
+  query,
+  resetSqlite,
+  setKeyValue,
+} from './sqlite-mock';
+
+let mockRandom = 0;
+
+// Not `jest.requireActual` in the factories: each launch would get another phone.
+jest.mock('expo-sqlite', () => mockSqlite);
+jest.mock('expo-sqlite/kv-store', () => mockKeyValueStore);
+jest.mock('expo-crypto', () => ({
+  getRandomBytes: (size: number) => new Uint8Array(size).fill((mockRandom += 1)),
+}));
+
+let storage: typeof Storage;
+
+/** A launch of the app: the memory is empty, the files of the phone stay. */
+function launch(): void {
+  jest.isolateModules(() => {
+    storage = jest.requireActual('@/sessions/storage');
+  });
+}
+
+const T0 = 1_766_300_000_000;
+
+function session(changes: Partial<NewSession> = {}): NewSession {
+  return {
+    profileId: 'camille',
+    boatType: 'wingfoil',
+    startedAt: T0,
+    endedAt: T0 + 60_000,
+    bests: { 100: 12.34, 500: 10.5, 1000: null, 1852: null },
+    ...changes,
+  };
+}
+
+const track: TrackPoint[] = [
+  { timestamp: T0 + 1000, latitude: 49.77, longitude: 4.72, speed: 5.25, accuracy: 4 },
+  { timestamp: T0 + 2000, latitude: 49.7701, longitude: 4.7201, speed: 5.5, accuracy: 3.5 },
+];
+
+function saved(profileId: string | null) {
+  const result = storage.getSavedSessions(profileId);
+  if (result.status !== 'ready') {
+    throw new Error('The sessions could not be read');
+  }
+  return result.sessions;
+}
+
+beforeEach(() => {
+  resetSqlite();
+  launch();
+});
+
+describe('sessions', () => {
+  it('has none on a new phone', () => {
+    expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 1 }]);
+  });
+
+  it('are still there after a restart, with their track', () => {
+    storage.saveSession(session(), track);
+    launch();
+
+    const [found, ...others] = saved('camille');
+    expect(others).toEqual([]);
+    expect(found).toEqual({
+      ...session(),
+      id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-/),
+    });
+    expect(query('SELECT * FROM fix')).toEqual(
+      track.map((point) => ({ session_id: found.id, ...point })),
+    );
+  });
+
+  it('come with the newest first', () => {
+    for (const day of [1, 3, 2]) {
+      const startedAt = T0 + day * 86_400_000;
+      storage.saveSession(session({ startedAt, endedAt: startedAt + 1000 }), track);
+    }
+
+    expect(saved('camille').map(({ startedAt }) => (startedAt - T0) / 86_400_000)).toEqual([
+      3, 2, 1,
+    ]);
+  });
+
+  it('belong to one sailor, or to nobody without login', () => {
+    storage.saveSession(session({ boatType: 'windsurf' }), track);
+    storage.saveSession(session({ boatType: 'kitefoil', profileId: 'dominique' }), track);
+    storage.saveSession(session({ boatType: 'offshore', profileId: null }), track);
+
+    expect(saved('camille').map(({ boatType }) => boatType)).toEqual(['windsurf']);
+    expect(saved('dominique').map(({ boatType }) => boatType)).toEqual(['kitefoil']);
+    expect(saved(null).map(({ boatType }) => boatType)).toEqual(['offshore']);
+  });
+
+  it('keep the same list until a write, then tell the screens', () => {
+    const listener = jest.fn();
+    const unsubscribe = storage.subscribeToSavedSessions(listener);
+    const before = storage.getSavedSessions('camille');
+    expect(storage.getSavedSessions('camille')).toBe(before);
+
+    storage.saveSession(session(), track);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(saved('camille')).toHaveLength(1);
+
+    unsubscribe();
+    storage.saveSession(session(), track);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('are saved with the whole track or not at all', () => {
+    failSqlite('INSERT INTO fix');
+    expect(() => storage.saveSession(session(), track)).toThrow('disk full');
+    failSqlite(null);
+
+    expect(saved('camille')).toEqual([]);
+    expect(query('SELECT * FROM speed_session')).toEqual([]);
+  });
+
+  it('of one sailor are deleted with their tracks', () => {
+    storage.saveSession(session(), track);
+    storage.saveSession(session({ profileId: 'dominique' }), track);
+    storage.saveSession(session({ profileId: null }), track);
+
+    storage.deleteSessionsOf('camille');
+
+    expect(saved('camille')).toEqual([]);
+    expect(saved('dominique')).toHaveLength(1);
+    expect(saved(null)).toHaveLength(1);
+    expect(query('SELECT * FROM fix')).toHaveLength(2 * track.length);
+  });
+
+  it('report a database that cannot be opened, and work once it can', () => {
+    failSqlite('CREATE TABLE');
+    expect(storage.getSavedSessions('camille')).toEqual({ status: 'error' });
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 0 }]);
+
+    failSqlite(null);
+    storage.saveSession(session(), track);
+    expect(saved('camille')).toHaveLength(1);
+  });
+});
+
+describe('last boat type', () => {
+  it('is unknown on a new phone', () => {
+    expect(storage.getLastBoatType()).toBeNull();
+  });
+
+  it('is remembered after a restart', () => {
+    storage.setLastBoatType('dinghy_double');
+    launch();
+
+    expect(storage.getLastBoatType()).toBe('dinghy_double');
+  });
+
+  it('ignores a type that does not exist', () => {
+    setKeyValue('last-boat-type', 'submarine');
+
+    expect(storage.getLastBoatType()).toBeNull();
+  });
+});

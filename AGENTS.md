@@ -38,3 +38,4 @@ CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, wi
 
 - Physical data model (MPD) as a Mermaid `erDiagram`: tables, columns with types, PK/FK/UK markers, relationships with cardinalities.
 - Keep it in sync: any change to persisted data (Doctrine entities, migrations) must update this file in the same change.
+- `.docs/mpd-mobile.mermaid` is the same for the SQLite database of the phone (ADR 0020), in sync with `mobile/src/sessions/database.ts`.

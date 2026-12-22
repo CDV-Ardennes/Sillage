@@ -30,6 +30,11 @@ jest.mock(
   'expo-task-manager',
   () => jest.requireActual('@/speed/__tests__/location-mock').mockTaskManager,
 );
+jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
+jest.mock(
+  'expo-sqlite/kv-store',
+  () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockKeyValueStore,
+);
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
