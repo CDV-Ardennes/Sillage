@@ -146,8 +146,6 @@ There is one daylight look, with no dark version, because a dark screen reflects
 
 This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
-The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
-
 **Key Characteristics:**
 
 - Flat blocks, square corners, 4 px white edges.
@@ -249,7 +247,7 @@ On web, the focus ring is a 3 px ink outline with a 6 px white ring around the e
 
 ### Motion
 
-There are two movements. When the measurement starts, the white fill goes up from the bottom of the field, like a flag, in 240 ms with `ease-out`. With reduced motion, the field is white at once.
+There are three movements. At launch, the splash screen fades out in 240 ms. When the measurement starts, the white fill goes up from the bottom of the field, like a flag, in 240 ms with `ease-out`. With reduced motion, the field is white at once.
 
 When the best speed on the screen gets better, its block is inverted (yellow on ink) for 400 ms, without a fade. With reduced motion, only the value changes. Nothing else moves, and the pressed states change without transition.
 
@@ -282,7 +280,7 @@ A block as wide as the column, large enough for a wet thumb. There is one per sc
 
 The large block of the screen. It always has the same place, and its content depends on the session.
 
-- **Before a session:** hollow, with « Prêt à mesurer » in white at the top left, and the logo at the bottom left.
+- **Before a session:** hollow, with « Prêt à mesurer » in white at the top left, and the logo of the publisher at the bottom left.
 - **Live:** white, with the speed, the unit and the line of the signal, centered. The line of the signal keeps its place when it is empty, so that the speed doesn't move.
 - **No signal:** the speed is `–,–`, with « Recherche du signal GPS… » under the unit.
 - **Message:** white, with an ink text aligned on the left. A refusal, an error and the web build use it.
@@ -327,7 +325,7 @@ The Carte screen: a pale map up to the edges, and a white band under it. The ban
 
 Login, nickname, missing profile and Profil use the column of the Vitesse screen: a title, one field, and the main action under it.
 
-- **Login:** a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
+- **Login:** the logo and the name in place of the title, then a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
 - **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
 - **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
 - **Error:** ink text in the Secondary action style.
@@ -335,6 +333,15 @@ Login, nickname, missing profile and Profil use the column of the Vitesse screen
 ### Text field (`NicknameField`)
 
 A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge is blue when it has the focus. Its label is above, in the Signal style. The rules are under it (semi-bold, 14/20), then the error.
+
+### Logo (`AppLogo`)
+
+A white square field with a wake cut out of it: one boat at the top right, seen from above, and the two arms that open behind it. It is flat, in one color, and always white on the blue ground. The cuts show the ground.
+
+- **Source:** `mobile/assets/images/logo.svg`. The PNG files are drawn from its path: `icon.png` (iOS, and older Android), `android-icon-foreground.png` and `android-icon-monochrome.png` (adaptive icon), `splash-icon.png` and `favicon.png`. The admin has `sillage.svg` and `sillage-icon.png` in `api/public`.
+- **Margins:** the field takes 59% of the icon, 43% of the Android layers so that a round mask doesn't cut its corners, and 75% of the favicon.
+- **With the name:** 56 px, then « Sillage » (bold, 44/54), 16 px apart. The login has it in place of the title.
+- **Splash screen:** the logo alone, 120 px wide, on `blue`. It fades out in 240 ms.
 
 ### Publisher logo
 
@@ -410,7 +417,7 @@ The rankings, on the blue ground. The choices and the list scroll together.
 - **Do** use `Figure` for a value that changes on the screen.
 - **Do** make the main action at least 84 px high, and every other target at least 48 px.
 - **Do** keep the main action outside the scrolling part.
-- **Do** put the CDV Voile Ardennes logo on a white ground.
+- **Do** put the CDV Voile Ardennes logo on a white ground, and the Sillage logo in white on `blue`.
 - **Do** check a new screen with a large system text size and with reduced motion.
 - **Do** write the interface in French, with *vous*, through translation keys (ADR 0004).
 

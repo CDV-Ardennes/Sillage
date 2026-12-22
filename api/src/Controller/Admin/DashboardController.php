@@ -24,7 +24,7 @@ final class DashboardController extends AbstractDashboardController
     #[\Override]
     public function configureDashboard(): Dashboard
     {
-        return Dashboard::new()->setTitle('Sillage')->setFaviconPath('cdv-voile-ardennes.png');
+        return Dashboard::new()->setTitle('Sillage')->setFaviconPath('sillage-icon.png');
     }
 
     #[\Override]

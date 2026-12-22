@@ -4,6 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 import { logIn } from '@/auth/session';
 import { AccountError } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
+import { AppLogo } from '@/components/app-logo';
 import { BlockButton } from '@/components/block-button';
 import { PublisherLogo } from '@/components/publisher-logo';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
@@ -15,7 +16,7 @@ export function LoginScreen() {
 
   return (
     <AccountView
-      title={t('app.name')}
+      title={<AppLogo />}
       field={error === null ? 'hollow' : 'white'}
       action={
         <BlockButton

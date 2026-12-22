@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 
 import '@/i18n';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth-gate';
+import { SplashOverlay } from '@/components/splash-overlay';
 import { startUploads } from '@/sessions/upload';
 // Defines the speed tracking task at launch (expo-task-manager requirement).
 import '@/speed/session';
@@ -30,7 +30,7 @@ export default function TabLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <StatusBar style="dark" />
-      <AnimatedSplashOverlay />
+      <SplashOverlay />
       <AuthGate>
         <AppTabs />
       </AuthGate>

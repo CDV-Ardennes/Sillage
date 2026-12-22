@@ -12,8 +12,8 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 
 ### Architecture
 
-- Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs` inside `AuthGate`.
-- One look on iOS, Android and web (ADR 0006): `app-tabs.tsx` is a custom bar built with the headless `expo-router/ui` tabs, for every platform. A route that isn't in its `TabList` can't be opened. Files are split by platform suffix only for behavior (`session.web.ts`, `animated-icon.web.tsx`).
+- Root `src/app/_layout.tsx` wraps the app in the theme provider and the splash overlay, then renders `AppTabs` inside `AuthGate`.
+- One look on iOS, Android and web (ADR 0006): `app-tabs.tsx` is a custom bar built with the headless `expo-router/ui` tabs, for every platform. A route that isn't in its `TabList` can't be opened. Files are split by platform suffix only for behavior (`session.web.ts`, `splash-overlay.web.tsx`).
 - Speed session (ADR 0005): `src/speed/session.ts` runs GPS updates through an `expo-location` background task defined at module top level and imported from `_layout.tsx`; `session.web.ts` is the no-op web version. `src/speed/filter.ts` is the pure fix filter, its thresholds live in `src/constants/speed-filter.ts`. `useSpeedSession()` exposes it to the UI. "While in use" location permission only.
 - Best average speeds (ADR 0007): `src/speed/best.ts` is the pure calculation, fed by `session.ts` with the kept fixes before the median; its constants live in `src/constants/best-speed.ts`. The API has the same calculation in PHP: `../api/tests/Fixtures/best-speeds.json` checks both, and the calculation of the imports. At the stop they go to the result of the session, and are saved with it.
 - Map (ADR 0011, 0012): `src/components/map-screen.tsx` shows the record areas (`src/record-areas/`) and the lines of the courses (`src/courses/`) with MapLibre. A touch goes to the highest layer, so the courses come after the areas; `map-screen.web.tsx` is a message and must not import MapLibre. The location is read only while the tab is on the screen.
