@@ -1,0 +1,13 @@
+{
+  "cli": {
+    "version": ">=28.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "environment": "preview"
+    }
+  }
+}

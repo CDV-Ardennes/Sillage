@@ -1,11 +1,18 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Sillage",
+    "slug": "sillage",
+    "owner": "cdv-ardennes",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "sillage",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/fcf2f0f8-57ff-455f-8199-4a54492bdd3f"
+    },
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
@@ -15,6 +22,7 @@
       }
     },
     "android": {
+      "package": "fr.cdvardennes.sillage",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -50,6 +58,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fcf2f0f8-57ff-455f-8199-4a54492bdd3f"
+      }
     }
   }
 }

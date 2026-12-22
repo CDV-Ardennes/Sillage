@@ -1,0 +1,47 @@
+# Publishes the Android test app on Expo after each merge to main (ADR 0007).
+# Same native code as an existing build: over-the-air update.
+# New native code: new APK, to install from its link.
+name: Publish preview
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - 'mobile/**'
+      - '!**/*.md'
+  workflow_dispatch: {}
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: preview
+
+  get_android_build:
+    name: Find a compatible Android build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      platform: android
+      profile: preview
+      wait_for_in_progress: true
+
+  build_android:
+    name: Build the Android app
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: preview
+
+  update_android:
+    name: Publish the Android update
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      channel: preview
+      platform: android
