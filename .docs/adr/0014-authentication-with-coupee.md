@@ -1,6 +1,6 @@
 # 0014. Authentication with Coupée
 
-- Status: Accepted, amended by 0024
+- Status: Accepted, amended by 0024 and 0026
 - Date: 2026-12-22
 
 ## Context

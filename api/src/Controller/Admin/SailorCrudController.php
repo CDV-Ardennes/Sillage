@@ -6,13 +6,11 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use App\Repository\SpeedSessionRepository;
-use App\Security\SailorVoter;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
-use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
@@ -51,19 +49,16 @@ final class SailorCrudController extends AbstractCrudController
     #[\Override]
     public function configureActions(Actions $actions): Actions
     {
-        return $actions
-            ->disable(Action::NEW, Action::DETAIL, Action::BATCH_DELETE)
-            ->setPermission(Action::DELETE, SailorVoter::DELETE)
-            ->update(
-                Crud::PAGE_INDEX,
-                Action::DELETE,
-                fn(
-                    Action $action,
-                ): Action => $action->askConfirmation(fn(User $user) => t('admin.sailor.delete_confirmation', [
-                    '%nickname%' => $user->nickname,
-                    '%count%' => $this->sessions->countOf($user),
-                ])),
-            );
+        return $actions->disable(Action::NEW, Action::DETAIL, Action::BATCH_DELETE)->update(
+            Crud::PAGE_INDEX,
+            Action::DELETE,
+            fn(
+                Action $action,
+            ): Action => $action->askConfirmation(fn(User $user) => t('admin.sailor.delete_confirmation', [
+                '%nickname%' => $user->nickname,
+                '%count%' => $this->sessions->countOf($user),
+            ])),
+        );
     }
 
     #[\Override]
@@ -82,23 +77,5 @@ final class SailorCrudController extends AbstractCrudController
             ->hideOnForm()
             ->setSortable(false)
             ->formatValue(fn(mixed $value, User $user): int => $this->sessions->countOf($user));
-
-        // @mago-expect lint:no-boolean-flag-parameter - The value of the checkbox.
-        $changeAccess = static function (User $user, bool $isAdmin): void {
-            $isAdmin ? $user->grantAdmin() : $user->revokeAdmin();
-        };
-        $access = BooleanField::new('isAdmin', 'admin.sailor.is_admin')->renderAsSwitch(false)->setFormTypeOption(
-            'setter',
-            $changeAccess,
-        );
-        if (Crud::PAGE_EDIT === $pageName) {
-            $isAllowed = $this->isGranted(SailorVoter::CHANGE_ACCESS, $this->getContext()?->getEntity()->getInstance());
-            // Symfony ignores the submitted value of a disabled field.
-            $access
-                ->setDisabled(!$isAllowed)
-                ->setHelp($isAllowed ? 'admin.sailor.is_admin_help' : 'admin.sailor.own_access_help');
-        }
-
-        yield $access;
     }
 }

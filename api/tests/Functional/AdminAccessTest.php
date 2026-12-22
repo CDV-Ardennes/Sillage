@@ -26,7 +26,7 @@ final class AdminAccessTest extends AdminTestCase
     #[DataProvider('pages')]
     public function testASailorWithoutTheAccessIsRefused(string $path): void
     {
-        $this->logIn(self::DOMINIQUE, isAdmin: false);
+        $this->logIn(self::DOMINIQUE_EMAIL, isAdmin: false);
         $this->client->request('GET', $path);
 
         self::assertRefused();
@@ -39,11 +39,13 @@ final class AdminAccessTest extends AdminTestCase
         yield 'areas' => ['/admin/zones'];
         yield 'new area' => ['/admin/zones/new'];
         yield 'sailors' => ['/admin/marins'];
+        yield 'admins' => ['/admin/administrateurs'];
+        yield 'new admin' => ['/admin/administrateurs/new'];
     }
 
     public function testTheDevLoginOnlyExistsInDev(): void
     {
-        $this->client->request('GET', '/admin/_dev/connexion/Camille');
+        $this->client->request('GET', '/admin/_dev/connexion/camille@example.com');
 
         static::assertResponseStatusCodeSame(404);
     }

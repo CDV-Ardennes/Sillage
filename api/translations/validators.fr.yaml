@@ -2,6 +2,7 @@
 # translations (ADR 0004).
 This nickname is already used.: Ce pseudo est déjà utilisé.
 'A nickname only has letters, digits, spaces, "-" and "_".': Un pseudo ne contient que des lettres, des chiffres, des espaces, « - » et « _ ».
+This email already has the access.: Cette adresse a déjà l’accès.
 The session must end after its start.: La session doit se terminer après son début.
 A GPS point of the session is not valid.: Un point GPS de la session n’est pas valide.
 The GPS points of the session must be in time order.: Les points GPS de la session doivent être dans l’ordre du temps.

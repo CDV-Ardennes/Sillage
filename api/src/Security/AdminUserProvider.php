@@ -4,32 +4,35 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Repository\UserRepository;
+use App\Entity\Admin;
+use App\Repository\AdminRepository;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\User\AttributesBasedUserProviderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 /**
- * Accepts every account of Coupée, and reads the access from the profile at each request. A person without a profile
- * isn't an error: they see the same refusal page as a sailor without the access, and can log out of Coupée from it.
+ * Accepts every account of Coupée with a verified email, and reads the access of this email at each request. A person
+ * without the access isn't an error: they see the refusal page, and can log out of Coupée from it.
  *
- * @implements UserProviderInterface<AdminUser>
+ * @implements AttributesBasedUserProviderInterface<AdminUser>
  */
-final readonly class AdminUserProvider implements UserProviderInterface
+final readonly class AdminUserProvider implements AttributesBasedUserProviderInterface
 {
     public function __construct(
-        private UserRepository $users,
+        private AdminRepository $admins,
     ) {}
 
+    /** @param array<array-key, mixed> $attributes the claims of Coupée */
     #[\Override]
-    public function loadUserByIdentifier(string $identifier): AdminUser
+    public function loadUserByIdentifier(string $identifier, array $attributes = []): AdminUser
     {
-        if ('' === $identifier) {
-            throw new UserNotFoundException();
+        // The email gives the access: a person who hasn't proved that it is theirs could take the one of an admin.
+        if (true !== ($attributes['email_verified'] ?? null)) {
+            throw new UserNotFoundException('Coupée has not verified the email.');
         }
 
-        return new AdminUser($identifier, $this->users->findOneByCoupeeSubject($identifier)->isAdmin ?? false);
+        return $this->load($identifier);
     }
 
     #[\Override]
@@ -39,12 +42,22 @@ final readonly class AdminUserProvider implements UserProviderInterface
             throw new UnsupportedUserException(\sprintf('Instances of "%s" are not supported.', $user::class));
         }
 
-        return $this->loadUserByIdentifier($user->getUserIdentifier());
+        return $this->load($user->getUserIdentifier());
     }
 
     #[\Override]
     public function supportsClass(string $class): bool
     {
         return AdminUser::class === $class;
+    }
+
+    private function load(string $email): AdminUser
+    {
+        $email = Admin::canonicalize($email);
+        if ('' === $email) {
+            throw new UserNotFoundException();
+        }
+
+        return new AdminUser($email, null !== $this->admins->findOneByEmail($email));
     }
 }

@@ -42,6 +42,7 @@ Key ADRs:
 - `0023-rankings.md`: the rankings, the best speeds in each area (`src/Speed`), and
   the command `app:area-bests:compute`.
 - `0024-admin.md`: the admin (EasyAdmin), its login, and the map of the outlines.
+  `0026-admins-by-email.md`: who can open it.
 - `0025-courses.md`: the courses, the definition of a run (`src/Course`), and the command
   `app:course-times:compute`.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
@@ -73,8 +74,8 @@ Key ADRs:
   docker compose exec php bin/console <command>
   ```
 
-- The admin is on https://localhost/admin. `/admin/_dev/connexion/Camille` logs in the
-  admin of the fixtures, without Coupée. Another nickname shows the refusal page.
+- The admin is on https://localhost/admin. `/admin/_dev/connexion/camille@example.com`
+  logs in the admin of the fixtures, without Coupée. Another email shows the refusal page.
   The login with Coupée needs `OIDC_CLIENT_SECRET` in `.env.local`.
 - Xdebug is off. Start the containers with `XDEBUG_MODE=debug make up` to use
   it. PCOV gives the coverage: `docker compose exec -T php bin/phpunit
@@ -142,7 +143,7 @@ under `admin.`.
 
 - Entities have no public setter. A form field writes with the option `setter`, which
   calls a method of the entity. The constraints of the forms are on the entities.
-- A rule on what an admin can do is a voter (`App\Security\SailorVoter`), given to
+- A rule on what an admin can do is a voter (`App\Security\AdminVoter`), given to
   `setPermission()`. `displayIf()` only hides a button.
 - The JavaScript is in `assets/`, delivered by AssetMapper. `importmap.php` pins the
   packages: `bin/console importmap:require`, and `--no-esm` for MapLibre. There is no

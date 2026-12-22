@@ -7,23 +7,23 @@ namespace App\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * A person who logged in to the admin with Coupée (ADR 0024). They may have no profile, or no access: they then see the
- * refusal page. When the access changes, the roles change too, and Symfony ends the session.
+ * A person who logged in to the admin with Coupée (ADR 0026). Without the access, they see the refusal page. When the
+ * access changes, the roles change too, and Symfony ends the session.
  */
 final readonly class AdminUser implements UserInterface
 {
     public const string ROLE = 'ROLE_ADMIN';
 
-    /** @param non-empty-string $subject the "sub" claim of Coupée */
+    /** @param non-empty-string $email in its canonical form (App\Entity\Admin) */
     public function __construct(
-        private string $subject,
+        private string $email,
         private bool $isAdmin,
     ) {}
 
     #[\Override]
     public function getUserIdentifier(): string
     {
-        return $this->subject;
+        return $this->email;
     }
 
     /** @return list<string> */

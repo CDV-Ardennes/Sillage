@@ -17,7 +17,7 @@ use Symfony\Component\Uid\UuidV7;
 
 /**
  * Made-up sailors and sessions, so that the rankings of a dev database aren't empty. Their subject isn't one of
- * Coupée: only App\Controller\Admin\DevLoginController logs them in, in the dev environment. Camille opens the admin.
+ * Coupée: nobody can log in as them.
  */
 final class SpeedSessionFixtures extends Fixture implements DependentFixtureInterface
 {
@@ -54,7 +54,6 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
     public function load(ObjectManager $manager): void
     {
         $camille = $this->sailor($manager, 'Camille');
-        $camille->grantAdmin();
         $dominique = $this->sailor($manager, 'Dominique');
         $alix = $this->sailor($manager, 'Alix');
 

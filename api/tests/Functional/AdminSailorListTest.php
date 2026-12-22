@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\User;
 use App\Tests\Support\AdminTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Component\DomCrawler\Crawler;
@@ -25,9 +26,10 @@ final class AdminSailorListTest extends AdminTestCase
 
         $crawler = $this->client->request('GET', '/admin/marins');
 
-        static::assertStringStartsWith('Pseudo Créé le Sessions Administrateur', $crawler->filter('thead')->text());
-        static::assertSame(['0', 'Oui'], $this->cells(self::CAMILLE));
-        static::assertSame(['2', 'Non'], $this->cells(self::DOMINIQUE));
+        static::assertStringStartsWith('Pseudo Créé le Sessions', $crawler->filter('thead')->text());
+        // Camille, who has no profile, isn't in the list.
+        static::assertCount(1, $crawler->filter('tbody tr[data-id]'));
+        static::assertSame('2', trim($crawler->filter('td[data-column="id"]')->text()));
         // The page never shows the "sub" of Coupée.
         static::assertStringNotContainsString(self::DOMINIQUE, $crawler->html());
         static::assertSelectorNotExists('a[href$="/admin/marins/new"]');
@@ -35,6 +37,9 @@ final class AdminSailorListTest extends AdminTestCase
 
     public function testTheListCanBeSearched(): void
     {
+        self::entityManager()->persist(new User('alix', 'Alix'));
+        self::entityManager()->flush();
+
         $crawler = $this->client->request('GET', '/admin/marins', ['query' => 'domi']);
 
         static::assertSame(
@@ -50,18 +55,5 @@ final class AdminSailorListTest extends AdminTestCase
         $this->client->request('GET', '/admin/marins/new');
 
         static::assertResponseStatusCodeSame(403);
-    }
-
-    /** @return list<string> the number of sessions and the access */
-    private function cells(string $subject): array
-    {
-        $row = $this->client
-            ->getCrawler()
-            ->filter(\sprintf('tr[data-id="%s"]', self::sailor($subject)->id->toRfc4122()));
-
-        return [
-            trim($row->filter('td[data-column="id"]')->text()),
-            trim($row->filter('td[data-column="isAdmin"]')->text()),
-        ];
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\Entity\Admin;
 use App\Entity\BoatType;
 use App\Entity\RecordArea;
 use App\Entity\SpeedSession;
@@ -15,12 +16,15 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Uid\UuidV7;
 
 /**
- * Opens the admin as Camille, who is an admin. Dominique is a sailor without the access. Each test runs in a
- * transaction, which is rolled back.
+ * Opens the admin as Camille, an admin without a profile of sailor. Dominique is a sailor without the access. Each test
+ * runs in a transaction, which is rolled back.
  */
 abstract class AdminTestCase extends WebTestCase
 {
-    protected const string CAMILLE = '5b0c5f0e-camille';
+    protected const string CAMILLE_EMAIL = 'camille@example.com';
+    protected const string DOMINIQUE_EMAIL = 'dominique@example.com';
+
+    /** The "sub" of Dominique in Coupée. */
     protected const string DOMINIQUE = '7d1e6a1f-dominique';
 
     /** The west side of the square of outline(). Its width is about 1,430 m. */
@@ -38,10 +42,9 @@ abstract class AdminTestCase extends WebTestCase
         $entityManager = self::entityManager();
         $entityManager->getConnection()->beginTransaction();
         $entityManager->createQueryBuilder()->delete(User::class, 'u')->getQuery()->execute();
+        $entityManager->createQueryBuilder()->delete(Admin::class, 'a')->getQuery()->execute();
 
-        $camille = new User(self::CAMILLE, 'Camille');
-        $camille->grantAdmin();
-        $entityManager->persist($camille);
+        $entityManager->persist(new Admin(self::CAMILLE_EMAIL));
         $entityManager->persist(new User(self::DOMINIQUE, 'Dominique'));
         $entityManager->flush();
     }
@@ -61,10 +64,10 @@ abstract class AdminTestCase extends WebTestCase
         return $entityManager;
     }
 
-    /** @param non-empty-string $subject */
-    protected function logIn(string $subject = self::CAMILLE, bool $isAdmin = true): void
+    /** @param non-empty-string $email */
+    protected function logIn(string $email = self::CAMILLE_EMAIL, bool $isAdmin = true): void
     {
-        $this->client->loginUser(new AdminUser($subject, $isAdmin), 'admin');
+        $this->client->loginUser(new AdminUser($email, $isAdmin), 'admin');
     }
 
     protected static function sailor(string $subject): User
