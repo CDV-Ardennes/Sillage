@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { AccessibilityInfo, Linking } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { SpeedScreen, SpeedView } from '@/components/speed-screen';
 import { location, resetLocationMock, taskExecutor } from '@/speed/__tests__/location-mock';
@@ -15,12 +16,19 @@ jest.mock(
   () => jest.requireActual('@/speed/__tests__/location-mock').mockTaskManager,
 );
 
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual('react-native-reanimated'),
+  __esModule: true,
+  default: jest.requireActual('react-native-reanimated').default,
+  useReducedMotion: jest.fn(() => false),
+}));
 jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
 
-async function receive(speed: number): Promise<void> {
+async function receive(...speeds: number[]): Promise<void> {
+  const now = Date.now();
   await act(() =>
     taskExecutor()({
-      data: { locations: [location(speed)] },
+      data: { locations: speeds.map((speed, second) => location(speed, 5, now + second * 1000)) },
       error: null,
       executionInfo: { eventId: '1', taskName: 'sillage-speed-tracking' },
     }),
@@ -63,6 +71,48 @@ describe('SpeedScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Arrêter' }));
     expect(await screen.findByRole('button', { name: 'Démarrer' })).toBeOnTheScreen();
     expect(screen.getByText('Prêt à mesurer')).toBeOnTheScreen();
+  });
+
+  it('shows the best over 100 m only, during the session', async () => {
+    const unknown = 'Meilleure vitesse sur 100 m : pas encore 100 m parcourus';
+    const label = 'Meilleure vitesse sur 100 m : 9,7 nœuds';
+    await render(<SpeedScreen />);
+    expect(screen.queryByText(/Meilleure/)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Démarrer' }));
+    await screen.findByRole('button', { name: 'Arrêter' });
+    expect(screen.getAllByLabelText(unknown)[0]).toBeOnTheScreen();
+    expect(screen.getByText('—')).toBeOnTheScreen();
+    expect(screen.queryByTestId('best-flash', { includeHiddenElements: true })).toBeNull();
+
+    // 600 m at 5 m/s.
+    await receive(...Array.from({ length: 121 }, () => 5));
+    expect(screen.getAllByLabelText(label)[0]).toBeOnTheScreen();
+    expect(screen.getByTestId('best-flash', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText(/500|1000|1852|NM/)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Arrêter' }));
+    await screen.findByRole('button', { name: 'Démarrer' });
+    expect(screen.queryByText(/Meilleure/)).toBeNull();
+  });
+
+  it('does not flash the best with reduced motion', async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    await render(
+      <SpeedView
+        status="tracking"
+        speedKn={9.7}
+        best100Kn={9.7}
+        elapsedMs={0}
+        isSupported
+        onStart={jest.fn()}
+        onStop={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Meilleure sur/)).toBeOnTheScreen();
+    expect(screen.queryByTestId('best-flash', { includeHiddenElements: true })).toBeNull();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
   });
 
   it('hides a speed older than 5 s', async () => {
@@ -122,6 +172,7 @@ describe('SpeedScreen', () => {
       <SpeedView
         status="starting"
         speedKn={null}
+        best100Kn={null}
         elapsedMs={0}
         isSupported
         onStart={jest.fn()}
@@ -137,6 +188,7 @@ describe('SpeedScreen', () => {
       <SpeedView
         status="idle"
         speedKn={null}
+        best100Kn={null}
         elapsedMs={0}
         isSupported={false}
         onStart={jest.fn()}

@@ -5,7 +5,7 @@ import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-n
 
 import { Figure, figureSizeToFit } from '@/components/figure';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
-import { formatKnots } from '@/speed/format';
+import { formatKnots, WIDEST_SPEED } from '@/speed/format';
 import type { SessionStatus } from '@/speed/types';
 
 type SpeedFieldProps = {
@@ -14,15 +14,13 @@ type SpeedFieldProps = {
   isSupported: boolean;
 };
 
-/** The widest speed (the filter stops at 70 kn). One size for every speed. */
-const WIDEST_SPEED = '70,0';
-
 function LiveSpeed({ speedKn }: { speedKn: number | null }) {
   const { t } = useTranslation();
   const window = useWindowDimensions();
   const speed = formatKnots(speedKn);
   const width = Math.min(window.width, MaxFieldWidth) - 2 * (Spacing.four + Spacing.three);
-  const size = Math.min(figureSizeToFit(WIDEST_SPEED, width), Math.floor(window.height * 0.24));
+  // One size for every speed.
+  const size = Math.min(figureSizeToFit(WIDEST_SPEED, width), Math.floor(window.height * 0.17));
 
   return (
     <View style={styles.live}>
@@ -137,7 +135,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: Spacing.three,
+    paddingVertical: Spacing.two,
   },
   unit: {
     color: Colors.ink,
@@ -152,7 +150,7 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     // Two lines, on the narrowest phones.
     minHeight: 52,
-    marginTop: Spacing.three,
+    marginTop: Spacing.two,
     paddingHorizontal: Spacing.three,
     textAlign: 'center',
   },

@@ -10,6 +10,7 @@ import { PermissionsAndroid, Platform } from 'react-native';
 
 import i18n from '@/i18n';
 
+import { addFix, initialBestState } from './best';
 import { filterFix, filteredSpeedKn, initialFilterState, lastKeptAt, type Fix } from './filter';
 import { idleSession, type SessionState } from './types';
 
@@ -35,6 +36,7 @@ function locationTaskOptions(): Location.LocationTaskOptions {
 
 let session: SessionState = idleSession;
 let filter = initialFilterState;
+let best = initialBestState;
 const listeners = new Set<() => void>();
 
 function setSession(next: SessionState): void {
@@ -67,14 +69,24 @@ function toFix({ coords, timestamp }: Location.LocationObject): Fix {
   return { speed: coords.speed, accuracy: coords.accuracy, timestamp };
 }
 
-/** Feeds a batch of locations through the filter and publishes the new speed. */
+/** Feeds a batch of locations through the filter and publishes the new speed and bests. */
 export function handleLocations(locations: readonly Location.LocationObject[], now: number): void {
   const before = filter;
   for (const location of locations) {
-    filter = filterFix(filter, toFix(location), now).state;
+    const next = filterFix(filter, toFix(location), now).state;
+    const kept = next === filter ? undefined : next.kept.at(-1);
+    if (kept !== undefined) {
+      best = addFix(best, kept);
+    }
+    filter = next;
   }
   if (filter !== before) {
-    setSession({ ...session, speedKn: filteredSpeedKn(filter), lastKeptAt: lastKeptAt(filter) });
+    setSession({
+      ...session,
+      speedKn: filteredSpeedKn(filter),
+      lastKeptAt: lastKeptAt(filter),
+      bests: best.bests,
+    });
   }
 }
 
@@ -122,6 +134,7 @@ export async function startSession(): Promise<void> {
     return;
   }
   filter = initialFilterState;
+  best = initialBestState;
   setSession({ ...idleSession, status: 'starting' });
 
   try {
@@ -143,14 +156,14 @@ async function stopSessionUpdates(): Promise<void> {
   try {
     await stopLocationUpdates();
   } catch {
-    setSession({ ...idleSession, status: 'error' });
+    setSession({ ...idleSession, status: 'error', bests: session.bests });
   }
 }
 
-/** Stops the session and forgets everything measured. */
+/** Stops the session. Only the best speeds are kept, in memory, until the next start. */
 export async function stopSession(): Promise<void> {
   filter = initialFilterState;
-  setSession(idleSession);
+  setSession({ ...idleSession, bests: session.bests });
   await stopSessionUpdates();
 }
 
