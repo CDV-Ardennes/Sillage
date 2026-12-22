@@ -41,15 +41,18 @@ jobs:
       platform: android
       profile: preview
 
+  # Not a job of the type "update": with EAS_NO_VCS, it publishes the update, then fails with "Failed to upload outputs"
+  # (https://github.com/expo/eas-cli/issues/4678).
   update_android:
     name: Publish the Android update
     needs: [get_android_build]
     if: ${{ needs.get_android_build.outputs.build_id }}
-    type: update
     environment: preview
     env:
       EAS_NO_VCS: '1'
-    params:
-      channel: preview
-      platform: android
-      message: ${{ inputs.message }}
+      MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - name: Publish the update
+        run: npx --yes eas-cli@28.5.0 update --channel preview --environment preview --platform android --message "$MESSAGE" --non-interactive

@@ -22,6 +22,11 @@ This amends ADR 0009.
   commit hash to check. The jobs `build_android` and `update_android` of the EAS
   workflow set it too, because they run EAS CLI again on the uploaded project:
   without it, the build asks to run `git init` and fails.
+- **`update_android` is a custom job** that runs `eas update`. With
+  `EAS_NO_VCS`, a job of the type `update` publishes the update, then fails with
+  "Failed to upload outputs"
+  ([expo/eas-cli#4678](https://github.com/expo/eas-cli/issues/4678), closed
+  without an answer).
 - **`--wait`**: the job lasts until the EAS workflow ends, and fails when the
   build or the update fails on Expo.
 
@@ -35,4 +40,6 @@ This amends ADR 0009.
 - Without git, EAS CLI uploads every file of `mobile/` that `mobile/.gitignore`
   doesn't exclude, committed or not. This only matters for a run started from a
   development machine.
+- The version of EAS CLI is now written twice: in `ci.yml` and in
+  `publish-preview.yml`. Update them together.
 - The job lasts as long as the build on Expo.
