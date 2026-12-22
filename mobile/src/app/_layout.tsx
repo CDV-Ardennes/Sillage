@@ -1,6 +1,9 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
+import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
+import { useFonts } from 'expo-font';
+import { DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 import '@/i18n';
 
@@ -12,9 +15,16 @@ import '@/speed/session';
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
+
+  // The splash screen stays until the overlay is laid out. Without the fonts, the system font is used.
+  if (!fontsLoaded && fontsError === null) {
+    return null;
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={DefaultTheme}>
+      <StatusBar style="dark" />
       <AnimatedSplashOverlay />
       <AppTabs />
     </ThemeProvider>

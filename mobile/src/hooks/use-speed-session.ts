@@ -14,7 +14,7 @@ import {
  * is older than `MAX_FIX_AGE_MS`.
  */
 export function useSpeedSession() {
-  const session = useSyncExternalStore(subscribeToSession, getSessionSnapshot);
+  const session = useSyncExternalStore(subscribeToSession, getSessionSnapshot, getSessionSnapshot);
   const [now, setNow] = useState(() => Date.now());
   const tracking = session.status === 'tracking';
 
@@ -31,6 +31,7 @@ export function useSpeedSession() {
   return {
     status: session.status,
     speedKn: fresh ? session.speedKn : null,
+    elapsedMs: session.startedAt === null ? 0 : Math.max(0, now - session.startedAt),
     isSupported: isSessionSupported,
     start: startSession,
     stop: stopSession,

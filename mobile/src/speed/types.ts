@@ -6,6 +6,13 @@ export type SessionState = {
   speedKn: number | null;
   /** Timestamp of the last kept fix (milliseconds since epoch), null before the first one. */
   lastKeptAt: number | null;
+  /** When the measurement started (milliseconds since epoch), null outside a session. */
+  startedAt: number | null;
 };
 
-export const idleSession: SessionState = { status: 'idle', speedKn: null, lastKeptAt: null };
+export const idleSession: SessionState = {
+  status: 'idle',
+  speedKn: null,
+  lastKeptAt: null,
+  startedAt: null,
+};

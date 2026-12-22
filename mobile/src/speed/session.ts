@@ -132,7 +132,7 @@ export async function startSession(): Promise<void> {
     }
     await requestNotificationPermission();
     await Location.startLocationUpdatesAsync(SPEED_TASK, locationTaskOptions());
-    setSession({ ...session, status: 'tracking' });
+    setSession({ ...session, status: 'tracking', startedAt: Date.now() });
   } catch {
     setSession({ ...idleSession, status: 'error' });
     await stopSessionUpdates();

@@ -1,1 +1,7 @@
-export { SpeedScreen as default } from '@/components/speed-screen';
+import { useIsFocused } from 'expo-router';
+
+import { SpeedScreen } from '@/components/speed-screen';
+
+export default function SpeedRoute() {
+  return <SpeedScreen isFocused={useIsFocused()} />;
+}
