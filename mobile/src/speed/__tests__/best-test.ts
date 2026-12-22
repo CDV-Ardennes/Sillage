@@ -3,8 +3,7 @@ import { MS_TO_KN } from '@/constants/speed-filter';
 import { addFix, initialBestState, noBestSpeeds, type BestSpeeds } from '@/speed/best';
 import type { KeptFix } from '@/speed/filter';
 
-import dinghy from './fixtures/dinghy.json';
-import offshore from './fixtures/offshore.json';
+import { readFitFixes } from './fit';
 
 const T0 = 1_766_300_000_000;
 
@@ -32,7 +31,7 @@ function reference(fixes: readonly KeptFix[]): BestSpeeds {
     let meters = 0;
     for (let index = first + 1; index < fixes.length; index++) {
       const seconds = (fixes[index].timestamp - fixes[index - 1].timestamp) / 1000;
-      if (seconds > 2) {
+      if (seconds > 10) {
         break;
       }
       meters += ((fixes[index - 1].speed + fixes[index].speed) * seconds) / 2;
@@ -108,13 +107,14 @@ describe('addFix', () => {
     expect(bests[100]).toBeCloseTo(8 * MS_TO_KN);
   });
 
-  it('accepts a gap of 2 s but no run across a longer one', () => {
+  it('accepts a gap of 10 s but no run across a longer one', () => {
+    // 55 m on each side of the gap: 100 m only across it.
     const before = everySecond(constant(5, 12));
 
-    expect(bestsOf([...before, ...everySecond(constant(5, 12), 13)])[100]).toBeCloseTo(
+    expect(bestsOf([...before, ...everySecond(constant(5, 12), 21)])[100]).toBeCloseTo(
       5 * MS_TO_KN,
     );
-    const after = everySecond(constant(5, 12), 13).map(({ speed, timestamp }) => ({
+    const after = everySecond(constant(5, 12), 21).map(({ speed, timestamp }) => ({
       speed,
       timestamp: timestamp + 1,
     }));
@@ -132,8 +132,8 @@ describe('addFix', () => {
   });
 
   it('forgets the points that are too far back', () => {
-    // 10 m/s: at most 2 × 1852 m + 72 m, one point every 10 m.
-    expect(finalState(everySecond(constant(10, 2000))).run.length).toBeLessThanOrEqual(378);
+    // 10 m/s: at most 2 × 1852 m + 360 m, one point every 10 m.
+    expect(finalState(everySecond(constant(10, 2000))).run.length).toBeLessThanOrEqual(407);
   });
 });
 
@@ -161,7 +161,7 @@ function syntheticTrack(seed: number, gapRate: number): KeptFix[] {
     }
     const gybing = index % 90 > 80;
     speed += ((gybing ? 2 : target) - speed) * 0.3;
-    timestamp += next() < gapRate ? 3000 : 900 + Math.round(next() * 200);
+    timestamp += next() < gapRate ? 11000 : 900 + Math.round(next() * 200);
     fixes.push({ speed: Math.max(0, speed + (next() - 0.5) * 1.5), timestamp });
   }
 
@@ -182,36 +182,25 @@ describe('reference computation', () => {
   });
 });
 
-type Track = typeof dinghy;
-
-function originalFixes({ seconds, speeds }: Track): KeptFix[] {
-  return seconds.map((second, index) => ({
-    speed: speeds[index],
-    timestamp: T0 + second * 1000,
-  }));
-}
-
-/** One fix per second: the speed since the previous point, repeated over the interval. */
-function resampled({ seconds, speeds }: Track): KeptFix[] {
-  return everySecond(
-    seconds.flatMap((second, index) =>
-      constant(speeds[index], index === 0 ? 1 : second - seconds[index - 1]),
-    ),
-  );
-}
-
-describe('watch tracks', () => {
+describe('sessions of a Garmin quatix 5, with Smart Recording', () => {
+  // Bests in knots, calculated apart from the app, with the same definition.
   it.each([
-    ['dinghy', dinghy],
-    ['offshore', offshore],
-  ])('matches the reference on the %s track at one fix per second', (_, track) => {
-    const fixes = resampled(track);
+    ['dinghy-1', [9.69, 8.26, 7.81, 7.72]],
+    ['dinghy-2', [10.25, 9.25, 8.92, 8.3]],
+    ['offshore-1', [7.42, 7.16, 7.0, 6.92]],
+    ['offshore-2', [8.95, 7.96, 7.67, 7.45]],
+    ['offshore-3', [9.66, 9.25, 9.09, 8.9]],
+    ['offshore-4', [10.17, 8.48, 7.97, 7.71]],
+    ['offshore-5', [8.88, 8.49, 8.19, 7.94]],
+    ['sportsboat-1', [9.82, 7.84, 7.35, 6.59]],
+    ['sportsboat-2', [10.24, 8.08, 7.73, 6.87]],
+  ])('gives the bests of %s', (name, expected) => {
+    const fixes = readFitFixes(name);
+    const bests = bestsOf(fixes);
 
-    expect(bestsOf(fixes)[1852]).not.toBeNull();
+    expect(BEST_DISTANCES_M.map((distance) => bests[distance])).toEqual(
+      expected.map((kn) => expect.closeTo(kn, 1)),
+    );
     expectToMatchReference(fixes);
-  });
-
-  it('gives no best with the original timing of the watch, mostly gaps of more than 2 s', () => {
-    expect(bestsOf(originalFixes(dinghy))).toEqual(noBestSpeeds);
   });
 });
