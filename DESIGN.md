@@ -175,7 +175,7 @@ Four flag colors and an ink, at full strength, with no tint and no transparency.
 
 ### Neutral
 
-- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, the selected cell of a choice, and the line of the sailor in the rankings.
+- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, the selected cell of a choice, the line of the sailor in the rankings, and the lines of the courses on the map.
 - **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
 
 ### Contrast
@@ -318,7 +318,8 @@ The same custom bar on every system, instead of the native tabs. White, with 5 t
 The Carte screen: a pale map up to the edges, and a white band under it. The band is always there, so that the map only moves when a text needs more height.
 
 - **Area:** blue fill at 35%, 2 px blue outline. The outline of the selected area is 6 px, and the band gives its name: the color is never alone.
-- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area is in the Action style, with « Voir les records » (`FieldButton`) under it, which opens the Records screen on this area. The other texts are in the Signal style: « Touchez une zone pour voir son nom et ses records. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
+- **Course:** two ink lines, 4 px, 8 px when selected, over the areas. « Départ » and « Arrivée » are above them, in ink with a white halo, in the font of the map (Noto Sans Bold, 16). A one-way course has an ink arrow on each line, in the direction of the course. A touch on a line wins over the area under it.
+- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area or of a course is in the Action style, with « Voir les records » (`FieldButton`) under it, which opens the Records screen on it. A course also has its direction in words, in the Signal style: « Sens unique », « Sens libre » or « Aller-retour ». The other texts are in the Signal style: « Touchez une zone ou une ligne de parcours pour voir son nom et ses records. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
 - **Position:** the dot of MapLibre, with its circle of accuracy.
 - **Web:** a white field on the blue ground, with a message.
 
@@ -369,16 +370,20 @@ A yellow block with the 4 best speeds, `—` for a distance not reached. The res
 
 A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, « Envoyée » or « En attente d’envoi » (semi-bold, 14/20, only with a login), and the yellow row of its best speeds. « Envoyée, retirée des records » replaces « Envoyée » for a session taken out. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
 
-A session that is sent and has a best speed has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
+A session already sent has a line for each course that it completed: the name (semi-bold, 18/26) and the time (bold, 20), in ink. When the times can't be loaded, a sentence under the title says it, and the rest of the list doesn't change.
+
+A session that is sent and has a best speed or a time on a course has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
 
 ### Records (`RecordsScreen`)
 
 The rankings, on the blue ground. The choices and the list scroll together.
 
+- **View:** two cells at the top, « Vitesse » and « Parcours », in the style of the distances. They share the boat type.
 - **Choices:** « Support » and « Zone » are white rows, at least 56 px high, with the name (semi-bold, 18/26), the value (bold, 20/28) at the right and a chevron. A tap opens choice cells on the whole screen, with « Annuler » at the right of the title, and a tap on a cell closes them. The boat types don't have « Autre ». The areas start with « Partout ».
 - **Distances:** 4 cells in one row, at least 56 px high, ink when selected. They go two by two when the text is large.
 - **Caption:** « Meilleures vitesses sur 100 m, en nœuds », so that the selected distance is also in words.
 - **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the day (semi-bold, 14/20) and the speed (bold, 28). Yellow is not used: it is the best result of the sailor, and here every value is a best.
+- **Courses:** « Parcours » replaces « Zone », and starts on the first course. There are no distances. The caption gives the direction: « Sens libre : meilleurs temps ». A line has a time in place of the speed. For a course in any direction, the direction sailed is next to the day.
 - **Own line:** ink, with white texts and « Vous ». When the sailor is beyond the 100 lines, this line stays under the list, with a 4 px white edge above it.
 - **Messages:** a white field for the boat type to choose, the loading, an empty ranking, and a failure with « Réessayer ».
 - **Without login, and on web:** a white field with a message.

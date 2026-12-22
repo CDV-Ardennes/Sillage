@@ -23,6 +23,20 @@
     "offshore": "Habitable",
     "other": "Autre"
   },
+  "courses": {
+    "start": "Départ",
+    "finish": "Arrivée",
+    "directions": {
+      "one_way": "Sens unique",
+      "any": "Sens libre",
+      "round_trip": "Aller-retour"
+    },
+    "sailed": {
+      "start_to_finish": "De Départ à Arrivée",
+      "finish_to_start": "D’Arrivée à Départ"
+    },
+    "error": "Les parcours ne sont pas disponibles."
+  },
   "speed": {
     "notification": {
       "body": "Mesure de vitesse en cours"
@@ -88,7 +102,9 @@
       "saving": "Enregistrement…",
       "takeOutLabel": "Retirer des records la session du {{date}}",
       "putBackLabel": "Remettre dans les records la session du {{date}}",
-      "rankedError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
+      "rankedError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
+      "courseTime": "{{course}} : {{time}}",
+      "courseTimesError": "Les temps des parcours ne sont pas disponibles. Vérifiez votre réseau."
     }
   },
   "records": {
@@ -111,13 +127,24 @@
       "you": "Vous",
       "line": "{{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
       "ownLine": "Vous, {{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
-      "disabled": "Records disponibles uniquement sur l’application mobile, avec un compte."
+      "disabled": "Records disponibles uniquement sur l’application mobile, avec un compte.",
+      "views": "Records à afficher",
+      "speedView": "Vitesse",
+      "courseView": "Parcours",
+      "course": "Parcours",
+      "chooseCourse": "Choisissez un parcours",
+      "courseCaption": "{{direction}} : meilleurs temps",
+      "loadingCourses": "Chargement des parcours…",
+      "noCourse": "Aucun parcours pour le moment.",
+      "emptyCourse": "Aucun temps pour ces choix.",
+      "courseLine": "{{rank}}, {{nickname}} : {{time}}, le {{date}}",
+      "ownCourseLine": "Vous, {{rank}}, {{nickname}} : {{time}}, le {{date}}"
     }
   },
   "map": {
     "screen": {
-      "hint": "Touchez une zone pour voir son nom et ses records.",
-      "loading": "Chargement des zones…",
+      "hint": "Touchez une zone ou une ligne de parcours pour voir son nom et ses records.",
+      "loading": "Chargement des zones et des parcours…",
       "error": "Les zones de record ne sont pas disponibles.",
       "retry": "Réessayer",
       "denied": "Autorisez l’accès à votre position pour la voir sur la carte.",
@@ -135,7 +162,7 @@
     },
     "nickname": {
       "title": "Choisissez votre pseudo",
-      "explanation": "Les autres marins voient vos meilleures vitesses et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
+      "explanation": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
       "submit": "Valider",
       "submitting": "Enregistrement…"
     },
@@ -164,7 +191,7 @@
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
-      "visibility": "Les autres marins voient vos meilleures vitesses et leur date sous ce pseudo."
+      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo."
     }
   }
 }

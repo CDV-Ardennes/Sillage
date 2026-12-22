@@ -7,32 +7,41 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FieldButton } from '@/components/field-button';
 import { INITIAL_VIEW, MAP_STYLE_URL } from '@/constants/map';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { fetchCourses, toCourseFeatures } from '@/courses/courses';
+import { useCollection } from '@/hooks/use-collection';
 import { useIsAppVisible } from '@/hooks/use-is-app-visible';
 import { useLocationPermission } from '@/hooks/use-location-permission';
-import { useRecordAreas } from '@/hooks/use-record-areas';
-import { boundsOf, toFeatureCollection, type Bounds } from '@/record-areas/record-areas';
+import {
+  boundsOf,
+  fetchRecordAreas,
+  toFeatureCollection,
+  type Bounds,
+} from '@/record-areas/record-areas';
 
 type BandProps = {
-  text: string;
-  /** The name of an area, larger than a message. */
-  isName?: boolean;
+  /** The name of an area or of a course, larger than a message. */
+  name?: string;
+  text?: string;
   action?: { label: string; onPress: () => void };
 };
 
 /** The white block under the map. It is always there, so that the map doesn't move. */
-function Band({ text, isName = false, action }: BandProps) {
+function Band({ name, text, action }: BandProps) {
+  const announcement = [name, text].filter((part) => part !== undefined).join(', ');
+
   // iOS has no live regions.
   useEffect(() => {
     if (Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibility(text);
+      AccessibilityInfo.announceForAccessibility(announcement);
     }
-  }, [text]);
+  }, [announcement]);
 
   return (
     <View style={styles.band}>
-      <Text style={isName ? styles.name : styles.message} accessibilityLiveRegion="polite">
-        {text}
-      </Text>
+      <View accessibilityLiveRegion="polite">
+        {name !== undefined && <Text style={styles.name}>{name}</Text>}
+        {text !== undefined && <Text style={styles.message}>{text}</Text>}
+      </View>
       {action !== undefined && <FieldButton {...action} />}
     </View>
   );
@@ -40,44 +49,65 @@ function Band({ text, isName = false, action }: BandProps) {
 
 type MapScreenProps = {
   isFocused?: boolean;
-  onShowRecords: (areaId: string) => void;
+  onShowRecords: (choice: { area: string } | { course: string }) => void;
 };
+
+/** What was touched: the band gives its name, and its outline or its lines are thicker. */
+type Selection = { kind: 'area' | 'course'; id: string };
 
 export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const isVisible = useIsAppVisible() && isFocused;
-  const { areas, status, retry } = useRecordAreas(isFocused);
+  const areas = useCollection(fetchRecordAreas, isFocused);
+  const courses = useCollection(fetchCourses, isFocused);
   const isLocationGranted = useLocationPermission(isVisible);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
   const [bounds, setBounds] = useState<Bounds | null>(null);
 
   // Only the first areas move the map: a reload must not undo what the user did.
-  if (bounds === null && areas.length > 0) {
-    setBounds(boundsOf(areas));
+  if (bounds === null && areas.items.length > 0) {
+    setBounds(boundsOf(areas.items));
   }
 
-  const selected = areas.find(({ id }) => id === selectedId);
+  const areaId = selection?.kind === 'area' ? selection.id : null;
+  const courseId = selection?.kind === 'course' ? selection.id : null;
+  const area = areas.items.find(({ id }) => id === areaId);
+  const course = courses.items.find(({ id }) => id === courseId);
+
+  function select(kind: Selection['kind'], id: unknown): void {
+    setSelection(typeof id === 'string' ? { kind, id } : null);
+  }
 
   function band(): BandProps {
-    if (selected !== undefined) {
+    const label = t('map.screen.showRecords');
+    if (area !== undefined) {
       return {
-        text: selected.name,
-        isName: true,
+        name: area.name,
+        action: { label, onPress: () => onShowRecords({ area: area.id }) },
+      };
+    }
+    if (course !== undefined) {
+      return {
+        name: course.name,
+        text: t(`courses.directions.${course.direction}`),
+        action: { label, onPress: () => onShowRecords({ course: course.id }) },
+      };
+    }
+    if (areas.status === 'error' || courses.status === 'error') {
+      return {
+        text: t(areas.status === 'error' ? 'map.screen.error' : 'courses.error'),
         action: {
-          label: t('map.screen.showRecords'),
-          onPress: () => onShowRecords(selected.id),
+          label: t('map.screen.retry'),
+          onPress: () => {
+            areas.retry();
+            courses.retry();
+          },
         },
       };
     }
-    if (status === 'loading') {
+    if (areas.status === 'loading' || courses.status === 'loading') {
       return { text: t('map.screen.loading') };
-    }
-    if (status === 'error') {
-      return {
-        text: t('map.screen.error'),
-        action: { label: t('map.screen.retry'), onPress: retry },
-      };
     }
     if (isLocationGranted === false) {
       return {
@@ -98,7 +128,7 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
         style={styles.map}
         compassPosition={{ top: insets.top + Spacing.two, right: Spacing.two }}
         touchPitch={false}
-        onPress={() => setSelectedId(null)}>
+        onPress={() => setSelection(null)}>
         {/* Always mounted: iOS ignores the initial view of a camera that comes after the map. */}
         <Camera
           initialViewState={INITIAL_VIEW}
@@ -106,12 +136,11 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
         />
         <GeoJSONSource
           id="record-areas"
-          data={toFeatureCollection(areas)}
+          data={toFeatureCollection(areas.items)}
           onPress={(event) => {
             // The press goes up to the map, which closes the area.
             event.stopPropagation();
-            const id: unknown = event.nativeEvent.features[0]?.properties?.id;
-            setSelectedId(typeof id === 'string' ? id : null);
+            select('area', event.nativeEvent.features[0]?.properties?.id);
           }}>
           <Layer
             id="record-areas-fill"
@@ -123,8 +152,58 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
             type="line"
             paint={{
               'line-color': Colors.blue,
-              'line-width': ['case', ['==', ['get', 'id'], selectedId ?? ''], 6, 2],
+              'line-width': ['case', ['==', ['get', 'id'], areaId ?? ''], 6, 2],
             }}
+          />
+        </GeoJSONSource>
+        {/* After the areas: a touch goes to the highest layer, so a line wins over the area under it. */}
+        <GeoJSONSource
+          id="courses"
+          data={toCourseFeatures(courses.items, {
+            start: t('courses.start'),
+            finish: t('courses.finish'),
+          })}
+          onPress={(event) => {
+            event.stopPropagation();
+            select('course', event.nativeEvent.features[0]?.properties?.id);
+          }}>
+          <Layer
+            id="courses-line"
+            type="line"
+            filter={['==', ['get', 'kind'], 'line']}
+            paint={{
+              'line-color': Colors.ink,
+              'line-width': ['case', ['==', ['get', 'id'], courseId ?? ''], 8, 4],
+            }}
+          />
+          <Layer
+            id="courses-arrow"
+            type="symbol"
+            filter={['==', ['get', 'kind'], 'arrow']}
+            layout={{
+              'text-font': MAP_FONT,
+              'text-field': '▲',
+              'text-size': 28,
+              'text-rotate': ['get', 'bearing'],
+              'text-rotation-alignment': 'map',
+              'text-anchor': 'bottom',
+              'text-allow-overlap': true,
+              'text-ignore-placement': true,
+            }}
+            paint={MAP_TEXT_COLORS}
+          />
+          <Layer
+            id="courses-name"
+            type="symbol"
+            filter={['==', ['get', 'kind'], 'name']}
+            layout={{
+              'text-font': MAP_FONT,
+              'text-field': ['get', 'name'],
+              'text-size': 16,
+              'text-anchor': 'bottom',
+              'text-offset': [0, -0.4],
+            }}
+            paint={MAP_TEXT_COLORS}
           />
         </GeoJSONSource>
         {isVisible && isLocationGranted === true && <UserLocation accuracy />}
@@ -133,6 +212,14 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
     </View>
   );
 }
+
+/** Lexend isn't among the fonts of the map. */
+const MAP_FONT = ['Noto Sans Bold'];
+const MAP_TEXT_COLORS = {
+  'text-color': Colors.ink,
+  'text-halo-color': Colors.white,
+  'text-halo-width': 2,
+};
 
 const BOUNDS_PADDING = {
   top: Spacing.six,

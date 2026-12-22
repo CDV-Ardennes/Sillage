@@ -14,7 +14,7 @@ namespace App\Speed;
 final readonly class BestSpeedCalculator
 {
     /** Two points further apart than this, in milliseconds, don't belong to the same run. */
-    private const int MAX_GAP_MS = 10_000;
+    public const int MAX_GAP_MS = 10_000;
 
     private const float MS_TO_KN = 3600 / 1852;
 

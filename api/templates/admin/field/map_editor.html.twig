@@ -1,0 +1,38 @@
+{# assets/admin/map-editor.js shows the map. Without it, the text can still be edited. #}
+
+{% block outline_widget %}
+    {% set editor = 'outline' %}
+    {% set labels = {} %}
+    {{ block('map_editor') }}
+{% endblock %}
+
+{% block course_lines_widget %}
+    {% set editor = 'course_lines' %}
+    {% set labels = {start: 'admin.course_lines.start'|trans, finish: 'admin.course_lines.finish'|trans} %}
+    {{ block('map_editor') }}
+{% endblock %}
+
+{% block map_editor %}
+    <div
+        class="map-editor"
+        data-map-editor="{{ editor }}"
+        data-labels="{{ labels|merge({
+            unreadable: ('admin.' ~ editor ~ '.unreadable')|trans,
+            noMap: ('admin.' ~ editor ~ '.no_map')|trans,
+            map: ('admin.' ~ editor ~ '.map')|trans,
+            zoomIn: 'admin.map.zoom_in'|trans,
+            zoomOut: 'admin.map.zoom_out'|trans,
+            attribution: 'admin.map.attribution'|trans,
+        })|json_encode }}"
+    >
+        <div class="map-editor-tools" data-map-editor-tools hidden>
+            <p class="form-help">{{ ('admin.' ~ editor ~ '.help')|trans }}</p>
+            <div class="map-editor-map" data-map-editor-map></div>
+            <button class="btn btn-secondary" type="button" data-map-editor-redraw>{{ 'admin.map.redraw'|trans }}</button>
+        </div>
+        <p class="map-editor-message" data-map-editor-message role="status"></p>
+        <label for="{{ id }}">{{ 'admin.map.geojson'|trans }}</label>
+        {{ block('textarea_widget') }}
+        <p class="form-help">{{ ('admin.' ~ editor ~ '.geojson_help')|trans }}</p>
+    </div>
+{% endblock %}

@@ -26,6 +26,6 @@ final class OutlineField implements FieldInterface
             ->setLabel($label)
             ->setFormType(OutlineType::class)
             ->setDefaultColumns('col-12')
-            ->addFormTheme('admin/field/outline.html.twig');
+            ->addFormTheme('admin/field/map_editor.html.twig');
     }
 }

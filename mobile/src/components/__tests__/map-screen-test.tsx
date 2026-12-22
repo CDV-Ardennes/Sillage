@@ -1,9 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as Location from 'expo-location';
+import type { Feature } from 'geojson';
 import { Linking } from 'react-native';
 
 import { MapScreen } from '@/components/map-screen';
-import { bairon, collection, mockApi, vieillesForges } from '@/record-areas/__tests__/api-mock';
+import {
+  bairon,
+  classique,
+  collection,
+  mockApi,
+  vieillesForges,
+} from '@/record-areas/__tests__/api-mock';
 
 jest.mock('expo-location', () => ({
   PermissionStatus: { UNDETERMINED: 'undetermined', GRANTED: 'granted', DENIED: 'denied' },
@@ -27,13 +34,13 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   return {
     Map: mockView('map'),
     Camera: mockView('camera'),
-    GeoJSONSource: mockView('areas'),
+    GeoJSONSource: (props: { id: string }) => createElement(View, { ...props, testID: props.id }),
     Layer: () => null,
     UserLocation: mockView('user-location'),
   };
 });
 
-const HINT = 'Touchez une zone pour voir son nom et ses records.';
+const HINT = 'Touchez une zone ou une ligne de parcours pour voir son nom et ses records.';
 const ERROR = 'Les zones de record ne sont pas disponibles.';
 const DENIED = 'Autorisez l’accès à votre position pour la voir sur la carte.';
 
@@ -52,10 +59,10 @@ function permission(status: 'undetermined' | 'granted' | 'denied') {
   };
 }
 
-async function press(areaId: string): Promise<void> {
-  await fireEvent(screen.getByTestId('areas'), 'press', {
+async function press(id: string, source = 'record-areas'): Promise<void> {
+  await fireEvent(screen.getByTestId(source), 'press', {
     stopPropagation: jest.fn(),
-    nativeEvent: { features: [{ properties: { id: areaId } }] },
+    nativeEvent: { features: [{ properties: { id } }] },
   });
 }
 
@@ -77,7 +84,7 @@ describe('MapScreen', () => {
     await render(<Screen />);
 
     expect(await screen.findByText(HINT)).toBeOnTheScreen();
-    expect(screen.getByTestId('areas').props.data.features).toHaveLength(2);
+    expect(screen.getByTestId('record-areas').props.data.features).toHaveLength(2);
     expect(screen.getByTestId('camera').props.bounds).toEqual([4.58, 49.52, 4.79, 49.87]);
   });
 
@@ -106,7 +113,42 @@ describe('MapScreen', () => {
     await press(bairon.id);
     await fireEvent.press(screen.getByRole('button', { name: 'Voir les records' }));
 
-    expect(onShowRecords).toHaveBeenCalledWith(bairon.id);
+    expect(onShowRecords).toHaveBeenCalledWith({ area: bairon.id });
+  });
+
+  it('shows the lines of the courses, and opens the records of the one that is tapped', async () => {
+    mockApi(collection(bairon), 200, { payload: collection(classique) });
+    await render(<Screen />);
+    await screen.findByText(HINT);
+    const { features } = screen.getByTestId('courses').props.data;
+    expect(features.map(({ properties }: Feature) => properties?.name ?? null)).toEqual([
+      null,
+      null,
+      'Départ',
+      'Arrivée',
+    ]);
+
+    await press(bairon.id);
+    await press(classique.id, 'courses');
+    expect(screen.queryByText('Lac de Bairon')).toBeNull();
+    expect(screen.getByText('Classique du Lac')).toBeOnTheScreen();
+    expect(screen.getByText('Sens libre')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Voir les records' }));
+    expect(onShowRecords).toHaveBeenCalledWith({ course: classique.id });
+
+    await press(bairon.id);
+    expect(screen.queryByText('Classique du Lac')).toBeNull();
+  });
+
+  it('keeps the areas when the courses are not available', async () => {
+    mockApi(collection(bairon), 200, { payload: {}, status: 500 });
+    await render(<Screen />);
+    expect(await screen.findByText('Les parcours ne sont pas disponibles.')).toBeOnTheScreen();
+    expect(screen.getByTestId('record-areas').props.data.features).toHaveLength(1);
+
+    mockApi(collection(bairon), 200, { payload: collection(classique) });
+    await fireEvent.press(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByText(HINT)).toBeOnTheScreen();
   });
 
   it('loads the areas again after a failure', async () => {
@@ -131,13 +173,13 @@ describe('MapScreen', () => {
     await screen.rerender(<Screen />);
     await act(async () => {});
     expect(screen.getByText(HINT)).toBeOnTheScreen();
-    expect(screen.getByTestId('areas').props.data.features).toHaveLength(1);
+    expect(screen.getByTestId('record-areas').props.data.features).toHaveLength(1);
 
     mockApi(collection(bairon, vieillesForges));
     await screen.rerender(<Screen isFocused={false} />);
     await screen.rerender(<Screen />);
     await act(async () => {});
-    expect(screen.getByTestId('areas').props.data.features).toHaveLength(2);
+    expect(screen.getByTestId('record-areas').props.data.features).toHaveLength(2);
     expect(screen.getByTestId('camera').props.bounds).toEqual(bounds);
   });
 

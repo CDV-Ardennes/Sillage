@@ -2,8 +2,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
 
 import { RecordsScreen } from '@/components/records-screen';
+import type { Course } from '@/courses/courses';
 import { useAuth } from '@/hooks/use-auth';
-import { bairon, collection, vieillesForges } from '@/record-areas/__tests__/api-mock';
+import type { RecordsChoice } from '@/hooks/use-requested-records';
+import { bairon, classique, collection, vieillesForges } from '@/record-areas/__tests__/api-mock';
 import { setKeyValue } from '@/sessions/__tests__/sqlite-mock';
 
 jest.mock('@/hooks/use-auth', () => ({ useAuth: jest.fn() }));
@@ -20,11 +22,34 @@ jest.mock(
 const camille = { rank: 1, nickname: 'Camille', speed: 21.43, date: '2026-12-22' };
 const dominique = { rank: 2, nickname: 'Dominique', speed: 20.9, date: '2026-12-01' };
 
+const tour: Course = {
+  ...classique,
+  id: '019b0000-0000-7000-8000-000000000004',
+  name: 'Tour du lac',
+  direction: 'round_trip',
+};
+const alix = {
+  rank: 1,
+  nickname: 'Alix',
+  time: 762_900,
+  date: '2026-12-22',
+  direction: 'start_to_finish',
+};
+const sacha = {
+  ...alix,
+  rank: 2,
+  nickname: 'Sacha',
+  time: 3_729_000,
+  direction: 'finish_to_start',
+};
+
 /** The queries sent to the rankings, in order. */
 let queries: string[];
 /** The answer to a query, or null: the network fails. */
 let answer: (query: string) => unknown;
 let areasStatus: number;
+/** The courses of the API, or null: the network fails. */
+let courses: Course[] | null;
 
 function mockServer(): void {
   jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
@@ -34,7 +59,13 @@ function mockServer(): void {
         status: areasStatus,
       });
     }
-    const query = url.split('/api/rankings?')[1];
+    if (url.endsWith('/api/courses')) {
+      if (courses === null) {
+        throw new TypeError('Network request failed');
+      }
+      return new Response(JSON.stringify(collection(...courses)), { status: 200 });
+    }
+    const query = url.split(/\/api\/(?:course_)?rankings\?/)[1];
     queries.push(query);
     const payload = answer(query);
     if (payload === null) {
@@ -44,10 +75,23 @@ function mockServer(): void {
   });
 }
 
-function Screen({ isFocused = true, area = null }: { isFocused?: boolean; area?: string | null }) {
-  const [areaId, setAreaId] = useState(area);
+type ScreenProps = { isFocused?: boolean } & Partial<RecordsChoice>;
 
-  return <RecordsScreen isFocused={isFocused} areaId={areaId} onSelectArea={setAreaId} />;
+function Screen({ isFocused = true, ...requested }: ScreenProps) {
+  const [choice, setChoice] = useState<RecordsChoice>({
+    view: 'speed',
+    areaId: null,
+    courseId: null,
+    ...requested,
+  });
+
+  return (
+    <RecordsScreen
+      isFocused={isFocused}
+      choice={choice}
+      onChange={(change) => setChoice((previous) => ({ ...previous, ...change }))}
+    />
+  );
 }
 
 async function press(role: 'button' | 'radio', name: string | RegExp): Promise<void> {
@@ -60,6 +104,7 @@ beforeEach(() => {
   queries = [];
   answer = () => ({ '@type': 'Ranking', entries: [camille, dominique], me: dominique });
   areasStatus = 200;
+  courses = [classique, tour];
   mockServer();
   setKeyValue('last-boat-type', 'windfoil');
   jest
@@ -136,7 +181,7 @@ describe('RecordsScreen', () => {
   });
 
   it('keeps the choice after « Annuler »', async () => {
-    await render(<Screen area={bairon.id} />);
+    await render(<Screen areaId={bairon.id} />);
     await screen.findByLabelText(/^1, Camille/);
 
     await press('button', /^Zone/);
@@ -197,5 +242,100 @@ describe('RecordsScreen', () => {
       screen.getByText(/uniquement sur l’application mobile, avec un compte/),
     ).toBeOnTheScreen();
     expect(queries).toEqual([]);
+  });
+});
+
+describe('the records of the courses', () => {
+  beforeEach(() => {
+    answer = () => ({ '@type': 'CourseRanking', entries: [alix, sacha], me: sacha });
+  });
+
+  it('start with the first course and the last boat type, with the direction sailed', async () => {
+    answer = () => ({ entries: [camille], me: null });
+    await render(<Screen />);
+    await screen.findByLabelText(/^1, Camille/);
+
+    answer = () => ({ entries: [alix, sacha], me: sacha });
+    await press('radio', 'Parcours');
+
+    expect(
+      await screen.findByLabelText(/^1, Alix\s: 12:42, le 22 décembre 2026, De Départ à Arrivée$/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(/^Vous, 2, Sacha\s: 1:02:09, .*, D’Arrivée à Départ$/),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(/^Sens libre\s: meilleurs temps$/)).toBeOnTheScreen();
+    expect(queries.at(-1)).toBe(`course=${classique.id}&boatType=windfoil`);
+    expect(screen.queryByRole('radio', { name: '100 m' })).toBeNull();
+  });
+
+  it('change with the course and the boat type', async () => {
+    await render(<Screen view="course" />);
+    await screen.findByLabelText(/^1, Alix/);
+
+    await press('button', /^Parcours/);
+    expect(screen.getByRole('radio', { name: 'Classique du Lac' })).toBeChecked();
+    await press('radio', 'Tour du lac');
+    // The direction says nothing on a round trip.
+    expect(screen.getByLabelText(/^1, Alix\s: 12:42, le 22 décembre 2026$/)).toBeOnTheScreen();
+
+    answer = () => ({ entries: [], me: null });
+    await press('button', /^Support/);
+    await press('radio', 'Kitefoil');
+    expect(screen.getByText('Aucun temps pour ces choix.')).toBeOnTheScreen();
+    expect(queries.slice(1)).toEqual([
+      `course=${tour.id}&boatType=windfoil`,
+      `course=${tour.id}&boatType=kitefoil`,
+    ]);
+
+    // The boat type is the one of the two views.
+    await press('radio', 'Vitesse');
+    expect(screen.getByRole('button', { name: /^Support\s: Kitefoil$/ })).toBeOnTheScreen();
+  });
+
+  it('open on the course of the map', async () => {
+    await render(<Screen view="course" courseId={tour.id} />);
+    await screen.findByLabelText(/^1, Alix/);
+
+    expect(queries).toEqual([`course=${tour.id}&boatType=windfoil`]);
+  });
+
+  it('ask for a boat type', async () => {
+    setKeyValue('last-boat-type', null);
+    await render(<Screen view="course" />);
+
+    expect(
+      await screen.findByText('Choisissez un support pour voir les records.'),
+    ).toBeOnTheScreen();
+    expect(queries).toEqual([]);
+  });
+
+  it('say when there is no course', async () => {
+    courses = [];
+    await render(<Screen view="course" />);
+
+    expect(await screen.findByText('Aucun parcours pour le moment.')).toBeOnTheScreen();
+  });
+
+  it('say when there is no network, and try again', async () => {
+    courses = null;
+    await render(<Screen view="course" />);
+    expect(await screen.findByText('Les parcours ne sont pas disponibles.')).toBeOnTheScreen();
+
+    courses = [classique];
+    answer = () => null;
+    await press('button', 'Réessayer');
+    expect(screen.getByText(/n’ont pas pu être chargés/)).toBeOnTheScreen();
+
+    answer = () => ({ entries: [alix], me: null });
+    await press('button', 'Réessayer');
+    expect(screen.getByLabelText(/^1, Alix/)).toBeOnTheScreen();
+  });
+
+  it('refuse an answer that is not a ranking', async () => {
+    answer = () => ({ entries: [{ ...alix, direction: 'north' }], me: null });
+    await render(<Screen view="course" />);
+
+    expect(await screen.findByText(/n’ont pas pu être chargés/)).toBeOnTheScreen();
   });
 });

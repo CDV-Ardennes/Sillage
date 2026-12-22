@@ -24,7 +24,7 @@ final class AdminRecordAreaFormTest extends AdminTestCase
     {
         $this->client->request('GET', '/admin/zones/new');
 
-        static::assertSelectorExists('[data-outline-map]');
+        static::assertSelectorExists('[data-map-editor-map]');
         static::assertSelectorTextContains('script[type="module"]', "import 'admin-outline'");
     }
 

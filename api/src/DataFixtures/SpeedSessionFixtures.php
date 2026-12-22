@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DataFixtures;
 
+use App\Course\CourseTimeWriter;
 use App\Entity\BoatType;
 use App\Entity\SpeedSession;
 use App\Entity\User;
@@ -20,10 +21,17 @@ use Symfony\Component\Uid\UuidV7;
  */
 final class SpeedSessionFixtures extends Fixture implements DependentFixtureInterface
 {
-    /** Longitude and latitude of the start of a session. The Meuse isn't in an area. */
-    private const array VIEILLES_FORGES = [4.6, 49.8685];
-    private const array BAIRON = [4.7655, 49.5355];
-    private const array MEUSE = [4.72, 49.77];
+    /** Longitude and latitude of the start of a session, and its heading in degrees. The Meuse isn't in an area. */
+    private const array VIEILLES_FORGES = [4.6, 49.8685, 90.0];
+    private const array BAIRON = [4.7655, 49.5355, 90.0];
+    private const array MEUSE = [4.72, 49.77, 90.0];
+
+    /** From 100 m before a line of the course of CourseFixtures to the other line. */
+    private const array COURSE = [4.589_69, 49.872_39, 107.2];
+    private const array COURSE_BACK = [4.619_11, 49.866_53, 287.2];
+
+    /** Enough to cross the two lines. */
+    private const int COURSE_METERS = 2_250;
 
     private const float METERS_PER_DEGREE = 111_320;
 
@@ -33,12 +41,13 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
     public function __construct(
         private readonly BestSpeedCalculator $calculator,
         private readonly AreaBestWriter $areaBests,
+        private readonly CourseTimeWriter $courseTimes,
     ) {}
 
     #[\Override]
     public function getDependencies(): array
     {
-        return [RecordAreaFixtures::class];
+        return [RecordAreaFixtures::class, CourseFixtures::class];
     }
 
     #[\Override]
@@ -57,6 +66,10 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
             $this->session($dominique, BoatType::DinghySingle, self::BAIRON, 5.5, 20),
             $this->session($alix, BoatType::DinghySingle, self::BAIRON, 5.0, 21),
             $this->session($alix, BoatType::Other, self::VIEILLES_FORGES, 4.0, 22),
+            $this->session($camille, BoatType::DinghySingle, self::COURSE, 4.5, 6),
+            $this->session($dominique, BoatType::DinghySingle, self::COURSE_BACK, 4.8, 7),
+            $this->session($alix, BoatType::DinghySingle, self::COURSE, 4.2, 8),
+            $this->session($dominique, BoatType::Windfoil, self::COURSE, 9.5, 9),
         ];
         $takenOut = $this->session($alix, BoatType::DinghySingle, self::BAIRON, 14.0, 23);
         $takenOut->ranked = false;
@@ -76,10 +89,11 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
             $manager->persist($session);
         }
 
-        // The areas are compared with the tracks in the database.
+        // The areas and the courses are compared with the tracks in the database.
         $manager->flush();
         foreach ($sessions as $session) {
             $this->areaBests->write($session);
+            $this->courseTimes->write($session);
         }
     }
 
@@ -92,23 +106,28 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
     }
 
     /**
-     * Four minutes to the east, with a speed that goes up and down around the given one, in m/s.
+     * A straight line, with a speed that goes up and down around the given one, in m/s. It lasts four minutes, or the
+     * time to sail the course.
      *
-     * @param array{float, float} $start
+     * @param array{float, float, float} $start
      */
     private function session(User $user, BoatType $boatType, array $start, float $speed, int $day): SpeedSession
     {
         $startedAt = new \DateTimeImmutable(\sprintf('2026-11-%02d 14:00:00 Europe/Paris', $day));
-        $metersPerDegree = self::METERS_PER_DEGREE * cos(deg2rad($start[1]));
+        [$longitude, $latitude, $heading] = $start;
+        $isOnCourse = \in_array($start, [self::COURSE, self::COURSE_BACK], strict: true);
+        $duration = $isOnCourse ? (int) ceil(self::COURSE_METERS / $speed) : 240;
+        $east = sin(deg2rad($heading)) / (self::METERS_PER_DEGREE * cos(deg2rad($latitude)));
+        $north = cos(deg2rad($heading)) / self::METERS_PER_DEGREE;
         $meters = 0.0;
         $fixes = [];
-        for ($second = 0; $second < 240; ++$second) {
+        for ($second = 0; $second < $duration; ++$second) {
             $current = $speed + sin($second / 15);
             $meters += $current;
             $fixes[] = [
                 'time' => ($startedAt->getTimestamp() + $second) * 1000,
-                'latitude' => $start[1],
-                'longitude' => $start[0] + ($meters / $metersPerDegree),
+                'latitude' => $latitude + ($meters * $north),
+                'longitude' => $longitude + ($meters * $east),
                 'speed' => $current,
                 'accuracy' => 4.0,
             ];
@@ -121,7 +140,7 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
             $user,
             $boatType,
             $startedAt,
-            $startedAt->modify('+240 seconds'),
+            $startedAt->modify(\sprintf('+%d seconds', $duration)),
             $bests->best100m,
             $bests->best500m,
             $bests->best1000m,

@@ -1,31 +1,29 @@
-import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FlatList,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AccountError, AccountText } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { BoatTypeChoice } from '@/components/boat-type-choice';
 import { ChoiceGrid } from '@/components/choice-grid';
 import { FieldButton } from '@/components/field-button';
-import { Figure, figureWidth } from '@/components/figure';
-import { TextButton } from '@/components/text-button';
+import { RankingList } from '@/components/ranking-list';
+import { ChoiceCells, ChoiceRow, ChoiceView } from '@/components/records-choices';
 import { BEST_DISTANCES_M } from '@/constants/best-speed';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Spacing } from '@/constants/theme';
+import {
+  courseRankingPath,
+  fetchCourseRanking,
+  type CourseRankingEntry,
+} from '@/courses/course-rankings';
+import { fetchCourses } from '@/courses/courses';
+import { useAnswer } from '@/hooks/use-answer';
 import { useAuth } from '@/hooks/use-auth';
-import { useRanking } from '@/hooks/use-ranking';
-import { useRecordAreas } from '@/hooks/use-record-areas';
-import type { RankingEntry } from '@/rankings/rankings';
+import { useCollection } from '@/hooks/use-collection';
+import type { RecordsChoice } from '@/hooks/use-requested-records';
+import { fetchRanking, rankingPath, type RankingEntry } from '@/rankings/rankings';
+import { fetchRecordAreas } from '@/record-areas/record-areas';
 import {
   isRankedBoatType,
   RANKED_BOAT_TYPES,
@@ -34,13 +32,12 @@ import {
 } from '@/sessions/boat-types';
 import { getLastBoatType } from '@/sessions/storage';
 import type { BestDistance } from '@/speed/best';
-import { formatDay, formatKnots } from '@/speed/format';
+import { formatDay, formatDuration, formatKnots } from '@/speed/format';
 
 type RecordsScreenProps = {
   isFocused?: boolean;
-  /** Null: everywhere. */
-  areaId: string | null;
-  onSelectArea: (areaId: string | null) => void;
+  choice: RecordsChoice;
+  onChange: (change: Partial<RecordsChoice>) => void;
 };
 
 export function RecordsScreen({ isFocused = true, ...props }: RecordsScreenProps) {
@@ -68,56 +65,128 @@ function ranked(boatType: BoatType | null): RankedBoatType | null {
   return boatType !== null && isRankedBoatType(boatType) ? boatType : null;
 }
 
-function Records({ isFocused, areaId, onSelectArea }: Required<RecordsScreenProps>) {
+/** The two views share the boat type. */
+function Records({ isFocused, choice, onChange }: Required<RecordsScreenProps>) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<'boatType' | 'area' | null>(null);
   const [distance, setDistance] = useState<BestDistance>(100);
+  const [isChoosing, setIsChoosing] = useState(false);
   const [chosen, setChosen] = useState<RankedBoatType | null>(null);
   const [lastUsed, setLastUsed] = useState<RankedBoatType | null>(() => ranked(getLastBoatType()));
   const [wasFocused, setWasFocused] = useState(isFocused);
-  const areas = useRecordAreas(isFocused);
 
   // A session may have started with another boat type while the tab was hidden.
   if (isFocused !== wasFocused) {
     setWasFocused(isFocused);
     setLastUsed(ranked(getLastBoatType()));
-    setOpen(null);
+    setIsChoosing(false);
   }
 
   const boatType = chosen ?? lastUsed;
-  const { status, ranking, retry } = useRanking(
-    boatType === null ? null : { boatType, distance, areaId },
-    isFocused,
-  );
-
-  if (open === 'boatType') {
+  if (isChoosing) {
     return (
-      <ChoiceView title={t('speed.boatChoice.title')} onCancel={() => setOpen(null)}>
+      <ChoiceView title={t('speed.boatChoice.title')} onCancel={() => setIsChoosing(false)}>
         <BoatTypeChoice
           boatTypes={RANKED_BOAT_TYPES}
           selected={boatType}
           onSelect={(next) => {
             setChosen(next);
-            setOpen(null);
+            setIsChoosing(false);
           }}
         />
       </ChoiceView>
     );
   }
 
-  if (open === 'area') {
+  const title = (
+    <>
+      <Text style={styles.title} role="heading">
+        {t('records.screen.title')}
+      </Text>
+      <ChoiceCells
+        label={t('records.screen.views')}
+        options={[
+          { value: 'speed', label: t('records.screen.speedView') },
+          { value: 'course', label: t('records.screen.courseView') },
+        ]}
+        selected={choice.view}
+        onSelect={(view) => onChange({ view })}
+      />
+    </>
+  );
+  const boatTypeRow = (
+    <ChoiceRow
+      name={t('records.screen.boatType')}
+      value={boatType === null ? t('records.screen.choose') : t(`boatTypes.${boatType}`)}
+      onPress={() => setIsChoosing(true)}
+    />
+  );
+  const view = { isFocused, title, boatType, boatTypeRow };
+
+  return choice.view === 'speed' ? (
+    <SpeedRecords
+      {...view}
+      areaId={choice.areaId}
+      onSelectArea={(areaId) => onChange({ areaId })}
+      distance={distance}
+      onSelectDistance={setDistance}
+    />
+  ) : (
+    <CourseRecords
+      {...view}
+      courseId={choice.courseId}
+      onSelectCourse={(courseId) => onChange({ courseId })}
+    />
+  );
+}
+
+type ViewProps = {
+  isFocused: boolean;
+  /** The title of the screen, and the choice of the view. */
+  title: ReactNode;
+  boatType: RankedBoatType | null;
+  boatTypeRow: ReactNode;
+};
+
+type SpeedRecordsProps = ViewProps & {
+  /** Null: everywhere. */
+  areaId: string | null;
+  onSelectArea: (areaId: string | null) => void;
+  distance: BestDistance;
+  onSelectDistance: (distance: BestDistance) => void;
+};
+
+function SpeedRecords({
+  isFocused,
+  title,
+  boatType,
+  boatTypeRow,
+  areaId,
+  onSelectArea,
+  distance,
+  onSelectDistance,
+}: SpeedRecordsProps) {
+  const { t } = useTranslation();
+  const [isChoosing, setIsChoosing] = useChoosing(isFocused);
+  const areas = useCollection(fetchRecordAreas, isFocused);
+  const { status, answer, retry } = useAnswer(
+    boatType === null ? null : rankingPath({ boatType, distance, areaId }),
+    fetchRanking,
+    isFocused,
+  );
+
+  if (isChoosing) {
     return (
-      <ChoiceView title={t('records.screen.chooseArea')} onCancel={() => setOpen(null)}>
+      <ChoiceView title={t('records.screen.chooseArea')} onCancel={() => setIsChoosing(false)}>
         <ChoiceGrid<string | null>
           label={t('records.screen.area')}
           options={[
             { value: null, label: t('records.screen.everywhere') },
-            ...areas.areas.map(({ id, name }) => ({ value: id, label: name })),
+            ...areas.items.map(({ id, name }) => ({ value: id, label: name })),
           ]}
           selected={areaId}
           onSelect={(next) => {
             onSelectArea(next);
-            setOpen(null);
+            setIsChoosing(false);
           }}
         />
         {areas.status === 'error' && (
@@ -130,211 +199,196 @@ function Records({ isFocused, areaId, onSelectArea }: Required<RecordsScreenProp
     );
   }
 
+  const toLine = ({ rank, nickname, speedKn, date }: RankingEntry, isOwn: boolean) => {
+    const speed = formatKnots(speedKn);
+    const day = formatDay(date);
+
+    return {
+      rank,
+      nickname,
+      value: speed,
+      details: [day],
+      label: t(isOwn ? 'records.screen.ownLine' : 'records.screen.line', {
+        rank: String(rank),
+        nickname,
+        speed,
+        date: day,
+      }),
+    };
+  };
   const areaName =
     areaId === null
       ? t('records.screen.everywhere')
-      : (areas.areas.find(({ id }) => id === areaId)?.name ?? '…');
-  const entries = ranking?.entries ?? [];
-  const me = ranking?.me ?? null;
+      : (areas.items.find(({ id }) => id === areaId)?.name ?? '…');
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-      <FlatList
-        data={entries}
-        keyExtractor={({ rank }) => String(rank)}
-        renderItem={({ item }) => <Line entry={item} isOwn={item.rank === me?.rank} />}
-        alwaysBounceVertical={false}
-        contentContainerStyle={styles.content}
-        ListHeaderComponentStyle={styles.header}
-        ListHeaderComponent={
-          <>
-            <Text style={styles.title} role="heading">
-              {t('records.screen.title')}
-            </Text>
-            <ChoiceRow
-              name={t('records.screen.boatType')}
-              value={boatType === null ? t('records.screen.choose') : t(`boatTypes.${boatType}`)}
-              onPress={() => setOpen('boatType')}
-            />
-            <ChoiceRow
-              name={t('records.screen.area')}
-              value={areaName}
-              onPress={() => setOpen('area')}
-            />
-            <DistanceChoice selected={distance} onSelect={setDistance} />
-            {/* The distance in words too: the color of its cell isn't enough. */}
-            <Text style={styles.caption}>
-              {t('records.screen.caption', { distance: t(`speed.distances.${distance}`) })}
-            </Text>
-          </>
-        }
-        ListEmptyComponent={
-          <View style={styles.message}>
-            {status === 'error' ? (
-              <>
-                <AccountError>{t('records.screen.error')}</AccountError>
-                <FieldButton label={t('records.screen.retry')} onPress={retry} />
-              </>
-            ) : (
-              <AccountText>
-                {t(
-                  status === 'idle'
-                    ? 'records.screen.chooseBoatType'
-                    : status === 'loading'
-                      ? 'records.screen.loading'
-                      : 'records.screen.empty',
-                )}
-              </AccountText>
-            )}
-          </View>
-        }
-      />
-      {me !== null && me.rank > entries.length && (
-        <View style={styles.pinned}>
-          <View style={styles.pinnedLine}>
-            <Line entry={me} isOwn />
-          </View>
-        </View>
-      )}
-    </SafeAreaView>
-  );
-}
-
-type ChoiceViewProps = { title: string; onCancel: () => void; children: ReactNode };
-
-/** A choice takes the whole screen, and a tap on a cell closes it. */
-function ChoiceView({ title, onCancel, children }: ChoiceViewProps) {
-  const { t } = useTranslation();
-
-  return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
-      <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.choice}>
-        <View style={styles.choiceHeader}>
-          <Text style={styles.title} role="heading">
-            {title}
+    <RankingList
+      header={
+        <>
+          {title}
+          {boatTypeRow}
+          <ChoiceRow
+            name={t('records.screen.area')}
+            value={areaName}
+            onPress={() => setIsChoosing(true)}
+          />
+          <ChoiceCells
+            label={t('records.screen.distances')}
+            options={BEST_DISTANCES_M.map((meters) => ({
+              value: meters,
+              label: t(`speed.distances.${meters}`),
+            }))}
+            selected={distance}
+            onSelect={onSelectDistance}
+          />
+          {/* The distance in words too: the color of its cell isn't enough. */}
+          <Text style={styles.caption}>
+            {t('records.screen.caption', { distance: t(`speed.distances.${distance}`) })}
           </Text>
-          <TextButton label={t('records.screen.cancel')} onPress={onCancel} />
-        </View>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+        </>
+      }
+      lines={(answer?.entries ?? []).map((entry) => toLine(entry, false))}
+      ownLine={answer?.me ? toLine(answer.me, true) : null}
+      message={
+        status === 'error'
+          ? { text: t('records.screen.error'), retry }
+          : {
+              text: t(
+                status === 'idle'
+                  ? 'records.screen.chooseBoatType'
+                  : status === 'loading'
+                    ? 'records.screen.loading'
+                    : 'records.screen.empty',
+              ),
+            }
+      }
+    />
   );
 }
 
-type ChoiceRowProps = { name: string; value: string; onPress: () => void };
-
-function ChoiceRow({ name, value, onPress }: ChoiceRowProps) {
-  const { t } = useTranslation();
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('records.screen.choiceLabel', { name, value })}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Text style={styles.rowName}>{name}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-      <Image
-        source={require('@/assets/images/chevron.svg')}
-        tintColor={Colors.ink}
-        style={styles.chevron}
-        accessible={false}
-      />
-    </Pressable>
-  );
-}
-
-type DistanceChoiceProps = {
-  selected: BestDistance;
-  onSelect: (distance: BestDistance) => void;
+type CourseRecordsProps = ViewProps & {
+  /** Null: the first course. */
+  courseId: string | null;
+  onSelectCourse: (courseId: string) => void;
 };
 
-function DistanceChoice({ selected, onSelect }: DistanceChoiceProps) {
+function CourseRecords({
+  isFocused,
+  title,
+  boatType,
+  boatTypeRow,
+  courseId,
+  onSelectCourse,
+}: CourseRecordsProps) {
   const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
+  const [isChoosing, setIsChoosing] = useChoosing(isFocused);
+  const courses = useCollection(fetchCourses, isFocused);
+  // The course that was chosen may have been deleted since.
+  const course = courses.items.find(({ id }) => id === courseId) ?? courses.items.at(0);
+  const { status, answer, retry } = useAnswer(
+    course === undefined || boatType === null ? null : courseRankingPath(course.id, boatType),
+    fetchCourseRanking,
+    isFocused,
+  );
+
+  if (isChoosing) {
+    return (
+      <ChoiceView title={t('records.screen.chooseCourse')} onCancel={() => setIsChoosing(false)}>
+        <ChoiceGrid
+          label={t('records.screen.course')}
+          options={courses.items.map(({ id, name }) => ({ value: id, label: name }))}
+          selected={course?.id}
+          onSelect={(next) => {
+            onSelectCourse(next);
+            setIsChoosing(false);
+          }}
+        />
+      </ChoiceView>
+    );
+  }
+
+  const toLine = (entry: CourseRankingEntry, isOwn: boolean) => {
+    const time = formatDuration(entry.time);
+    const day = formatDay(entry.date);
+    // On the other courses, everyone sails the same way or both.
+    const sailed = course?.direction === 'any' ? [t(`courses.sailed.${entry.direction}`)] : [];
+    const label = t(isOwn ? 'records.screen.ownCourseLine' : 'records.screen.courseLine', {
+      rank: String(entry.rank),
+      nickname: entry.nickname,
+      time,
+      date: day,
+    });
+
+    return {
+      rank: entry.rank,
+      nickname: entry.nickname,
+      value: time,
+      details: [day, ...sailed],
+      label: [label, ...sailed].join(', '),
+    };
+  };
+
+  function message(): { text: string; retry?: () => void } {
+    if (courses.status === 'error') {
+      return { text: t('courses.error'), retry: courses.retry };
+    }
+    if (courses.status === 'loading') {
+      return { text: t('records.screen.loadingCourses') };
+    }
+    if (course === undefined) {
+      return { text: t('records.screen.noCourse') };
+    }
+    if (status === 'error') {
+      return { text: t('records.screen.error'), retry };
+    }
+    if (status === 'idle') {
+      return { text: t('records.screen.chooseBoatType') };
+    }
+    return {
+      text: t(status === 'loading' ? 'records.screen.loading' : 'records.screen.emptyCourse'),
+    };
+  }
 
   return (
-    <View role="radiogroup" aria-label={t('records.screen.distances')} style={styles.distances}>
-      {BEST_DISTANCES_M.map((distance) => {
-        const isSelected = distance === selected;
-
-        return (
-          <Pressable
-            key={distance}
-            role="radio"
-            aria-checked={isSelected}
-            onPress={() => onSelect(distance)}
-            style={({ pressed }) => [
-              styles.distance,
-              // Two by two when the text is too large for one row.
-              fontScale > 1.2 && styles.distanceWide,
-              pressed && styles.pressed,
-              isSelected && styles.distanceSelected,
-            ]}>
-            <Text style={[styles.distanceLabel, isSelected && styles.onInk]}>
-              {t(`speed.distances.${distance}`)}
+    <RankingList
+      header={
+        <>
+          {title}
+          {course !== undefined && (
+            <ChoiceRow
+              name={t('records.screen.course')}
+              value={course.name}
+              onPress={() => setIsChoosing(true)}
+            />
+          )}
+          {boatTypeRow}
+          {course !== undefined && (
+            <Text style={styles.caption}>
+              {t('records.screen.courseCaption', {
+                direction: t(`courses.directions.${course.direction}`),
+              })}
             </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+          )}
+        </>
+      }
+      lines={(answer?.entries ?? []).map((entry) => toLine(entry, false))}
+      ownLine={answer?.me ? toLine(answer.me, true) : null}
+      message={message()}
+    />
   );
 }
 
-const RANK_SIZE = 20;
-const SPEED_SIZE = 28;
+/** Whether a choice takes the screen. It closes when the tab is hidden. */
+function useChoosing(isFocused: boolean): [boolean, (isChoosing: boolean) => void] {
+  const [isChoosing, setIsChoosing] = useState(false);
+  if (isChoosing && !isFocused) {
+    setIsChoosing(false);
+  }
 
-/** One sailor. The sailor of this phone has an ink block, and « Vous ». */
-function Line({ entry, isOwn }: { entry: RankingEntry; isOwn: boolean }) {
-  const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
-  const rank = String(entry.rank);
-  const speed = formatKnots(entry.speedKn);
-  const date = formatDay(entry.date);
-  const color = isOwn ? Colors.white : Colors.ink;
-  const label = t(isOwn ? 'records.screen.ownLine' : 'records.screen.line', {
-    rank,
-    nickname: entry.nickname,
-    speed,
-    date,
-  });
-
-  return (
-    <View accessible accessibilityLabel={label} style={[styles.line, isOwn && styles.lineOwn]}>
-      <View style={{ minWidth: figureWidth('100', RANK_SIZE * fontScale) }}>
-        <Figure text={rank} size={RANK_SIZE * fontScale} color={color} accessibilityLabel={rank} />
-      </View>
-      <View style={styles.sailor}>
-        <Text style={[styles.nickname, isOwn && styles.onInk]}>{entry.nickname}</Text>
-        <View style={styles.details}>
-          <Text style={[styles.date, isOwn && styles.onInk]}>{date}</Text>
-          {isOwn && <Text style={[styles.date, styles.onInk]}>{t('records.screen.you')}</Text>}
-        </View>
-      </View>
-      <Figure text={speed} size={SPEED_SIZE * fontScale} color={color} accessibilityLabel={speed} />
-    </View>
-  );
+  return [isChoosing, setIsChoosing];
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: Colors.blue,
-  },
-  content: {
-    flexGrow: 1,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxFieldWidth,
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
-  },
-  header: {
-    gap: Spacing.two,
-    paddingBottom: Spacing.one,
-  },
   title: {
     minHeight: 32,
     color: Colors.white,
@@ -349,131 +403,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 26,
   },
-  choice: {
-    flexGrow: 1,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxFieldWidth,
-    gap: Spacing.four,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
-  },
-  choiceHeader: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
-  },
-  row: {
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.white,
-  },
-  pressed: {
-    backgroundColor: Colors.whitePressed,
-  },
-  rowName: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
-  },
-  rowValue: {
-    flex: 1,
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
-    textAlign: 'right',
-  },
-  chevron: {
-    width: 24,
-    height: 24,
-  },
-  distances: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.two,
-  },
-  distance: {
-    flexGrow: 1,
-    flexBasis: 0,
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: Colors.white,
-    backgroundColor: Colors.white,
-  },
-  distanceWide: {
-    flexBasis: '40%',
-  },
-  distanceSelected: {
-    backgroundColor: Colors.ink,
-  },
-  distanceLabel: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 16,
-    lineHeight: 24,
-    textAlign: 'center',
-  },
-  onInk: {
-    color: Colors.white,
-  },
   message: {
     flexGrow: 1,
     gap: Spacing.four,
     padding: Spacing.four,
     backgroundColor: Colors.white,
-  },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.white,
-  },
-  lineOwn: {
-    backgroundColor: Colors.ink,
-  },
-  sailor: {
-    flex: 1,
-  },
-  nickname: {
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 18,
-    lineHeight: 26,
-  },
-  date: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  details: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: Spacing.three,
-  },
-  // The white edge of a block on the blue ground: the line doesn't look like one of the list.
-  pinned: {
-    paddingHorizontal: Spacing.four,
-    borderTopWidth: 4,
-    borderTopColor: Colors.white,
-    backgroundColor: Colors.ink,
-  },
-  pinnedLine: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: MaxFieldWidth - 2 * Spacing.four,
   },
 });

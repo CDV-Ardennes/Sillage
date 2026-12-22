@@ -10,7 +10,7 @@ export function MapScreen({
   isFocused = true,
 }: {
   isFocused?: boolean;
-  onShowRecords: (areaId: string) => void;
+  onShowRecords: (choice: { area: string } | { course: string }) => void;
 }) {
   const { t } = useTranslation();
 

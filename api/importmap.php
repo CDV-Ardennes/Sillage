@@ -24,6 +24,7 @@
  * }>
  */
 return [
+    'admin-course-lines' => ['path' => './assets/admin/course-lines.js', 'entrypoint' => true],
     'admin-outline' => ['path' => './assets/admin/outline.js', 'entrypoint' => true],
     'maplibre-gl/dist/maplibre-gl-worker.mjs' => ['version' => '6.23.1', 'esm' => false],
     'maplibre-gl/dist/maplibre-gl.css' => ['version' => '6.23.1', 'esm' => false, 'type' => 'css'],

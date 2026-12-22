@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { SessionsScreen, SessionsView } from '@/components/sessions-screen';
-import { mockApi } from '@/record-areas/__tests__/api-mock';
+import { collection, mockApi } from '@/record-areas/__tests__/api-mock';
+import { getDatabase } from '@/sessions/database';
 import { getSavedSessions, markUploaded, saveSession } from '@/sessions/storage';
 import type { SavedSession } from '@/sessions/types';
 
@@ -166,5 +167,76 @@ describe('the rankings', () => {
 
     expect(screen.getByText('Envoyée, retirée des records')).toBeOnTheScreen();
     expect(screen.getByText('Remettre dans les records')).toBeOnTheScreen();
+  });
+});
+
+describe('the times on the courses', () => {
+  const lake = { courseId: 'lake', courseName: 'Classique du Lac', time: 762_900 };
+  const save = (start: number) =>
+    saveSession({ ...session, startedAt: start }, [
+      { timestamp: start, latitude: 49.77, longitude: 4.72, speed: 5, accuracy: 4 },
+    ]);
+  const read = () => {
+    const saved = getSavedSessions(null);
+    return saved.status === 'ready' ? saved.sessions : [];
+  };
+
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_API_URL = 'https://api.example.com';
+    getDatabase().runSync('DELETE FROM speed_session');
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    delete process.env.EXPO_PUBLIC_API_URL;
+  });
+
+  it('are in their session, and let it be taken out of the records', async () => {
+    const none = { 100: null, 500: null, 1000: null, 1852: null };
+    const sent: SavedSession = { ...session, profileId: 'camille', isUploaded: true, bests: none };
+    await render(
+      <SessionsView
+        saved={{ status: 'ready', sessions: [sent, { ...sent, id: '019a' }] }}
+        isSupported
+        courseTimes={[
+          { ...lake, sessionId: sent.id },
+          { ...lake, courseId: 'tour', courseName: 'Tour du lac', sessionId: sent.id },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByLabelText(/^Classique du Lac\s: 12:42$/)[0]).toBeOnTheScreen();
+    expect(screen.getAllByText('Classique du Lac')).toHaveLength(1);
+    expect(screen.getAllByText('Tour du lac')).toHaveLength(1);
+    expect(screen.getAllByText('Retirer des records')).toHaveLength(1);
+  });
+
+  it('are loaded once a session is sent, and after each other one', async () => {
+    save(startedAt);
+    save(startedAt + 86_400_000);
+    const [second, first] = read();
+    const fetch = mockApi(collection({ ...lake, sessionId: first.id }));
+    await render(<SessionsScreen />);
+    expect(fetch).not.toHaveBeenCalled();
+
+    await act(async () => markUploaded(first.id));
+    expect(await screen.findByText('Classique du Lac')).toBeOnTheScreen();
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    mockApi(collection({ ...lake, sessionId: first.id }, { ...lake, sessionId: second.id }));
+    await act(async () => markUploaded(second.id));
+    expect(screen.getAllByText('Classique du Lac')).toHaveLength(2);
+  });
+
+  it('need the network, unlike the sessions', async () => {
+    save(startedAt);
+    markUploaded(read()[0].id);
+    mockApi({}, 500);
+    await render(<SessionsScreen />);
+
+    expect(
+      await screen.findByText(/^Les temps des parcours ne sont pas disponibles/),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Dériveur solitaire')).toBeOnTheScreen();
   });
 });

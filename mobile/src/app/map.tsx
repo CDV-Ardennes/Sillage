@@ -6,7 +6,7 @@ export default function MapRoute() {
   return (
     <MapScreen
       isFocused={useIsFocused()}
-      onShowRecords={(area) => router.navigate({ pathname: '/records', params: { area } })}
+      onShowRecords={(params) => router.navigate({ pathname: '/records', params })}
     />
   );
 }
