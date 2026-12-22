@@ -8,11 +8,51 @@ on:
 permissions:
   contents: read
 
+# A new commit cancels the run of a pull request. A run on main is never cancelled: cancelling "helm upgrade" leaves the
+# release in "pending-upgrade", and every later deploy fails until someone rolls back by hand.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Tells which app changed on main, for the jobs that deploy or publish.
+  changes:
+    name: Changes since the last successful run
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      api: ${{ steps.changes.outputs.api }}
+      mobile: ${{ steps.changes.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Compares with the last successful run, not with the previous push: a
+      # failed run must not hide a change that was never deployed or published.
+      - id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          if [ -n "$base" ] && ! git cat-file -e "$base^{commit}"; then
+            base=
+          fi
+
+          changed() {
+            [ -z "$base" ] || ! git diff --quiet "$base" HEAD -- "$@" ':(exclude,glob)**/*.md'
+          }
+
+          changed api .github/workflows/ci.yml && api=true || api=false
+          changed mobile && mobile=true || mobile=false
+
+          echo "api=$api" >> "$GITHUB_OUTPUT"
+          echo "mobile=$mobile" >> "$GITHUB_OUTPUT"
+          echo "Changed since ${base:-the beginning}: api=$api, mobile=$mobile" | tee -a "$GITHUB_STEP_SUMMARY"
+
   api-quality:
     name: API / Quality (Mago)
     runs-on: ubuntu-latest
@@ -103,26 +143,200 @@ jobs:
       - name: PHPUnit
         run: bin/phpunit --coverage-text
 
+  # The workers of the cluster are ARM64, and so is this runner: no emulation, and a pull request builds and boots the
+  # image that production runs.
   api-docker:
     name: API / Docker images
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: api
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build the dev image
-        run: docker build --target app_dev .
+      - uses: docker/setup-buildx-action@v4
 
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
+        with:
+          context: api
+          target: app_dev
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,mode=max,scope=dev
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/cdv-ardennes/sillage
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+
+      # The Dockerfile gives the labels that never change. Only the labels of the build are added here.
       - name: Build the prod image
-        run: docker build --target app_prod --tag sillage/php:ci .
+        uses: docker/build-push-action@v7
+        with:
+          context: api
+          target: app_prod
+          load: true
+          tags: |
+            sillage/php:ci
+            ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.created=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=prod
+          cache-to: type=gha,mode=max,scope=prod
 
       - name: Boot the prod image
         run: >-
           docker run --rm --entrypoint php
           -e DATABASE_URL='postgresql://app:x@database:5432/app?serverVersion=18'
           sillage/php:ci bin/console about
+
+      - if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push the prod image
+        if: github.event_name == 'push'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          while read -r tag; do
+            docker push "$tag"
+          done <<< "$TAGS"
+
+      # The "sha-…" tag that metadata-action gave, which the deploy job installs.
+      - id: tag
+        env:
+          METADATA: ${{ steps.meta.outputs.json }}
+        run: echo "tag=$(jq -r '.tags[] | select(contains(":sha-")) | sub(".*:"; "")' <<< "$METADATA")" >> "$GITHUB_OUTPUT"
+
+  api-helm:
+    name: API / Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Lint
+        run: helm lint api/.infra/helm/sillage --set image.tag=ci
+
+      - name: Validate against the schemas of Kubernetes, CloudNativePG and the Gateway API
+        run: |
+          helm template sillage api/.infra/helm/sillage --namespace sillage --set image.tag=ci \
+            | docker run --rm -i ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary \
+                -schema-location default \
+                -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' -
+
+  # Deploys the image of the commit to https://sillage.cdv-ardennes.fr (ADR 0016).
+  api-deploy:
+    name: API / Deploy
+    if: needs.changes.outputs.api == 'true'
+    needs: [changes, api-quality, api-tests, api-docker, api-helm]
+    # APP_SECRET and S3_* are secrets of the environment "prod", which only the branch main can deploy. OKE_KUBECONFIG
+    # and OCI_* are secrets of the organisation, written by CDV-Ardennes/kubernetes-cluster.
+    environment:
+      name: prod
+      url: https://sillage.cdv-ardennes.fr/api
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      # The OCI CLI prints a warning about the label of the key on each token request.
+      SUPPRESS_LABEL_WARNING: 'True'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the secrets
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+          OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
+          OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+        run: |
+          missing=
+          for name in APP_SECRET S3_ACCESS_KEY S3_SECRET_KEY OKE_KUBECONFIG OCI_API_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets:$missing. See .docs/adr/0016-deployment-on-kubernetes.md"
+            exit 1
+          fi
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      # The kubeconfig runs "oci ce cluster generate-token".
+      - name: Install and configure the OCI CLI
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+          OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/install.sh" https://raw.githubusercontent.com/oracle/oci-cli/master/scripts/install/install.sh
+          bash "$RUNNER_TEMP/install.sh" --accept-all-defaults
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+          mkdir -p ~/.oci
+          umask 077
+          cat > ~/.oci/config <<EOF
+          [DEFAULT]
+          user=$OCI_USER_OCID
+          fingerprint=$OCI_FINGERPRINT
+          tenancy=$OCI_TENANCY_OCID
+          region=$OCI_REGION
+          key_file=$HOME/.oci/key.pem
+          EOF
+          # The secret holds the PEM key in base64.
+          base64 -d <<< "$OCI_API_KEY" > ~/.oci/key.pem
+          openssl pkey -in ~/.oci/key.pem -noout
+
+      - name: Write the kubeconfig
+        env:
+          OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          umask 077
+          printf '%s\n' "$OKE_KUBECONFIG" > ~/.kube/config
+
+      # The chart only refers to these Secrets. The database credentials come from CloudNativePG. The key of the backups
+      # has its own Secret, which the web pod doesn't read.
+      - name: Write the Secrets
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+          S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+        run: |
+          kubectl create namespace sillage --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic sillage --namespace sillage \
+            --from-literal=APP_SECRET="$APP_SECRET" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret generic sillage-backup --namespace sillage \
+            --from-literal=S3_ACCESS_KEY="$S3_ACCESS_KEY" \
+            --from-literal=S3_SECRET_KEY="$S3_SECRET_KEY" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Helm upgrade
+        env:
+          TAG: ${{ needs.api-docker.outputs.tag }}
+        run: |
+          helm upgrade --install sillage api/.infra/helm/sillage --namespace sillage \
+            --set image.tag="$TAG" --wait --rollback-on-failure --timeout 10m
 
   mobile-quality:
     name: Mobile / Quality (Prettier, ESLint, tsc)
@@ -176,36 +390,16 @@ jobs:
   # Runs the EAS workflow that builds or updates the Android test app (ADR 0009, 0015).
   mobile-publish:
     name: Mobile / Publish on Expo
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [mobile-quality, mobile-tests]
+    if: needs.changes.outputs.mobile == 'true'
+    needs: [changes, mobile-quality, mobile-tests]
     runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      # Compares with the last successful run, not with the previous push: a
-      # cancelled or failed run must not hide a change that was never published.
-      - name: Look for app changes since the last successful run
-        id: changes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          base=$(gh run list --workflow ci.yml --branch main --event push --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
-          if [ -n "$base" ] && git cat-file -e "$base^{commit}" && git diff --quiet "$base" HEAD -- . ':(exclude,glob)**/*.md'; then
-            echo "No app change since $base: nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Check the Expo token
-        if: steps.changes.outputs.publish
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
@@ -215,20 +409,17 @@ jobs:
           fi
 
       - uses: actions/setup-node@v7
-        if: steps.changes.outputs.publish
         with:
           node-version: '26'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
 
-      - if: steps.changes.outputs.publish
-        run: npm ci
+      - run: npm ci
 
       # Without --ref, the CLI uploads the project: Expo doesn't read the repository.
       # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0015).
       # --wait makes the job fail when the build or the update fails on Expo.
       - name: Run the EAS workflow
-        if: steps.changes.outputs.publish
         timeout-minutes: 90
         env:
           EAS_NO_VCS: 1

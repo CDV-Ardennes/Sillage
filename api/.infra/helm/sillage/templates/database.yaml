@@ -1,0 +1,38 @@
+# The PostgreSQL of Sillage, run by the CloudNativePG operator of the cluster. The operator creates the Service
+# sillage-db-rw and the Secret sillage-db-app (the credentials of the owner), which gives DATABASE_URL. One instance on
+# longhorn-cnpg: no standby. backup-cronjob.yaml saves it each night (ADR 0016).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sillage-db
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+  annotations:
+    # "helm uninstall" keeps the database. Deleting it is a deliberate "kubectl delete cluster sillage-db".
+    helm.sh/resource-policy: keep
+spec:
+  instances: 1
+  imageName: {{ include "sillage.postgresImage" . }}
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+      # The owner isn't a superuser and can't create the extension. The first migration creates it only if it is missing.
+      postInitApplicationSQL:
+        - CREATE EXTENSION IF NOT EXISTS postgis
+  storage:
+    storageClass: longhorn-cnpg
+    size: 2Gi
+  postgresql:
+    # The defaults of PostgreSQL and CloudNativePG keep up to 1.5 GB of WAL, most of the volume.
+    parameters:
+      max_wal_size: 256MB
+      min_wal_size: 64MB
+      wal_keep_size: 64MB
+      shared_buffers: 64MB
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

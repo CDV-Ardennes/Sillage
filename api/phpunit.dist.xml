@@ -14,6 +14,8 @@
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
+        <!-- compose.yaml sets the issuer of Coupée, which wins over .env.test. -->
+        <server name="OIDC_ISSUER" value="https://sso.test/realms/test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
     </php>
 
