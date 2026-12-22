@@ -22,17 +22,20 @@
         "symfony/expression-language": "8.2.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.2.*",
+        "symfony/http-client": "8.2.*",
         "symfony/object-mapper": "8.2.*",
         "symfony/property-access": "8.2.*",
         "symfony/property-info": "8.2.*",
         "symfony/runtime": "8.2.*",
         "symfony/security-bundle": "8.2.*",
         "symfony/serializer": "8.2.*",
+        "symfony/string": "8.2.*",
         "symfony/translation": "8.2.*",
         "symfony/twig-bundle": "8.2.*",
         "symfony/uid": "8.2.*",
         "symfony/validator": "8.2.*",
-        "symfony/yaml": "8.2.*"
+        "symfony/yaml": "8.2.*",
+        "web-token/jwt-library": "^4.3"
     },
     "require-dev": {
         "api-platform/test": "^5.1",
@@ -41,8 +44,7 @@
         "justinrainbow/json-schema": "^6.16",
         "phpunit/phpunit": "^13.5",
         "symfony/browser-kit": "8.2.*",
-        "symfony/css-selector": "8.2.*",
-        "symfony/http-client": "8.2.*"
+        "symfony/css-selector": "8.2.*"
     },
     "config": {
         "allow-plugins": {
