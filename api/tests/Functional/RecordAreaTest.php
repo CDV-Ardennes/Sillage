@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use ApiPlatform\Test\ApiTestCase;
-use App\Entity\RecordArea;
+use App\ApiResource\RecordAreaDetail;
+use App\ApiResource\RecordAreaListItem;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
 /** Reads the areas of RecordAreaFixtures, loaded by "make reset-test". */
@@ -20,14 +21,15 @@ final class RecordAreaTest extends ApiTestCase
 
         static::assertResponseIsSuccessful();
         static::assertResponseHeaderSame('content-type', 'application/ld+json');
-        static::assertMatchesResourceCollectionJsonSchema(RecordArea::class);
+        static::assertMatchesResourceCollectionJsonSchema(RecordAreaListItem::class);
         static::assertJsonContains(['@type' => 'Collection', 'totalItems' => 2]);
 
-        /** @var array{member: list<array{name: string, polygon: array{type: string, coordinates: list<list<array{float, float}>>}}>} $collection */
+        /** @var array{member: list<array{'@id': string, id: string, name: string, polygon: array{type: string, coordinates: list<list<array{float, float}>>}}>} $collection */
         $collection = $response->toArray();
         static::assertSame(['Lac de Bairon', 'Lac des Vieilles-Forges'], array_column($collection['member'], 'name'));
 
         foreach ($collection['member'] as $area) {
+            static::assertSame('/api/record_areas/' . $area['id'], $area['@id']);
             static::assertSame('Polygon', $area['polygon']['type']);
             static::assertCount(1, $area['polygon']['coordinates']);
 
@@ -50,7 +52,7 @@ final class RecordAreaTest extends ApiTestCase
         $client->request('GET', $area['@id']);
 
         static::assertResponseIsSuccessful();
-        static::assertMatchesResourceItemJsonSchema(RecordArea::class);
+        static::assertMatchesResourceItemJsonSchema(RecordAreaDetail::class);
         static::assertJsonContains(['@id' => '/api/record_areas/' . $area['id'], 'name' => 'Lac de Bairon']);
     }
 

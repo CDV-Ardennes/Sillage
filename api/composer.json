@@ -22,6 +22,7 @@
         "symfony/expression-language": "8.2.*",
         "symfony/flex": "^2",
         "symfony/framework-bundle": "8.2.*",
+        "symfony/object-mapper": "8.2.*",
         "symfony/property-access": "8.2.*",
         "symfony/property-info": "8.2.*",
         "symfony/runtime": "8.2.*",

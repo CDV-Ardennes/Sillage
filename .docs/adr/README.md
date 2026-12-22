@@ -21,6 +21,7 @@ supersedes the old one, and set the status of the old one to
 | 0010 | [Record areas: PostGIS type and GeoJSON](0010-record-areas-geojson.md) | Accepted |
 | 0011 | [Mobile map: MapLibre and OpenFreeMap](0011-mobile-map.md) | Accepted |
 | 0012 | [Location on the map](0012-location-on-the-map.md) (amends 0005) | Accepted |
+| 0013 | [API resources as DTOs](0013-api-resources-as-dtos.md) (amends 0002) | Accepted |
 
 ## Format
 
