@@ -10,3 +10,7 @@ The outline must be a GeoJSON polygon.: Le contour doit être un polygone GeoJSO
 'The outline must have at least 3 points, and end at its first point.': Le contour doit avoir au moins 3 points, et se terminer sur son premier point.
 A point of the outline is not on the globe.: 'Un point du contour est hors du globe : la longitude va de -180 à 180, et la latitude de -90 à 90.'
 The sides of the outline must not cross or touch each other.: Les côtés du contour ne doivent ni se croiser ni se toucher.
+The lines must be a GeoJSON collection of two lines.: Il faut une collection GeoJSON (FeatureCollection) de deux lignes.
+Each line must have two different points.: Chaque ligne doit avoir deux points différents.
+A point of a line is not on the globe.: 'Un point d’une ligne est hors du globe : la longitude va de -180 à 180, et la latitude de -90 à 90.'
+The two lines must not cross or touch each other.: Les deux lignes ne doivent ni se croiser ni se toucher.

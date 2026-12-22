@@ -8,14 +8,18 @@ import { BestSpeeds } from '@/components/best-speeds';
 import { Figure } from '@/components/figure';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { fetchCourseTimes, type CourseTime } from '@/courses/course-times';
 import { useAction } from '@/hooks/use-action';
+import { useCollection } from '@/hooks/use-collection';
 import { useSavedSessions } from '@/hooks/use-saved-sessions';
 import { canBeRanked, setSessionRanked } from '@/sessions/ranked';
 import { isStorageSupported } from '@/sessions/storage';
 import type { SavedSession, SavedSessions } from '@/sessions/types';
 import { formatDateTime, formatDuration } from '@/speed/format';
 
-function SessionItem({ session }: { session: SavedSession }) {
+type SessionItemProps = { session: SavedSession; courseTimes: readonly CourseTime[] };
+
+function SessionItem({ session, courseTimes }: SessionItemProps) {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const duration = formatDuration(Math.max(0, session.endedAt - session.startedAt));
@@ -45,9 +49,26 @@ function SessionItem({ session }: { session: SavedSession }) {
             )}
           </Text>
         )}
-        {canBeRanked(session) && <RankedButton session={session} />}
+        {courseTimes.map(({ courseId, courseName, time }) => (
+          <CourseTimeRow key={courseId} course={courseName} time={formatDuration(time)} />
+        ))}
+        {canBeRanked(session, courseTimes.length > 0) && <RankedButton session={session} />}
       </View>
       <BestSpeeds bests={session.bests} size="small" />
+    </View>
+  );
+}
+
+/** The time of the session on a course. It isn't yellow: it isn't a best speed. */
+function CourseTimeRow({ course, time }: { course: string; time: string }) {
+  const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
+  const label = t('sessions.screen.courseTime', { course, time });
+
+  return (
+    <View accessible accessibilityLabel={label} style={styles.course}>
+      <Text style={styles.courseName}>{course}</Text>
+      <Figure text={time} size={20 * fontScale} color={Colors.ink} accessibilityLabel={label} />
     </View>
   );
 }
@@ -97,10 +118,19 @@ function Empty() {
 type SessionsViewProps = {
   saved: SavedSessions;
   isSupported: boolean;
+  /** Of every session. */
+  courseTimes?: readonly CourseTime[];
+  /** The times couldn't be loaded: they need the network. */
+  hasCourseTimesError?: boolean;
 };
 
 /** What the Sessions screen shows for a given history. */
-export function SessionsView({ saved, isSupported }: SessionsViewProps) {
+export function SessionsView({
+  saved,
+  isSupported,
+  courseTimes = [],
+  hasCourseTimesError = false,
+}: SessionsViewProps) {
   const { t } = useTranslation();
   const sessions = isSupported && saved.status === 'ready' ? saved.sessions : [];
 
@@ -109,7 +139,12 @@ export function SessionsView({ saved, isSupported }: SessionsViewProps) {
       <FlatList
         data={sessions}
         keyExtractor={(session) => session.id}
-        renderItem={({ item }) => <SessionItem session={item} />}
+        renderItem={({ item }) => (
+          <SessionItem
+            session={item}
+            courseTimes={courseTimes.filter(({ sessionId }) => sessionId === item.id)}
+          />
+        )}
         alwaysBounceVertical={false}
         contentContainerStyle={styles.content}
         ListHeaderComponentStyle={styles.header}
@@ -119,6 +154,9 @@ export function SessionsView({ saved, isSupported }: SessionsViewProps) {
               {t('sessions.screen.title')}
             </Text>
             {sessions.length > 0 && <Text style={styles.caption}>{t('speed.bests.caption')}</Text>}
+            {hasCourseTimesError && (
+              <Text style={styles.caption}>{t('sessions.screen.courseTimesError')}</Text>
+            )}
           </View>
         }
         ListEmptyComponent={
@@ -137,11 +175,24 @@ export function SessionsView({ saved, isSupported }: SessionsViewProps) {
 
 export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   const saved = useSavedSessions();
+  const sessions = saved.status === 'ready' ? saved.sessions : [];
+  // Only the API computes the times. Each session that it receives can bring new ones.
+  const uploadedCount = sessions.filter(({ isUploaded }) => isUploaded).length;
+  const courseTimes = useCollection(
+    fetchCourseTimes,
+    isFocused && uploadedCount > 0,
+    uploadedCount,
+  );
 
   return (
     <>
       {isFocused && <StatusBar style="light" />}
-      <SessionsView saved={saved} isSupported={isStorageSupported} />
+      <SessionsView
+        saved={saved}
+        isSupported={isStorageSupported}
+        courseTimes={courseTimes.items}
+        hasCourseTimesError={courseTimes.status === 'error'}
+      />
     </>
   );
 }
@@ -204,6 +255,20 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.bold,
     fontSize: 20,
     lineHeight: 28,
+  },
+  course: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: Spacing.three,
+    paddingTop: Spacing.one,
+  },
+  courseName: {
+    flex: 1,
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 18,
+    lineHeight: 26,
   },
   ranked: {
     alignItems: 'flex-start',

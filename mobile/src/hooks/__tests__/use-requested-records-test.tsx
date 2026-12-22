@@ -4,7 +4,7 @@ import { renderRouter } from 'expo-router/testing-library';
 import { TabList, Tabs, TabSlot, TabTrigger } from 'expo-router/ui';
 import { Text } from 'react-native';
 
-import { useRequestedArea } from '@/hooks/use-requested-area';
+import { useRequestedRecords } from '@/hooks/use-requested-records';
 
 function Layout() {
   return (
@@ -23,16 +23,20 @@ function Layout() {
 }
 
 function Records() {
-  const [areaId, setAreaId] = useRequestedArea();
+  const [{ view, areaId, courseId }, change] = useRequestedRecords();
 
-  return <Text onPress={() => setAreaId(null)}>{`area: ${areaId ?? 'everywhere'}`}</Text>;
+  return (
+    <Text onPress={() => change({ areaId: null, view: 'speed' })}>
+      {view === 'speed' ? `area: ${areaId ?? 'everywhere'}` : `course: ${courseId ?? 'first'}`}
+    </Text>
+  );
 }
 
 async function openRecordsOf(area: string): Promise<void> {
   await act(async () => router.navigate({ pathname: '/records', params: { area } }));
 }
 
-describe('useRequestedArea', () => {
+describe('useRequestedRecords', () => {
   it('takes the area of the map, each time that it is asked for', async () => {
     await renderRouter({ _layout: Layout, index: () => <Text>{'map'}</Text>, records: Records });
 
@@ -48,6 +52,17 @@ describe('useRequestedArea', () => {
     await fireEvent.press(screen.getByText('area: bairon'));
     expect(screen.getByText('area: everywhere')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('map tab'));
+    await openRecordsOf('bairon');
+    expect(screen.getByText('area: bairon')).toBeOnTheScreen();
+  });
+
+  it('opens the view of what was asked for, and keeps the choice of the other view', async () => {
+    await renderRouter({ _layout: Layout, index: () => <Text>{'map'}</Text>, records: Records });
+    await openRecordsOf('bairon');
+
+    await act(async () => router.navigate({ pathname: '/records', params: { course: 'lake' } }));
+    expect(screen.getByText('course: lake')).toBeOnTheScreen();
+
     await openRecordsOf('bairon');
     expect(screen.getByText('area: bairon')).toBeOnTheScreen();
   });

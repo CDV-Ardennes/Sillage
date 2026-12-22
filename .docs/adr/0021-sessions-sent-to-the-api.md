@@ -1,6 +1,6 @@
 # 0021. Sessions sent to the API
 
-- Status: Accepted (amends 0017 and 0020), amended by 0023
+- Status: Accepted (amends 0017 and 0020), amended by 0023 and 0025
 - Date: 2026-12-22
 
 ## Context

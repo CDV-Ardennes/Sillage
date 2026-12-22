@@ -12,7 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** The GeoJSON text of an outline. The map writes in the same text (assets/admin/outline.js). */
+/** The GeoJSON text of an outline. The map writes in the same text (assets/admin/map-editor.js). */
 final class OutlineType extends AbstractType
 {
     #[\Override]
@@ -54,7 +54,7 @@ final class OutlineType extends AbstractType
         if (
             !\is_array($geometry)
             || 'Polygon' !== ($geometry['type'] ?? null)
-            || !self::isListOf($geometry['coordinates'] ?? null, self::isLine(...))
+            || !GeoJson::isListOf($geometry['coordinates'] ?? null, GeoJson::isLine(...))
         ) {
             throw new TransformationFailedException('The text is not a GeoJSON polygon.');
         }
@@ -64,26 +64,5 @@ final class OutlineType extends AbstractType
 
         // Without the other members of the text, such as a coordinate system that the column doesn't accept.
         return ['type' => 'Polygon', 'coordinates' => $lines];
-    }
-
-    private static function isLine(mixed $line): bool
-    {
-        return self::isListOf($line, self::isPosition(...));
-    }
-
-    /** The column has two dimensions: an altitude can't be saved. */
-    private static function isPosition(mixed $position): bool
-    {
-        return (
-            self::isListOf($position, static fn(mixed $value): bool => \is_int($value) || \is_float($value))
-            && \is_array($position)
-            && 2 === \count($position)
-        );
-    }
-
-    /** @param callable(mixed): bool $isValid */
-    private static function isListOf(mixed $value, callable $isValid): bool
-    {
-        return \is_array($value) && array_is_list($value) && [] !== $value && array_all($value, $isValid);
     }
 }

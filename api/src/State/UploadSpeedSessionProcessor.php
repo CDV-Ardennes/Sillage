@@ -11,17 +11,12 @@ use App\ApiResource\SpeedSessionUpload;
 use App\Entity\SpeedSession;
 use App\Entity\User;
 use App\Repository\SpeedSessionRepository;
-use App\Speed\AreaBestWriter;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Saves a session once, whatever the number of times that the phone sends it (ADR 0021), with its best speeds in
- * each record area (ADR 0023).
+ * Saves a session once, whatever the number of times that the phone sends it (ADR 0021).
  *
  * @implements ProcessorInterface<SpeedSessionUpload, SpeedSessionListItem>
  */
@@ -30,8 +25,7 @@ final readonly class UploadSpeedSessionProcessor implements ProcessorInterface
     public function __construct(
         private CurrentUser $currentUser,
         private SpeedSessionRepository $sessions,
-        private EntityManagerInterface $entityManager,
-        private AreaBestWriter $areaBests,
+        private SpeedSessionWriter $writer,
         private ObjectMapperInterface $objectMapper,
     ) {}
 
@@ -71,16 +65,7 @@ final readonly class UploadSpeedSessionProcessor implements ProcessorInterface
             array_map(self::keepKnownFields(...), $upload->fixes),
         );
 
-        try {
-            $this->entityManager->wrapInTransaction(function () use ($session): void {
-                $this->entityManager->persist($session);
-                $this->entityManager->flush();
-                $this->areaBests->write($session);
-            });
-        } catch (UniqueConstraintViolationException $exception) {
-            // Two requests at the same time. The phone sends the session again later, and finds it.
-            throw new ConflictHttpException('This session is being saved.', $exception);
-        }
+        $this->writer->save($session);
 
         return $session;
     }

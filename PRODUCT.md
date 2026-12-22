@@ -43,6 +43,7 @@ Built today:
 - Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0021).
 - Rankings per boat type and distance, everywhere or in one record area, with the best speed of each sailor (#6, ADR 0023). A sailor can take a session out of them.
 - Record areas on a map, with the position of the user (#3, ADR 0010 to 0012). The areas come from fixtures, and no production API serves them yet.
+- Courses between two lines, such as the « Classique du Lac »: a session that crosses them is timed, and each course has a ranking per boat type (#27, ADR 0025). The club draws the courses in the admin.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API, such as the current test app.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
@@ -51,7 +52,7 @@ Challenges and cups are part of the vision. They are not specified yet.
 Constraints:
 
 - The interface is in French only, through translation keys, and addresses the user with *vous* (ADR 0004). Code and technical docs are in English.
-- The nickname is the only public identity: the name and the email of a sailor are never shown. The other sailors see it in the rankings, with a speed and its day.
+- The nickname is the only public identity: the name and the email of a sailor are never shown. The other sailors see it in the rankings, with a speed or a time on a course, and its day.
 - The rankings need a login.
 - The location is used only during a session and while the Carte tab is on the screen (ADR 0012), with the "While in use" permission.
 - Boat types and their French labels are listed in #5. Speeds are in knots (`nds`).

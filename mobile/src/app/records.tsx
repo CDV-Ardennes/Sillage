@@ -1,10 +1,10 @@
 import { useIsFocused } from 'expo-router';
 
 import { RecordsScreen } from '@/components/records-screen';
-import { useRequestedArea } from '@/hooks/use-requested-area';
+import { useRequestedRecords } from '@/hooks/use-requested-records';
 
 export default function RecordsRoute() {
-  const [areaId, setAreaId] = useRequestedArea();
+  const [choice, change] = useRequestedRecords();
 
-  return <RecordsScreen isFocused={useIsFocused()} areaId={areaId} onSelectArea={setAreaId} />;
+  return <RecordsScreen isFocused={useIsFocused()} choice={choice} onChange={change} />;
 }

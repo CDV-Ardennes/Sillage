@@ -20,12 +20,34 @@ admin:
         delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
     outline:
         help: 'Touchez la carte pour poser les points, puis touchez le premier point pour fermer le contour. Ensuite, faites glisser un point pour le déplacer, ou un point intermédiaire pour en ajouter un. Pour supprimer un point : clic droit, ou appui long sur un écran tactile.'
-        redraw: Effacer et redessiner
-        geojson: GeoJSON
         geojson_help: Vous pouvez aussi coller un contour ici. Il apparaît sur la carte.
         unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut un seul polygone GeoJSON, sans trou.
         no_map: La carte n’est pas disponible. Vous pouvez coller un contour GeoJSON.
         map: Carte du contour
+    course:
+        singular: Parcours
+        plural: Parcours
+        new: Ajouter un parcours
+        name: Nom
+        direction: Sens
+        directions:
+            one_way: Sens unique
+            any: Sens libre
+            round_trip: Aller-retour
+        direction_help: 'Sens unique : de Départ à Arrivée. Sens libre : d’une ligne à l’autre. Aller-retour : d’une ligne à l’autre, puis retour à la première, dans la même session.'
+        lines: Lignes
+        delete_confirmation: 'Supprimer le parcours « %name% » ? Ses temps sont supprimés aussi. Les sessions restent.'
+    course_lines:
+        start: Départ
+        finish: Arrivée
+        help: 'Touchez la carte pour poser les deux points de la ligne Départ, puis les deux points de la ligne Arrivée. Ensuite, touchez une ligne pour la choisir, et faites glisser un de ses points pour le déplacer.'
+        geojson_help: 'Vous pouvez aussi coller les deux lignes ici, dans une collection (FeatureCollection). La première est Départ, la deuxième est Arrivée. Elles apparaissent sur la carte.'
+        unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut une collection GeoJSON de deux lignes, avec deux points chacune.
+        no_map: La carte n’est pas disponible. Vous pouvez coller les lignes en GeoJSON.
+        map: Carte des lignes
+    map:
+        redraw: Effacer et redessiner
+        geojson: GeoJSON
         zoom_in: Zoom avant
         zoom_out: Zoom arrière
         attribution: Afficher ou masquer les sources de la carte

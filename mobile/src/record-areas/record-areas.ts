@@ -1,6 +1,7 @@
 import type { FeatureCollection, Polygon } from 'geojson';
 
 import { fetchCollection } from '@/api/client';
+import { isPositionList } from '@/api/geojson';
 
 /** An area on the water inside which the runs are ranked. */
 export type RecordArea = {
@@ -67,14 +68,6 @@ function isPolygon(value: unknown): value is Polygon {
     value.type === 'Polygon' &&
     'coordinates' in value &&
     Array.isArray(value.coordinates) &&
-    value.coordinates.every((ring) => Array.isArray(ring) && ring.every(isPosition))
-  );
-}
-
-function isPosition(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length >= 2 &&
-    value.every((coordinate) => typeof coordinate === 'number')
+    value.coordinates.every(isPositionList)
   );
 }

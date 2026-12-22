@@ -44,6 +44,7 @@ final class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkTo(RecordAreaCrudController::class, 'admin.area.plural', 'fa fa-draw-polygon');
+        yield MenuItem::linkTo(CourseCrudController::class, 'admin.course.plural', 'fa fa-flag-checkered');
         yield MenuItem::linkTo(SailorCrudController::class, 'admin.sailor.plural', 'fa fa-users');
     }
 
