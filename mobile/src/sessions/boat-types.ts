@@ -7,6 +7,7 @@ export const BOAT_TYPES = [
   'wingfoil',
   'dinghy_single',
   'dinghy_double',
+  'catamaran',
   'sportsboat',
   'offshore',
   'other',

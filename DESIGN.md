@@ -337,7 +337,7 @@ The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 1
 
 ### Boat choice (`BoatTypeChoice`)
 
-« Démarrer » opens « Votre support »: 10 equal cells in two columns, at least 64 px high, 8 px apart. They share the height of the screen, and scroll when it is too small.
+« Démarrer » opens « Votre support »: 11 cells in two columns, at least 64 px high, 8 px apart. « Autre » is alone on the last row and takes its whole width. They share the height of the screen, and scroll when it is too small.
 
 - **Cell:** white, 4 px white edge, ink label (semi-bold, 18/24). Pressed: `whitePressed`.
 - **Selected:** ink, with a white label and a check mark. The last choice on the phone is selected.
