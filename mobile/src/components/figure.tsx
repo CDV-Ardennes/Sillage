@@ -5,21 +5,29 @@ import { Lexend } from '@/constants/theme';
 /** Widths in em. Lexend has no tabular figures: each digit gets the same cell, so that a changing value doesn't move. */
 const DIGIT_WIDTH = 0.64;
 const SEPARATOR_WIDTH = 0.28;
+const EM_DASH_WIDTH = 1;
 const LINE_HEIGHT = 1.25;
 
 function cellWidth(character: string): number {
+  if (character === '—') {
+    return EM_DASH_WIDTH;
+  }
+
   return character === ',' || character === ':' ? SEPARATOR_WIDTH : DIGIT_WIDTH;
+}
+
+/** Width of `text` at a given font size. */
+export function figureWidth(text: string, size: number): number {
+  return size * [...text].reduce((sum, character) => sum + cellWidth(character), 0);
 }
 
 /** Largest font size at which `text` fits in `width`. */
 export function figureSizeToFit(text: string, width: number): number {
-  const ems = [...text].reduce((sum, character) => sum + cellWidth(character), 0);
-
-  return Math.floor(width / ems);
+  return Math.floor(width / figureWidth(text, 1));
 }
 
 type FigureProps = {
-  /** Digits, `,`, `:` and `–` only. */
+  /** Digits, `,`, `:`, `–` and `—` only. */
   text: string;
   size: number;
   color: string;
