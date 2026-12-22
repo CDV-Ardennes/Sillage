@@ -1,3 +1,8 @@
 %% Sillage — physical data model (MPD)
 %% Keep in sync with Doctrine entities / migrations of the API.
 erDiagram
+    record_area {
+        uuid id PK
+        varchar(255) name
+        geography(Polygon,4326) polygon
+    }

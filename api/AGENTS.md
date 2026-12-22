@@ -34,6 +34,8 @@ Key ADRs:
   where each one goes.
 - `0003-postgresql-with-postgis.md`: the database, the PostGIS extension and
   the Doctrine schema filter.
+- `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
+  the resources.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 
@@ -45,7 +47,7 @@ Key ADRs:
   ```sh
   make run          # first run: TLS certificate, images, vendor/, containers, database
   make up           # start the containers; make down stops them
-  make reset        # rebuild the dev database; make reset-test for the test database
+  make reset        # rebuild the dev database with its fixtures; make reset-test for the test database
   make cli          # shell in the PHP container
   make logs         # follow the logs
   ```
