@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BestSpeed } from '@/components/best-speed';
 import { BlockButton } from '@/components/block-button';
 import { Figure } from '@/components/figure';
 import { SpeedField } from '@/components/speed-field';
@@ -48,6 +49,8 @@ function useStateAnnouncement(status: SessionStatus, hasSpeed: boolean): void {
 type SpeedViewProps = {
   status: SessionStatus;
   speedKn: number | null;
+  /** Best average speed over 100 m, null until 100 m are covered. */
+  best100Kn: number | null;
   elapsedMs: number;
   isSupported: boolean;
   onStart: () => void;
@@ -58,6 +61,7 @@ type SpeedViewProps = {
 export function SpeedView({
   status,
   speedKn,
+  best100Kn,
   elapsedMs,
   isSupported,
   onStart,
@@ -91,6 +95,7 @@ export function SpeedView({
           </View>
 
           <SpeedField status={status} speedKn={speedKn} isSupported={isSupported} />
+          {isSupported && tracking && <BestSpeed speedKn={best100Kn} />}
         </ScrollView>
 
         {isSupported &&
@@ -110,7 +115,7 @@ export function SpeedView({
 }
 
 export function SpeedScreen({ isFocused = true }: { isFocused?: boolean }) {
-  const { status, speedKn, elapsedMs, isSupported, start, stop } = useSpeedSession();
+  const { status, speedKn, bests, elapsedMs, isSupported, start, stop } = useSpeedSession();
   useStateAnnouncement(status, speedKn !== null);
 
   return (
@@ -120,6 +125,7 @@ export function SpeedScreen({ isFocused = true }: { isFocused?: boolean }) {
       <SpeedView
         status={status}
         speedKn={speedKn}
+        best100Kn={bests[100]}
         elapsedMs={elapsedMs}
         isSupported={isSupported}
         onStart={start}

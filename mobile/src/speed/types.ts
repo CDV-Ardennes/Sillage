@@ -1,3 +1,5 @@
+import { noBestSpeeds, type BestSpeeds } from './best';
+
 export type SessionStatus = 'idle' | 'starting' | 'tracking' | 'denied' | 'error';
 
 export type SessionState = {
@@ -8,6 +10,8 @@ export type SessionState = {
   lastKeptAt: number | null;
   /** When the measurement started (milliseconds since epoch), null outside a session. */
   startedAt: number | null;
+  /** Best average speeds. They stay after the stop, until the next start. */
+  bests: BestSpeeds;
 };
 
 export const idleSession: SessionState = {
@@ -15,4 +19,5 @@ export const idleSession: SessionState = {
   speedKn: null,
   lastKeptAt: null,
   startedAt: null,
+  bests: noBestSpeeds,
 };

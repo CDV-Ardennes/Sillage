@@ -1,6 +1,7 @@
 import { PermissionsAndroid, Platform } from 'react-native';
 
 import { MS_TO_KN } from '@/constants/speed-filter';
+import { noBestSpeeds } from '@/speed/best';
 import {
   flushPromises,
   location,
@@ -73,6 +74,7 @@ describe('speed session', () => {
       speedKn: null,
       lastKeptAt: null,
       startedAt: expect.any(Number),
+      bests: noBestSpeeds,
     });
   });
 
@@ -129,6 +131,61 @@ describe('speed session', () => {
       speedKn: null,
       lastKeptAt: null,
       startedAt: null,
+      bests: noBestSpeeds,
+    });
+  });
+
+  describe('best speeds', () => {
+    /** 100 m at 5 m/s with a peak of 7 m/s, that the median removes, and dropped fixes. */
+    function run() {
+      const start = Date.now();
+      return Array.from({ length: 21 }, (_, second) => {
+        const timestamp = start + second * 1000;
+        return [
+          location(second === 10 ? 7 : 5, 5, timestamp),
+          location(60, 5, timestamp + 100),
+          location(5, 150, timestamp + 200),
+        ];
+      }).flat();
+    }
+    const best100 = expect.closeTo((102 / 20) * MS_TO_KN);
+
+    it('come from the kept fixes, without the median', async () => {
+      resetLocationMock();
+      await session.startSession();
+      expect(session.getSessionSnapshot().bests).toEqual(noBestSpeeds);
+
+      await runTask(run());
+
+      expect(session.getSessionSnapshot().speedKn).toBeCloseTo(5 * MS_TO_KN);
+      expect(session.getSessionSnapshot().bests).toEqual({ ...noBestSpeeds, 100: best100 });
+    });
+
+    it('stay after the stop, until the next start', async () => {
+      resetLocationMock();
+      await session.startSession();
+      await runTask(run());
+
+      await session.stopSession();
+      expect(session.getSessionSnapshot().status).toBe('idle');
+      expect(session.getSessionSnapshot().bests[100]).toEqual(best100);
+
+      await session.startSession();
+      expect(session.getSessionSnapshot().bests).toEqual(noBestSpeeds);
+      await runTask([location(5)]);
+      expect(session.getSessionSnapshot().bests).toEqual(noBestSpeeds);
+    });
+
+    it('stay when the updates fail to stop', async () => {
+      resetLocationMock();
+      await session.startSession();
+      await runTask(run());
+      mockLocation.stopLocationUpdatesAsync.mockRejectedValueOnce(new Error('unavailable'));
+
+      await session.stopSession();
+
+      expect(session.getSessionSnapshot().status).toBe('error');
+      expect(session.getSessionSnapshot().bests[100]).toEqual(best100);
     });
   });
 

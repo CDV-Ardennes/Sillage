@@ -1,4 +1,4 @@
-# 0007. Publish the test app with EAS
+# 0008. Publish the test app with EAS
 
 - Status: Accepted
 - Date: 2026-12-22

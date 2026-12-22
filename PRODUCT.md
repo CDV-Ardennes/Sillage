@@ -38,11 +38,11 @@ Sillage measures the speed of sailors by GPS and ranks their best runs. Success 
 Built today:
 
 - Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
+- Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The three others have no screen before #5.
 - API foundation (Symfony, API Platform, PostGIS), with no resource yet.
 
 Planned (GitHub issues):
 
-- Best average speed over 100 m, 500 m, 1000 m and 1 NM (#2).
 - Record areas on a map (#3).
 - Login with Coupée and a unique nickname (#4).
 - Boat type asked at each start, sessions kept on the phone (#5), then sent to the API (#8).

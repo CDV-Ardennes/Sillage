@@ -58,10 +58,14 @@ export function taskExecutor(): TaskManagerTaskExecutor<{ locations: LocationObj
   return call[1];
 }
 
-/** A location update received now. */
-export function location(speed: number | null, accuracy: number | null = 5): LocationObject {
+/** A location update, received now by default. */
+export function location(
+  speed: number | null,
+  accuracy: number | null = 5,
+  timestamp = Date.now(),
+): LocationObject {
   return {
-    timestamp: Date.now(),
+    timestamp,
     coords: {
       latitude: 49.77,
       longitude: 4.72,

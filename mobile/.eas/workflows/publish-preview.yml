@@ -1,4 +1,4 @@
-# Publishes the Android test app on Expo after each merge to main (ADR 0007).
+# Publishes the Android test app on Expo after each merge to main (ADR 0008).
 # Same native code as an existing build: over-the-air update.
 # New native code: new APK, to install from its link.
 name: Publish preview

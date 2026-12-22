@@ -30,6 +30,10 @@ typography:
     fontFamily: "Lexend_600SemiBold"
     fontSize: "24px"
     lineHeight: "34px"
+  best:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "36px"
+    lineHeight: 1.25
   duration:
     fontFamily: "Lexend_700Bold"
     fontSize: "22px"
@@ -109,6 +113,15 @@ components:
     typography: "{typography.message}"
     rounded: "{rounded.none}"
     padding: "24px"
+  best-speed:
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.ink}"
+    typography: "{typography.best}"
+    rounded: "{rounded.none}"
+    padding: "8px"
+  best-speed-flash:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.yellow}"
   tab:
     backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
@@ -158,11 +171,11 @@ Four flag colors and an ink, at full strength, with no tint and no transparency.
 
 ### Tertiary
 
-- **Yellow** (`yellow`): the best result, and nothing else. **Not built yet:** the block of the best speed over 100 m comes with issue #2. The token exists, and no component uses it.
+- **Yellow** (`yellow`): the best result, and nothing else. It is the block of the best speed over 100 m.
 
 ### Neutral
 
-- **Ink** (`ink`): the text on white, and later on yellow. It is also the pressed state of a blue button.
+- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button.
 - **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
 
 ### Contrast
@@ -196,11 +209,12 @@ Lexend is the only typeface, in these two weights only. It comes from `@expo-goo
 
 ### Hierarchy
 
-- **Speed** (bold, line height 1.25): the live speed. The size is computed: it is the largest at which `70,0` fits in the field, with a limit of 24% of the window height. `70,0` is the widest value, so every speed has the same size. The value of the front matter is the size on a 390 × 844 screen.
+- **Speed** (bold, line height 1.25): the live speed. The size is computed: it is the largest at which `70,0` fits in the field, with a limit of 17% of the window height. `70,0` is the widest value, so every speed has the same size. The value of the front matter is the size on a 390 × 844 screen.
 - **Ready** (bold, 44/54): the message before a session.
 - **Action** (bold, 28/36): the label of the main action.
 - **Unit** (semi-bold, 28/36): « nœuds », under the speed.
 - **Message** (semi-bold, 24/34): a refusal, an error, or the message of the web build.
+- **Best** (bold, 36, line height 1.25): the best speed over 100 m. Its label and its unit are semi-bold, 18/26.
 - **Duration** (bold, 22, line height 1.25): the time since the start.
 - **Title** (semi-bold, 20/28): the name of the app, then the state of the session.
 - **Secondary action** (bold, 20/28): a button inside the white field.
@@ -219,11 +233,12 @@ Lexend is the only typeface, in these two weights only. It comes from `@expo-goo
 
 One column in portrait, centered, 560 px wide at most (`MaxFieldWidth`). There is no breakpoint: on a tablet the blue ground gets wider, and the column stops growing.
 
-- **Order:** the title and the duration, the field, the main action, the tab bar.
+- **Order:** the title and the duration, the field, the best speed during a session, the main action, the tab bar.
 - **Spacing:** 24 px (`four`) at the sides, between the blocks and under the action. 16 px (`three`) and 8 px (`two`) inside the blocks. 4 px (`one`) and 2 px (`half`) inside a tab.
 - **Field:** it takes the height that is left, with a minimum of 240 px.
+- **Best speed:** it is visible without scrolling from 360 × 640 up, at the normal text size. On a smaller screen it scrolls.
 - **Header:** at least 32 px high. The duration goes to a second line when the text is too large.
-- **Scrolling:** the header and the field scroll when they don't fit. The main action stays outside, so that « Arrêter » is always in reach.
+- **Scrolling:** the header, the field and the best speed scroll when they don't fit. The main action stays outside, so that « Arrêter » is always in reach.
 - **Safe areas:** the screen keeps the top, left and right insets. The tab bar adds the bottom one.
 
 ## Elevation & Depth
@@ -234,9 +249,9 @@ On web, the focus ring is a 3 px ink outline with a 6 px white ring around the e
 
 ### Motion
 
-There is one movement. When the measurement starts, the white fill goes up from the bottom of the field, like a flag, in 240 ms with `ease-out`. With reduced motion, the field is white at once. Nothing else moves, and the pressed states change without transition.
+There are two movements. When the measurement starts, the white fill goes up from the bottom of the field, like a flag, in 240 ms with `ease-out`. With reduced motion, the field is white at once.
 
-**Not built yet:** a new best makes the yellow block flash inverted (#2).
+When the best speed on the screen gets better, its block is inverted (yellow on ink) for 400 ms, without a fade. With reduced motion, only the value changes. Nothing else moves, and the pressed states change without transition.
 
 ## Shapes
 
@@ -271,13 +286,17 @@ The large block of the screen. It always has the same place, and its content dep
 - **No signal:** the speed is `–,–`, with « Recherche du signal GPS… » under the unit.
 - **Message:** white, with an ink text aligned on the left. A refusal, an error and the web build use it.
 
+### Best speed (`BestSpeed`)
+
+A yellow block without edge under the field, during a session only: « Meilleure sur 100 m », the value and « nœuds », in ink. The value is `—` until 100 m are covered. It keeps the width of `70,0`, so that the label doesn't move. With a large text size, the value goes under the label. Screen readers read one sentence, and are not told about each new best.
+
 ### Button in the field
 
 « Ouvrir les réglages », under the message of a refusal. It is a blue block without edge, at least 56 px high, with a white label. Pressed: ink. It is less high than the main action.
 
 ### Value (`Figure`)
 
-A value made of digits, with a cell for each character. The cells are 0.64 em wide for a digit or a dash, and 0.28 em for `,` and `:`. It accepts digits, `,`, `:` and `–` only. The caller gives the size, the color and the label for screen readers, which read one value and not separate digits.
+A value made of digits, with a cell for each character. The cells are 0.64 em wide for a digit or a dash, and 0.28 em for `,` and `:`, and 1 em for `—`. It accepts digits, `,`, `:`, `–` and `—` only. The caller gives the size, the color and the label for screen readers, which read one value and not separate digits.
 
 `Figure` doesn't follow the system text size by itself. The caller multiplies the size by `fontScale`, as for the duration. Only the live speed doesn't.
 
@@ -297,7 +316,6 @@ The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 1
 
 These parts are decided. Their sizes and exact look are not, unless they are written here.
 
-- **Best over 100 m (#2):** a yellow block under the field, with ink text. `—` until 100 m are covered.
 - **Boat choice (#5):** 10 large equal cells, the last choice selected, then « Confirmer ».
 - **Stop confirmation (#5):** « Continuer » and « Arrêter la session » replace « Arrêter » at the same place. The confirming button is away from the first tap. The measurement goes on.
 - **Result (#5):** the boat type, the duration and the 4 best speeds, `—` for a distance not reached, until « Terminé » or the next « Démarrer ».

@@ -15,6 +15,7 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 - Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs`.
 - One look on iOS, Android and web (ADR 0006): `app-tabs.tsx` is a custom bar built with the headless `expo-router/ui` tabs, for every platform. A route that isn't in its `TabList` can't be opened. Files are split by platform suffix only for behavior (`session.web.ts`, `animated-icon.web.tsx`).
 - Speed session (ADR 0005): `src/speed/session.ts` runs GPS updates through an `expo-location` background task defined at module top level and imported from `_layout.tsx`; `session.web.ts` is the no-op web version. `src/speed/filter.ts` is the pure fix filter, its thresholds live in `src/constants/speed-filter.ts`. `useSpeedSession()` exposes it to the UI. "While in use" location permission only.
+- Best average speeds (ADR 0007): `src/speed/best.ts` is the pure calculation, fed by `session.ts` with the kept fixes before the median; its constants live in `src/constants/best-speed.ts`. The bests stay in the session state after the stop, until the next start.
 - Background location needs a development build (`npx expo run:android|ios`), not Expo Go.
 - Route files stay thin so that their screen can be tested outside `src/app/`: `index.tsx` only passes the focus to `src/components/speed-screen.tsx`. `SpeedView` in that file draws any state of the session from its props. Tests mock `expo-location`/`expo-task-manager` with `src/speed/__tests__/location-mock.ts`.
 - Theming (ADR 0006): read `../DESIGN.md` before any UI work. `src/constants/theme.ts` holds `Colors` (one daylight look, no dark version; each flag color has one job), `Lexend` (one family per weight, never `fontWeight`), `Spacing`, `MaxFieldWidth`. Values that change on screen use `Figure`: Lexend has no tabular figures. `useTheme()`, `ThemedText` and `ThemedView` belong to the Expo starter's Explorer tab: don't use them in new screens.
@@ -90,7 +91,7 @@ Run `npm run check` before declaring any task done.
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
-Sillage (ADR 0007): Expo project `cdv-ardennes/sillage`, Android only. `.eas/workflows/publish-preview.yml` runs on each push to `main` that changes the app: an over-the-air update when a `preview` build has the same native fingerprint, a new APK otherwise. The runtime version follows the fingerprint: never set it by hand.
+Sillage (ADR 0008): Expo project `cdv-ardennes/sillage`, Android only. `.eas/workflows/publish-preview.yml` runs on each push to `main` that changes the app: an over-the-air update when a `preview` build has the same native fingerprint, a new APK otherwise. The runtime version follows the fingerprint: never set it by hand.
 
 ## Rules
 

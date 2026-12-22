@@ -11,7 +11,7 @@ import {
 
 /**
  * Current speed session. `speedKn` is null before the first kept fix and when the last kept fix
- * is older than `MAX_FIX_AGE_MS`.
+ * is older than `MAX_FIX_AGE_MS`. The bests don't get old.
  */
 export function useSpeedSession() {
   const session = useSyncExternalStore(subscribeToSession, getSessionSnapshot, getSessionSnapshot);
@@ -31,6 +31,7 @@ export function useSpeedSession() {
   return {
     status: session.status,
     speedKn: fresh ? session.speedKn : null,
+    bests: session.bests,
     elapsedMs: session.startedAt === null ? 0 : Math.max(0, now - session.startedAt),
     isSupported: isSessionSupported,
     start: startSession,

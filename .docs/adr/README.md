@@ -15,7 +15,8 @@ supersedes the old one, and set the status of the old one to
 | 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted |
 | 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) | Accepted |
-| 0007 | [Publish the test app with EAS](0007-publish-test-app-with-eas.md) | Accepted |
+| 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted |
+| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) | Accepted |
 
 ## Format
 
