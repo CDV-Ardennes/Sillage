@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Sillage",
-    "documentation": "Documentation"
+    "publisher": "CDV Voile Ardennes"
   },
   "tabs": {
     "speed": "Vitesse",
@@ -12,7 +12,7 @@
       "body": "Mesure de vitesse en cours"
     },
     "screen": {
-      "unit": "nds",
+      "unit": "nœuds",
       "speedLabel": "{{speed}} nœuds",
       "unknownSpeed": "Vitesse inconnue",
       "start": "Démarrer",
@@ -20,7 +20,12 @@
       "searching": "Recherche du signal GPS…",
       "denied": "Autorisez l’accès à votre position pour mesurer la vitesse.",
       "error": "La mesure a échoué. Vérifiez que la localisation est activée.",
-      "unsupported": "Mesure disponible uniquement sur l’application mobile."
+      "unsupported": "Mesure disponible uniquement sur l’application mobile.",
+      "ready": "Prêt à mesurer",
+      "tracking": "Mesure en cours",
+      "durationLabel": "Durée {{duration}}",
+      "openSettings": "Ouvrir les réglages",
+      "starting": "Démarrage…"
     }
   },
   "explore": {

@@ -13,11 +13,11 @@ This is the Sillage mobile app (sailing speed measurement): an Expo/React Native
 ### Architecture
 
 - Root `src/app/_layout.tsx` wraps the app in the theme provider and the animated splash overlay, then renders `AppTabs`.
-- Platform-split files by suffix: `app-tabs.tsx` uses `expo-router/native-tabs` (native bottom tabs), `app-tabs.web.tsx` uses headless `expo-router/ui` tabs with a custom top bar. Same pattern for `animated-icon` and `use-color-scheme`. A new tab must be added to both tab files.
+- One look on iOS, Android and web (ADR 0006): `app-tabs.tsx` is a custom bar built with the headless `expo-router/ui` tabs, for every platform. A route that isn't in its `TabList` can't be opened. Files are split by platform suffix only for behavior (`session.web.ts`, `animated-icon.web.tsx`).
 - Speed session (ADR 0005): `src/speed/session.ts` runs GPS updates through an `expo-location` background task defined at module top level and imported from `_layout.tsx`; `session.web.ts` is the no-op web version. `src/speed/filter.ts` is the pure fix filter, its thresholds live in `src/constants/speed-filter.ts`. `useSpeedSession()` exposes it to the UI. "While in use" location permission only.
 - Background location needs a development build (`npx expo run:android|ios`), not Expo Go.
-- Route files stay thin so that their screen can be tested outside `src/app/`: `index.tsx` re-exports `src/components/speed-screen.tsx`. Tests mock `expo-location`/`expo-task-manager` with `src/speed/__tests__/location-mock.ts`.
-- Theming: `src/constants/theme.ts` holds `Colors` (light/dark), `Spacing`, `Fonts`, `BottomTabInset`, `MaxContentWidth`. Use `useTheme()` and `ThemedText`/`ThemedView` instead of hardcoded colors. Web fonts come from CSS variables in `src/global.css`.
+- Route files stay thin so that their screen can be tested outside `src/app/`: `index.tsx` only passes the focus to `src/components/speed-screen.tsx`. `SpeedView` in that file draws any state of the session from its props. Tests mock `expo-location`/`expo-task-manager` with `src/speed/__tests__/location-mock.ts`.
+- Theming (ADR 0006): read `../DESIGN.md` before any UI work. `src/constants/theme.ts` holds `Colors` (one daylight look, no dark version; each flag color has one job), `Lexend` (one family per weight, never `fontWeight`), `Spacing`, `MaxFieldWidth`. Values that change on screen use `Figure`: Lexend has no tabular figures. `useTheme()`, `ThemedText` and `ThemedView` belong to the Expo starter's Explorer tab: don't use them in new screens.
 
 ### Translations
 

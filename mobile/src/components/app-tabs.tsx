@@ -1,34 +1,106 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Image, type ImageSource } from 'expo-image';
+import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Lexend, Spacing } from '@/constants/theme';
 
+/** The same tab bar on iOS, Android and web (ADR 0006). */
 export default function AppTabs() {
   const { t } = useTranslation();
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{t('tabs.speed')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>{t('tabs.explore')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs style={styles.tabs}>
+      <TabSlot style={styles.slot} />
+      <TabList role="tablist" style={styles.list}>
+        <TabTrigger name="index" href="/" asChild>
+          <TabButton label={t('tabs.speed')} icon={require('@/assets/images/tabIcons/speed.svg')} />
+        </TabTrigger>
+        <TabTrigger name="explore" href="/explore" asChild>
+          <TabButton
+            label={t('tabs.explore')}
+            icon={require('@/assets/images/tabIcons/explore.svg')}
+          />
+        </TabTrigger>
+      </TabList>
+    </Tabs>
   );
 }
+
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref' | 'children'> &
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & { label: string; icon: ImageSource | number };
+
+function TabButton({ label, icon, isFocused = false, ...props }: TabButtonProps) {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isFocused }}
+      style={({ pressed }) => [
+        styles.tab,
+        { paddingBottom: insets.bottom + Spacing.two },
+        pressed && styles.tabPressed,
+      ]}>
+      <View style={[styles.marker, isFocused && styles.markerFocused]} />
+      <Image
+        source={icon}
+        tintColor={isFocused ? Colors.blue : Colors.ink}
+        style={styles.icon}
+        accessible={false}
+      />
+      <Text maxFontSizeMultiplier={2} style={[styles.label, isFocused && styles.labelFocused]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabs: {
+    flex: 1,
+  },
+  slot: {
+    flex: 1,
+  },
+  list: {
+    flexDirection: 'row',
+    backgroundColor: Colors.white,
+  },
+  tab: {
+    flex: 1,
+    minHeight: 64,
+    alignItems: 'center',
+    gap: Spacing.half,
+  },
+  tabPressed: {
+    backgroundColor: Colors.whitePressed,
+  },
+  marker: {
+    alignSelf: 'stretch',
+    height: 8,
+    borderTopWidth: 2,
+    borderTopColor: Colors.blue,
+    marginBottom: Spacing.one,
+  },
+  markerFocused: {
+    backgroundColor: Colors.blue,
+  },
+  icon: {
+    width: 24,
+    height: 24,
+  },
+  label: {
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  labelFocused: {
+    color: Colors.blue,
+    fontFamily: Lexend.bold,
+  },
+});

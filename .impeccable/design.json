@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T00:18:41+01:00",
+  "title": "Design System: Sillage",
+  "extensions": {
+    "colorMeta": {
+      "blue": {
+        "role": "primary",
+        "displayName": "Blue",
+        "canonical": "#0B3FA8",
+        "purpose": "The ground, the action in a white field, the selected tab.",
+        "tonalRamp": [
+          "#000728",
+          "#011D5F",
+          "#0C3893",
+          "#2559C2",
+          "#467DE9",
+          "#75A3FC",
+          "#AECAFD",
+          "#E6EFFF"
+        ]
+      },
+      "white": {
+        "role": "primary",
+        "displayName": "White",
+        "canonical": "#FFFFFF",
+        "purpose": "The live value, the messages, the controls on the blue ground, the edges.",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      },
+      "whitePressed": {
+        "role": "neutral",
+        "displayName": "Pressed white",
+        "canonical": "#D3DDF3",
+        "purpose": "Pressed state of a white block and of a tab.",
+        "tonalRamp": [
+          "#090B11",
+          "#202530",
+          "#3B4252",
+          "#596174",
+          "#798296",
+          "#9DA5B8",
+          "#C2C9D8",
+          "#EAEEF7"
+        ]
+      },
+      "yellow": {
+        "role": "tertiary",
+        "displayName": "Yellow",
+        "canonical": "#FFD200",
+        "purpose": "The best result only. Not built yet: issue #2.",
+        "tonalRamp": [
+          "#100B00",
+          "#2E2401",
+          "#504001",
+          "#755F02",
+          "#9C8006",
+          "#C5A203",
+          "#E5C763",
+          "#FFEEB8"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Red",
+        "canonical": "#D7182A",
+        "purpose": "Stopping only.",
+        "tonalRamp": [
+          "#1F0001",
+          "#4C0207",
+          "#800312",
+          "#B7041E",
+          "#E7333A",
+          "#FE736D",
+          "#FEB3AC",
+          "#FFE9E6"
+        ]
+      },
+      "redPressed": {
+        "role": "neutral",
+        "displayName": "Pressed red",
+        "canonical": "#A90F1E",
+        "purpose": "Pressed state of the red block.",
+        "tonalRamp": [
+          "#1F0001",
+          "#4D0006",
+          "#7F0513",
+          "#B11F26",
+          "#D94A48",
+          "#FA7770",
+          "#FDB3AD",
+          "#FFE9E6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#0A0A0A",
+        "purpose": "The text on white, the pressed state of a blue button.",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#A5A5A5",
+          "#C9C9C9",
+          "#EEEEEE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "speed": {
+        "displayName": "Speed",
+        "purpose": "the live speed. The size is computed: it is the largest at which `70,0` fits in the field, with a limit of 24% of the window height. `70,0` is the widest value, so every speed has the same size. The value of the front matter is the size on a 390 × 844 screen."
+      },
+      "ready": {
+        "displayName": "Ready",
+        "purpose": "the message before a session."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "the label of the main action."
+      },
+      "unit": {
+        "displayName": "Unit",
+        "purpose": "« nœuds », under the speed."
+      },
+      "message": {
+        "displayName": "Message",
+        "purpose": "a refusal, an error, or the message of the web build."
+      },
+      "duration": {
+        "displayName": "Duration",
+        "purpose": "the time since the start."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "the name of the app, then the state of the session."
+      },
+      "secondaryAction": {
+        "displayName": "Secondary action",
+        "purpose": "a button inside the white field."
+      },
+      "signal": {
+        "displayName": "Signal",
+        "purpose": "« Recherche du signal GPS… »."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "the labels of the tab bar."
+      },
+      "tabSelected": {
+        "displayName": "Tab, selected",
+        "purpose": "The label of the selected tab."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "hoist",
+        "value": "240ms ease-out",
+        "purpose": "The white fill goes up from the bottom of the field when the measurement starts. None with reduced motion."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Main action, start",
+      "kind": "button",
+      "refersTo": "block-button-white",
+      "description": "Starts a session. One main action per screen, on the blue ground.",
+      "html": "<div class=\"ds-ground-start\"><button type=\"button\" class=\"ds-start\">Démarrer</button></div>",
+      "css": ".ds-ground-start { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-start { box-sizing: border-box; display: block; width: 100%; min-height: 84px; padding: 8px 16px; border: 4px solid #FFFFFF; border-radius: 0; background: #FFFFFF; color: #0A0A0A; font-family: Lexend, sans-serif; font-weight: 700; font-size: 28px; line-height: 36px; text-align: center; cursor: pointer; } .ds-start:active { background: #D3DDF3; } .ds-start:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
+    },
+    {
+      "name": "Main action, stop",
+      "kind": "button",
+      "refersTo": "block-button-red",
+      "description": "Stops the session. The white edge separates red from blue.",
+      "html": "<div class=\"ds-ground-stop\"><button type=\"button\" class=\"ds-stop\">Arrêter</button></div>",
+      "css": ".ds-ground-stop { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-stop { box-sizing: border-box; display: block; width: 100%; min-height: 84px; padding: 8px 16px; border: 4px solid #FFFFFF; border-radius: 0; background: #D7182A; color: #FFFFFF; font-family: Lexend, sans-serif; font-weight: 700; font-size: 28px; line-height: 36px; text-align: center; cursor: pointer; } .ds-stop:active { background: #A90F1E; } .ds-stop:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
+    },
+    {
+      "name": "Main action, busy",
+      "kind": "button",
+      "refersTo": "block-button-busy",
+      "description": "Hollow while the session starts. It does not answer.",
+      "html": "<div class=\"ds-ground-busy\"><button type=\"button\" class=\"ds-busy\" disabled aria-busy=\"true\">Démarrage…</button></div>",
+      "css": ".ds-ground-busy { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-busy { box-sizing: border-box; display: block; width: 100%; min-height: 84px; padding: 8px 16px; border: 4px solid #FFFFFF; border-radius: 0; background: #0B3FA8; color: #FFFFFF; font-family: Lexend, sans-serif; font-weight: 700; font-size: 28px; line-height: 36px; text-align: center; cursor: default; } .ds-busy:active { background: #0B3FA8; } .ds-busy:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
+    },
+    {
+      "name": "Button in the field",
+      "kind": "button",
+      "refersTo": "settings-button",
+      "description": "Opens the system settings, under the message of a refusal.",
+      "html": "<div class=\"ds-white-ground\"><button type=\"button\" class=\"ds-settings\">Ouvrir les réglages</button></div>",
+      "css": ".ds-white-ground { padding: 24px; background: #FFFFFF; } .ds-settings { box-sizing: border-box; display: block; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; border-radius: 0; background: #0B3FA8; color: #FFFFFF; font-family: Lexend, sans-serif; font-weight: 700; font-size: 20px; line-height: 28px; text-align: center; cursor: pointer; } .ds-settings:active { background: #0A0A0A; } .ds-settings:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
+    },
+    {
+      "name": "Field, before a session",
+      "kind": "custom",
+      "refersTo": "speed-field-hollow",
+      "description": "Hollow block. The app also shows the publisher logo at the bottom left, on a white block. This preview leaves it out.",
+      "html": "<div class=\"ds-ground-ready\"><div class=\"ds-ready\"><p class=\"ds-ready-text\">Prêt à mesurer</p></div></div>",
+      "css": ".ds-ground-ready { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-ready { box-sizing: border-box; display: flex; flex-direction: column; min-height: 240px; border: 4px solid #FFFFFF; } .ds-ready-text { margin: 0; padding: 24px; color: #FFFFFF; font-family: Lexend, sans-serif; font-weight: 700; font-size: 44px; line-height: 54px; }"
+    },
+    {
+      "name": "Field, live",
+      "kind": "custom",
+      "refersTo": "speed-field-live",
+      "description": "White block with the speed, the unit and the line of the signal. The white goes up in 240 ms at the start.",
+      "html": "<div class=\"ds-ground-live\"><div class=\"ds-live\"><div class=\"ds-live-fill\"></div><div class=\"ds-speed\" role=\"img\" aria-label=\"12,4 nœuds\"><span class=\"ds-speed-d\">1</span><span class=\"ds-speed-d\">2</span><span class=\"ds-speed-s\">,</span><span class=\"ds-speed-d\">4</span></div><div class=\"ds-unit\" aria-hidden=\"true\">nœuds</div><div class=\"ds-signal\"></div></div></div>",
+      "css": ".ds-ground-live { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-live { box-sizing: border-box; display: flex; flex-direction: column; min-height: 240px; border: 4px solid #FFFFFF; position: relative; align-items: center; justify-content: center; padding: 16px 0; } .ds-live-fill { position: absolute; inset: -4px; background: #FFFFFF; transform-origin: bottom; animation: ds-hoist 240ms ease-out; } @keyframes ds-hoist { from { transform: scaleY(0); } to { transform: scaleY(1); } } @media (prefers-reduced-motion: reduce) { .ds-live-fill { animation: none; } } .ds-speed { position: relative; display: flex; font-family: Lexend, sans-serif; font-weight: 700; font-size: 96px; line-height: 1.25; color: #0A0A0A; } .ds-speed-d, .ds-speed-s { display: flex; justify-content: center; flex: none; width: 0.64em; } .ds-speed-s { width: 0.28em; } .ds-unit { position: relative; color: #0A0A0A; font-family: Lexend, sans-serif; font-weight: 600; font-size: 28px; line-height: 36px; } .ds-signal { min-height: 52px; margin-top: 16px; }"
+    },
+    {
+      "name": "Field, message",
+      "kind": "custom",
+      "refersTo": "speed-field-message",
+      "description": "White block with an ink text, for a refusal, an error or the web build.",
+      "html": "<div class=\"ds-ground-message\"><div class=\"ds-message\"><p class=\"ds-message-text\" role=\"alert\">La mesure a échoué. Vérifiez que la localisation est activée.</p></div></div>",
+      "css": ".ds-ground-message { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-message { box-sizing: border-box; display: flex; flex-direction: column; min-height: 240px; border: 4px solid #FFFFFF; justify-content: center; padding: 24px; background: #FFFFFF; } .ds-message-text { margin: 0; color: #0A0A0A; font-family: Lexend, sans-serif; font-weight: 600; font-size: 24px; line-height: 34px; }"
+    },
+    {
+      "name": "Value",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "A changing value, one cell per character. Here, the duration on the blue ground.",
+      "html": "<div class=\"ds-ground-figure\"><div class=\"ds-figure\" role=\"img\" aria-label=\"Durée 42:18\"><span class=\"ds-figure-d\">4</span><span class=\"ds-figure-d\">2</span><span class=\"ds-figure-s\">:</span><span class=\"ds-figure-d\">1</span><span class=\"ds-figure-d\">8</span></div></div>",
+      "css": ".ds-ground-figure { box-sizing: border-box; padding: 24px; background: #0B3FA8; } .ds-figure { display: flex; font-family: Lexend, sans-serif; font-weight: 700; font-size: 22px; line-height: 1.25; color: #FFFFFF; } .ds-figure-d, .ds-figure-s { display: flex; justify-content: center; flex: none; width: 0.64em; } .ds-figure-s { width: 0.28em; }"
+    },
+    {
+      "name": "Tab bar",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "The same bar on iOS, Android and web. The Explorer tab comes from the Expo starter.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-selected\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18a9 9 0 1 1 16 0\"/><path d=\"M12 15l4-6\"/></svg><span>Vitesse</span></button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg><span>Explorer</span></button></div>",
+      "css": ".ds-tabs { display: flex; background: #FFFFFF; } .ds-tab { box-sizing: border-box; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 0 0 8px; border: 0; border-radius: 0; background: #FFFFFF; color: #0A0A0A; font-family: Lexend, sans-serif; font-weight: 600; font-size: 14px; line-height: 20px; cursor: pointer; } .ds-tab-marker { box-sizing: border-box; align-self: stretch; height: 8px; margin-bottom: 4px; border-top: 2px solid #0B3FA8; } .ds-tab-selected { color: #0B3FA8; font-weight: 700; } .ds-tab-selected .ds-tab-marker { background: #0B3FA8; } .ds-tab:active { background: #D3DDF3; } .ds-tab:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Flag Hoist",
+    "overview": "A screen is a few flat blocks of signal flag colors, each with one job. It must be read in one glance on the water, in full sun, with spray and wet hands. The number is the largest thing on the screen.\n\nThere is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.\n\nThis file describes the Vitesse screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.\n\nThe Expo starter is not part of the system: the Explorer tab, its greys (`text`, `background`, `backgroundElement`, `backgroundSelected`, `textSecondary`), its rounded cards, `Fonts`, `MaxContentWidth`, `ThemedText`, `ThemedView`, the app icon and the splash screen. Don't use them as a model.",
+    "keyCharacteristics": [
+      "Flat blocks, square corners, 4 px white edges.",
+      "One job for each color.",
+      "One very large number, in cells that don't move.",
+      "One main action, as wide as the column and at least 84 px high.",
+      "One look, on every system."
+    ],
+    "rules": [
+      {
+        "name": "The One Job Rule",
+        "body": "A flag color keeps the same meaning on every screen. If a new element needs a color for another reason, it uses blue, white or ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The White Edge Rule",
+        "body": "Red never touches blue. A 4 px white edge separates them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Words Too Rule",
+        "body": "A state is never given by the color alone. It also has a text, such as « Mesure en cours » or « Arrêter ».",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Per Weight Rule",
+        "body": "Each weight is its own font family. Set `fontFamily`, never `fontWeight`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Equal Cells Rule",
+        "body": "Lexend has no tabular figures. A value that changes on the screen uses `Figure`, which gives the same cell to each digit, so that the value doesn't move.",
+        "section": "typography"
+      },
+      {
+        "name": "The Text Size Rule",
+        "body": "The live speed doesn't follow the system text size: it already fills the field. Everything else follows it. The tab labels stop at 200%.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hollow Block Rule",
+        "body": "Hollow means that nothing is measured yet, or that the button is busy. A full block holds the live value or a message, or answers to a tap.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do take the colors from `Colors`, and give each flag color its one job.",
+      "Do put a 4 px white edge around a red block on the blue ground.",
+      "Do use `Figure` for a value that changes on the screen.",
+      "Do make the main action at least 84 px high, and every other target at least 48 px.",
+      "Do keep the main action outside the scrolling part.",
+      "Do put the CDV Voile Ardennes logo on a white ground.",
+      "Do check a new screen with a large system text size and with reduced motion.",
+      "Do write the interface in French, with *vous*, through translation keys (ADR 0004)."
+    ],
+    "donts": [
+      "Don't use yellow for anything other than the best result, or red for anything other than stopping.",
+      "Don't add a rounded corner, a shadow or a gradient.",
+      "Don't add a dark version, or a different look for one system.",
+      "Don't set `fontWeight`, or add a third weight or another typeface.",
+      "Don't let a changing value move the elements around it.",
+      "Don't add a gauge, a stat card, or a drawn flag or rope.",
+      "Don't give a state by its color alone.",
+      "Don't use the greys or the components of the Expo starter in a new screen."
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+---
+name: Sillage
+description: Speed of club sailors by GPS, shown as flat blocks of signal flag colors.
+colors:
+  blue: "#0B3FA8"
+  white: "#FFFFFF"
+  whitePressed: "#D3DDF3"
+  yellow: "#FFD200"
+  red: "#D7182A"
+  redPressed: "#A90F1E"
+  ink: "#0A0A0A"
+typography:
+  speed:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "140px"
+    lineHeight: 1.25
+  ready:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "44px"
+    lineHeight: "54px"
+  action:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "28px"
+    lineHeight: "36px"
+  unit:
+    fontFamily: "Lexend_600SemiBold"
+    fontSize: "28px"
+    lineHeight: "36px"
+  message:
+    fontFamily: "Lexend_600SemiBold"
+    fontSize: "24px"
+    lineHeight: "34px"
+  duration:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "22px"
+    lineHeight: 1.25
+  title:
+    fontFamily: "Lexend_600SemiBold"
+    fontSize: "20px"
+    lineHeight: "28px"
+  secondaryAction:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "20px"
+    lineHeight: "28px"
+  signal:
+    fontFamily: "Lexend_600SemiBold"
+    fontSize: "18px"
+    lineHeight: "26px"
+  tab:
+    fontFamily: "Lexend_600SemiBold"
+    fontSize: "14px"
+    lineHeight: "20px"
+  tabSelected:
+    fontFamily: "Lexend_700Bold"
+    fontSize: "14px"
+    lineHeight: "20px"
+rounded:
+  none: "0px"
+spacing:
+  half: "2px"
+  one: "4px"
+  two: "8px"
+  three: "16px"
+  four: "24px"
+components:
+  block-button-white:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.action}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "84px"
+  block-button-white-pressed:
+    backgroundColor: "{colors.whitePressed}"
+  block-button-red:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.white}"
+    typography: "{typography.action}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "84px"
+  block-button-red-pressed:
+    backgroundColor: "{colors.redPressed}"
+  block-button-busy:
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.white}"
+  settings-button:
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.secondaryAction}"
+    rounded: "{rounded.none}"
+    padding: "8px 16px"
+    height: "56px"
+  settings-button-pressed:
+    backgroundColor: "{colors.ink}"
+  speed-field-hollow:
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.ready}"
+    rounded: "{rounded.none}"
+  speed-field-live:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.speed}"
+    rounded: "{rounded.none}"
+  speed-field-message:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.message}"
+    rounded: "{rounded.none}"
+    padding: "24px"
+  tab:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    typography: "{typography.tab}"
+    height: "64px"
+  tab-pressed:
+    backgroundColor: "{colors.whitePressed}"
+  tab-selected:
+    textColor: "{colors.blue}"
+    typography: "{typography.tabSelected}"
+---
+
+# Design System: Sillage
+
+## Overview
+
+**Creative North Star: "The Flag Hoist"**
+
+A screen is a few flat blocks of signal flag colors, each with one job. It must be read in one glance on the water, in full sun, with spray and wet hands. The number is the largest thing on the screen.
+
+There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
+
+This file describes the Vitesse screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.
+
+The Expo starter is not part of the system: the Explorer tab, its greys (`text`, `background`, `backgroundElement`, `backgroundSelected`, `textSecondary`), its rounded cards, `Fonts`, `MaxContentWidth`, `ThemedText`, `ThemedView`, the app icon and the splash screen. Don't use them as a model.
+
+**Key Characteristics:**
+
+- Flat blocks, square corners, 4 px white edges.
+- One job for each color.
+- One very large number, in cells that don't move.
+- One main action, as wide as the column and at least 84 px high.
+- One look, on every system.
+
+## Colors
+
+Four flag colors and an ink, at full strength, with no tint and no transparency.
+
+### Primary
+
+- **Blue** (`blue`): the ground of the screens that measure. It is also the action inside a white field, and the selected tab.
+- **White** (`white`): the live value, the messages, the controls on the blue ground, and the tab bar. It is the color of the edges and of the text on blue and on red.
+
+### Secondary
+
+- **Red** (`red`): stopping, and nothing else. Errors and refusals are not red: they are ink text in the white field.
+
+### Tertiary
+
+- **Yellow** (`yellow`): the best result, and nothing else. **Not built yet:** the block of the best speed over 100 m comes with issue #2. The token exists, and no component uses it.
+
+### Neutral
+
+- **Ink** (`ink`): the text on white, and later on yellow. It is also the pressed state of a blue button.
+- **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
+
+### Contrast
+
+| Pair | Ratio |
+|------|-------|
+| Ink on white | 19.8:1 |
+| White on blue | 9.2:1 |
+| White on red | 5.2:1 |
+| White on pressed red | 7.6:1 |
+| Ink on pressed white | 14.5:1 |
+| Blue on pressed white | 6.7:1 |
+| Ink on yellow | 13.6:1 |
+| Red on blue | 1.8:1, never side by side |
+| Yellow on white | 1.5:1, never as text |
+
+### Named Rules
+
+**The One Job Rule.** A flag color keeps the same meaning on every screen. If a new element needs a color for another reason, it uses blue, white or ink.
+
+**The White Edge Rule.** Red never touches blue. A 4 px white edge separates them.
+
+**The Words Too Rule.** A state is never given by the color alone. It also has a text, such as « Mesure en cours » or « Arrêter ».
+
+## Typography
+
+**Display Font:** Lexend Bold (`Lexend.bold`, weight 700)
+**Body Font:** Lexend SemiBold (`Lexend.semiBold`, weight 600)
+
+Lexend is the only typeface, in these two weights only. It comes from `@expo-google-fonts/lexend` and is loaded in the root layout. If the loading fails, the system font is used.
+
+### Hierarchy
+
+- **Speed** (bold, line height 1.25): the live speed. The size is computed: it is the largest at which `70,0` fits in the field, with a limit of 24% of the window height. `70,0` is the widest value, so every speed has the same size. The value of the front matter is the size on a 390 × 844 screen.
+- **Ready** (bold, 44/54): the message before a session.
+- **Action** (bold, 28/36): the label of the main action.
+- **Unit** (semi-bold, 28/36): « nœuds », under the speed.
+- **Message** (semi-bold, 24/34): a refusal, an error, or the message of the web build.
+- **Duration** (bold, 22, line height 1.25): the time since the start.
+- **Title** (semi-bold, 20/28): the name of the app, then the state of the session.
+- **Secondary action** (bold, 20/28): a button inside the white field.
+- **Signal** (semi-bold, 18/26): « Recherche du signal GPS… ».
+- **Tab** (semi-bold, 14/20, bold when selected): the labels of the tab bar.
+
+### Named Rules
+
+**The One Family Per Weight Rule.** Each weight is its own font family. Set `fontFamily`, never `fontWeight`.
+
+**The Equal Cells Rule.** Lexend has no tabular figures. A value that changes on the screen uses `Figure`, which gives the same cell to each digit, so that the value doesn't move.
+
+**The Text Size Rule.** The live speed doesn't follow the system text size: it already fills the field. Everything else follows it. The tab labels stop at 200%.
+
+## Layout
+
+One column in portrait, centered, 560 px wide at most (`MaxFieldWidth`). There is no breakpoint: on a tablet the blue ground gets wider, and the column stops growing.
+
+- **Order:** the title and the duration, the field, the main action, the tab bar.
+- **Spacing:** 24 px (`four`) at the sides, between the blocks and under the action. 16 px (`three`) and 8 px (`two`) inside the blocks. 4 px (`one`) and 2 px (`half`) inside a tab.
+- **Field:** it takes the height that is left, with a minimum of 240 px.
+- **Header:** at least 32 px high. The duration goes to a second line when the text is too large.
+- **Scrolling:** the header and the field scroll when they don't fit. The main action stays outside, so that « Arrêter » is always in reach.
+- **Safe areas:** the screen keeps the top, left and right insets. The tab bar adds the bottom one.
+
+## Elevation & Depth
+
+There is no shadow and no gradient, and no block floats over another one. Depth doesn't exist in this system: a block is separated by its color and its edge.
+
+On web, the focus ring is a 3 px ink outline with a 6 px white ring around the element. The white ring is written with `box-shadow`, without blur. It is not a shadow. Ink and white together are visible on blue, on white and on red.
+
+### Motion
+
+There is one movement. When the measurement starts, the white fill goes up from the bottom of the field, like a flag, in 240 ms with `ease-out`. With reduced motion, the field is white at once. Nothing else moves, and the pressed states change without transition.
+
+**Not built yet:** a new best makes the yellow block flash inverted (#2).
+
+## Shapes
+
+Every block is a rectangle with square corners. The edges are 4 px, always white. The top line of the tab bar is the exception: 2 px, blue.
+
+A block is full or hollow. A hollow block is the blue ground with a white edge.
+
+**The Hollow Block Rule.** Hollow means that nothing is measured yet, or that the button is busy. A full block holds the live value or a message, or answers to a tap.
+
+A white fill that reaches the edge of a block covers this edge too. Side by side, a thin blue line shows between them.
+
+The icons of the tab bar are the only drawn lines: 24 px, 2 px strokes, round ends, one color.
+
+## Components
+
+### Main action (`BlockButton`)
+
+A block as wide as the column, large enough for a wet thumb. There is one per screen, at the bottom.
+
+- **Shape:** at least 84 px high, 4 px white edge, 8 px and 16 px of padding, centered label.
+- **White:** « Démarrer ». White block, ink label. Pressed: `whitePressed`.
+- **Red:** « Arrêter ». Red block, white label, white edge. Pressed: `redPressed`.
+- **Busy:** « Démarrage… ». The block is hollow, with a white label. It doesn't answer, and screen readers get the busy and disabled states.
+- **Absent:** the web build can't measure, so it has no main action.
+
+### Field (`SpeedField`)
+
+The large block of the screen. It always has the same place, and its content depends on the session.
+
+- **Before a session:** hollow, with « Prêt à mesurer » in white at the top left, and the logo at the bottom left.
+- **Live:** white, with the speed, the unit and the line of the signal, centered. The line of the signal keeps its place when it is empty, so that the speed doesn't move.
+- **No signal:** the speed is `–,–`, with « Recherche du signal GPS… » under the unit.
+- **Message:** white, with an ink text aligned on the left. A refusal, an error and the web build use it.
+
+### Button in the field
+
+« Ouvrir les réglages », under the message of a refusal. It is a blue block without edge, at least 56 px high, with a white label. Pressed: ink. It is less high than the main action.
+
+### Value (`Figure`)
+
+A value made of digits, with a cell for each character. The cells are 0.64 em wide for a digit or a dash, and 0.28 em for `,` and `:`. It accepts digits, `,`, `:` and `–` only. The caller gives the size, the color and the label for screen readers, which read one value and not separate digits.
+
+`Figure` doesn't follow the system text size by itself. The caller multiplies the size by `fontScale`, as for the duration. Only the live speed doesn't.
+
+### Tab bar (`AppTabs`)
+
+The same custom bar on every system, instead of the native tabs. White, with tabs of equal width, at least 64 px high.
+
+- **Default:** ink icon and label, 2 px blue line at the top.
+- **Selected:** blue icon, blue bold label, and an 8 px blue band at the top. Over a blue screen, the tab looks open to the ground.
+- **Pressed:** `whitePressed`.
+
+### Publisher logo
+
+The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 128 px wide, on a white block at the bottom left of the hollow field, with 8 px and 16 px of padding. It has blue and red parts, so it needs a white ground. Its colors are not colors of the system.
+
+### Not built yet
+
+These parts are decided. Their sizes and exact look are not, unless they are written here.
+
+- **Best over 100 m (#2):** a yellow block under the field, with ink text. `—` until 100 m are covered.
+- **Boat choice (#5):** 10 large equal cells, the last choice selected, then « Confirmer ».
+- **Stop confirmation (#5):** « Continuer » and « Arrêter la session » replace « Arrêter » at the same place. The confirming button is away from the first tap. The measurement goes on.
+- **Result (#5):** the boat type, the duration and the 4 best speeds, `—` for a distance not reached, until « Terminé » or the next « Démarrer ».
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** take the colors from `Colors`, and give each flag color its one job.
+- **Do** put a 4 px white edge around a red block on the blue ground.
+- **Do** use `Figure` for a value that changes on the screen.
+- **Do** make the main action at least 84 px high, and every other target at least 48 px.
+- **Do** keep the main action outside the scrolling part.
+- **Do** put the CDV Voile Ardennes logo on a white ground.
+- **Do** check a new screen with a large system text size and with reduced motion.
+- **Do** write the interface in French, with *vous*, through translation keys (ADR 0004).
+
+### Don't:
+
+- **Don't** use yellow for anything other than the best result, or red for anything other than stopping.
+- **Don't** add a rounded corner, a shadow or a gradient.
+- **Don't** add a dark version, or a different look for one system.
+- **Don't** set `fontWeight`, or add a third weight or another typeface.
+- **Don't** let a changing value move the elements around it.
+- **Don't** add a gauge, a stat card, or a drawn flag or rope.
+- **Don't** give a state by its color alone.
+- **Don't** use the greys or the components of the Expo starter in a new screen.

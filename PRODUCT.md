@@ -1,0 +1,85 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+adaptive
+
+One Expo (React Native) app for iOS, Android and web. The interface looks the same everywhere: the recorded value covers both mobile systems, it doesn't ask for a different design per system. Speed tracking works on iOS and Android only; the web build says that the measurement needs the mobile app.
+
+## Users
+
+- **Club sailors** (primary). Members of the CDV Ardennes clubs, with mixed levels and mixed boats: windsurf, kite, foils, dinghies, sportsboats, offshore boats. They measure their speed and compare themselves with people they know.
+
+They use the app in two moments that matter equally:
+
+- **On the water**, with the phone mounted on a dinghy or a keelboat: the speed is read in one or two seconds, in the sun, with spray and wet hands.
+- **Ashore**, after a session on a board or a kite: the phone was put away in a pouch, and the results are read after Arrêter.
+
+## Product Purpose
+
+Sillage measures the speed of sailors by GPS and ranks their best runs. Success means that a club sailor trusts the number on the screen, and finds their place among the sailors of their own water.
+
+## Positioning
+
+- **Record areas.** The rankings are tied to areas defined on the map: the best speed on your own lake or spot, not a worldwide list.
+- **Free and open source** (AGPL-3.0), published by CDV Voile Ardennes. No ads, no subscription.
+
+## Operating Context
+
+- A session is started and stopped by the sailor. The phone can be locked or in the background while it measures.
+- There is often no network on the water. Results must be readable offline, and sessions are sent later.
+- GPS signal is lost or noisy at times. The app shows an unknown speed rather than a doubtful one.
+- Accounts come from Coupée, the single sign-on of the CDV Ardennes.
+
+## Capabilities and Constraints
+
+Built today:
+
+- Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
+- API foundation (Symfony, API Platform, PostGIS), with no resource yet.
+
+Planned (GitHub issues):
+
+- Best average speed over 100 m, 500 m, 1000 m and 1 NM (#2).
+- Record areas on a map (#3).
+- Login with Coupée and a unique nickname (#4).
+- Boat type asked at each start, sessions kept on the phone (#5), then sent to the API (#8).
+- Rankings per boat type, filterable by area, with the best speed of each sailor for each boat type (#6).
+
+Challenges and cups are part of the vision. They are not specified yet.
+
+Constraints:
+
+- The interface is in French only, through translation keys, and addresses the user with *vous* (ADR 0004). Code and technical docs are in English.
+- The nickname is the only public identity: the name and the email of a sailor are never shown.
+- The location is used only during a session, with the "While in use" permission.
+- Boat types and their French labels are listed in #5. Speeds are in knots (`nds`).
+
+Undecided: who can see the rankings without logging in, the role of the web build beyond a secondary target, and how a record area is created and by whom.
+
+## Brand Commitments
+
+- Name: Sillage.
+- The CDV Voile Ardennes logo appears in the app, as the publisher (`mobile/assets/images/cdv-voile-ardennes.png`, drawn from the SVG of the Bosco repository). It needs a white ground.
+- The visual identity is the signal flags (ADR 0006, `DESIGN.md`).
+- Sillage has no logo of its own yet. The app icon, the splash screen and the Explorer tab still come from the Expo starter and are not commitments.
+
+## Evidence on Hand
+
+- No screenshots, real sessions, records, testimonials, usage numbers or press. Do not invent any.
+- The Explorer tab still shows the content of the Expo starter. It is not product content.
+
+## Product Principles
+
+1. The number comes first: during a session, the speed is readable in one glance, in full sun.
+2. Never show a doubtful speed. An unknown value is better than a wrong record.
+3. Local before global: a sailor meets the people and the waters they know first.
+4. Nothing depends on the network while sailing.
+5. Free for every club and every sailor, and discreet with their data.
+
+## Accessibility & Inclusion
+
+- WCAG 2.2 AA: contrast, screen reader labels, system text size.
+- Outdoor use: readable in full sun, and usable with wet hands or gloves.

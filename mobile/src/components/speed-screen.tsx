@@ -1,127 +1,170 @@
+import { useKeepAwake } from 'expo-keep-awake';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BlockButton } from '@/components/block-button';
+import { Figure } from '@/components/figure';
+import { SpeedField } from '@/components/speed-field';
+import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { useSpeedSession } from '@/hooks/use-speed-session';
-import { useTheme } from '@/hooks/use-theme';
-import { formatKnots } from '@/speed/format';
+import { formatDuration } from '@/speed/format';
 import type { SessionStatus } from '@/speed/types';
 
-type StatusMessage = 'unsupported' | 'denied' | 'error' | 'searching';
+/** Keeps the screen on while it is mounted: the live speed is read without touching the phone. */
+function KeepAwake() {
+  useKeepAwake('speed-session');
 
-function statusMessage(
-  status: SessionStatus,
-  isSupported: boolean,
-  hasSpeed: boolean,
-): StatusMessage | null {
-  if (!isSupported) {
-    return 'unsupported';
-  }
-  switch (status) {
-    case 'denied':
-    case 'error':
-      return status;
-    case 'tracking':
-      return hasSpeed ? null : 'searching';
-    default:
-      return null;
-  }
+  return null;
 }
 
-export function SpeedScreen() {
+/** iOS has no live regions: VoiceOver reads the state of the session only when it is told to. */
+function useStateAnnouncement(status: SessionStatus, hasSpeed: boolean): void {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { status, speedKn, isSupported, start, stop } = useSpeedSession();
+  const announcement =
+    status === 'denied' || status === 'error'
+      ? t(`speed.screen.${status}`)
+      : status === 'tracking'
+        ? t(hasSpeed ? 'speed.screen.tracking' : 'speed.screen.searching')
+        : null;
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && announcement !== null) {
+      AccessibilityInfo.announceForAccessibility(announcement);
+    }
+  }, [announcement]);
+}
+
+type SpeedViewProps = {
+  status: SessionStatus;
+  speedKn: number | null;
+  elapsedMs: number;
+  isSupported: boolean;
+  onStart: () => void;
+  onStop: () => void;
+};
+
+/** What the speed screen shows for a given state of the session. */
+export function SpeedView({
+  status,
+  speedKn,
+  elapsedMs,
+  isSupported,
+  onStart,
+  onStop,
+}: SpeedViewProps) {
+  const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
   const tracking = status === 'tracking';
-  const disabled = !isSupported || status === 'starting';
-  const message = statusMessage(status, isSupported, speedKn !== null);
-  const speed = formatKnots(speedKn);
+  const duration = formatDuration(elapsedMs);
 
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.speedSection}>
-          <ThemedText
-            style={styles.speed}
-            accessibilityLabel={
-              speedKn === null
-                ? t('speed.screen.unknownSpeed')
-                : t('speed.screen.speedLabel', { speed })
-            }>
-            {speed}
-            <ThemedText style={styles.unit} themeColor="textSecondary">
-              {`\u00a0${t('speed.screen.unit')}`}
-            </ThemedText>
-          </ThemedText>
-          {message !== null && (
-            <ThemedText style={styles.message} themeColor="textSecondary">
-              {t(`speed.screen.${message}`)}
-            </ThemedText>
-          )}
-        </ThemedView>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <View style={styles.column}>
+        {/* The action stays outside: whatever the text size, Arrêter is always in reach. */}
+        <ScrollView
+          alwaysBounceVertical={false}
+          style={styles.scroll}
+          contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <Text style={styles.title} role="heading" accessibilityLiveRegion="polite">
+              {tracking ? t('speed.screen.tracking') : t('app.name')}
+            </Text>
+            {tracking && (
+              <Figure
+                text={duration}
+                size={22 * fontScale}
+                color={Colors.white}
+                accessibilityLabel={t('speed.screen.durationLabel', { duration })}
+              />
+            )}
+          </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled }}
-          disabled={disabled}
-          onPress={tracking ? stop : start}
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: theme.text },
-            (pressed || disabled) && styles.dimmed,
-          ]}>
-          <ThemedText type="subtitle" style={{ color: theme.background }}>
-            {tracking ? t('speed.screen.stop') : t('speed.screen.start')}
-          </ThemedText>
-        </Pressable>
-      </SafeAreaView>
-    </ThemedView>
+          <SpeedField status={status} speedKn={speedKn} isSupported={isSupported} />
+        </ScrollView>
+
+        {isSupported &&
+          (tracking ? (
+            <BlockButton label={t('speed.screen.stop')} tone="red" onPress={onStop} />
+          ) : (
+            <BlockButton
+              label={t(status === 'starting' ? 'speed.screen.starting' : 'speed.screen.start')}
+              tone="white"
+              busy={status === 'starting'}
+              onPress={onStart}
+            />
+          ))}
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export function SpeedScreen({ isFocused = true }: { isFocused?: boolean }) {
+  const { status, speedKn, elapsedMs, isSupported, start, stop } = useSpeedSession();
+  useStateAnnouncement(status, speedKn !== null);
+
+  return (
+    <>
+      {isFocused && <StatusBar style="light" />}
+      {isFocused && status === 'tracking' && <KeepAwake />}
+      <SpeedView
+        status={status}
+        speedKn={speedKn}
+        elapsedMs={elapsedMs}
+        isSupported={isSupported}
+        onStart={start}
+        onStop={stop}
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: Colors.blue,
   },
-  safeArea: {
+  column: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: MaxFieldWidth,
     gap: Spacing.four,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.four,
   },
-  speedSection: {
-    flex: 1,
+  // Up to the edges of the screen, so that the scroll indicator doesn't cover the duration.
+  scroll: {
+    marginHorizontal: -Spacing.four,
+  },
+  content: {
+    flexGrow: 1,
+    gap: Spacing.four,
+    paddingHorizontal: Spacing.four,
+  },
+  header: {
+    minHeight: 32,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: Spacing.three,
+    justifyContent: 'space-between',
+    columnGap: Spacing.three,
   },
-  speed: {
-    fontSize: 96,
-    lineHeight: 110,
-    fontWeight: 700,
-    fontVariant: ['tabular-nums'],
-  },
-  unit: {
-    fontSize: 32,
-    fontWeight: 600,
-  },
-  message: {
-    textAlign: 'center',
-  },
-  button: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.four,
-  },
-  dimmed: {
-    opacity: 0.6,
+  title: {
+    color: Colors.white,
+    fontFamily: Lexend.semiBold,
+    fontSize: 20,
+    lineHeight: 28,
   },
 });

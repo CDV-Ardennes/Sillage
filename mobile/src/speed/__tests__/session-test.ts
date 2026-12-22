@@ -72,6 +72,7 @@ describe('speed session', () => {
       status: 'tracking',
       speedKn: null,
       lastKeptAt: null,
+      startedAt: expect.any(Number),
     });
   });
 
@@ -127,6 +128,7 @@ describe('speed session', () => {
       status: 'idle',
       speedKn: null,
       lastKeptAt: null,
+      startedAt: null,
     });
   });
 
