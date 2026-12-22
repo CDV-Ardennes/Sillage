@@ -51,6 +51,15 @@ abstract class SpeedSessionTestCase extends ProfileTestCase
         ]);
     }
 
+    protected function rank(bool $ranked, string $id = self::FIRST, string $subject = self::CAMILLE): ResponseInterface
+    {
+        return static::createClient()->request('PATCH', '/api/speed_sessions/' . $id, [
+            'auth_bearer' => FakeOidcProvider::accessToken($subject),
+            'headers' => ['Content-Type' => 'application/merge-patch+json'],
+            'json' => ['ranked' => $ranked],
+        ]);
+    }
+
     protected function read(string $path = '', string $subject = self::CAMILLE): ResponseInterface
     {
         return static::createClient()->request('GET', '/api/speed_sessions' . $path, [

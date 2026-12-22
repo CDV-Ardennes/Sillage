@@ -3,10 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AccountError } from '@/components/account-text';
 import { BestSpeeds } from '@/components/best-speeds';
 import { Figure } from '@/components/figure';
+import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { useAction } from '@/hooks/use-action';
 import { useSavedSessions } from '@/hooks/use-saved-sessions';
+import { canBeRanked, setSessionRanked } from '@/sessions/ranked';
 import { isStorageSupported } from '@/sessions/storage';
 import type { SavedSession, SavedSessions } from '@/sessions/types';
 import { formatDateTime, formatDuration } from '@/speed/format';
@@ -32,11 +36,41 @@ function SessionItem({ session }: { session: SavedSession }) {
         {/* Without login, a session is never sent. */}
         {session.profileId !== null && (
           <Text style={styles.date}>
-            {t(session.isUploaded ? 'sessions.screen.uploaded' : 'sessions.screen.waiting')}
+            {t(
+              !session.isUploaded
+                ? 'sessions.screen.waiting'
+                : session.isRanked
+                  ? 'sessions.screen.uploaded'
+                  : 'sessions.screen.takenOut',
+            )}
           </Text>
         )}
+        {canBeRanked(session) && <RankedButton session={session} />}
       </View>
       <BestSpeeds bests={session.bests} size="small" />
+    </View>
+  );
+}
+
+/** Takes the session out of the rankings, or puts it back. It can be undone, so it asks for no confirmation. */
+function RankedButton({ session: { id, startedAt, isRanked } }: { session: SavedSession }) {
+  const { t } = useTranslation();
+  const { running, error, run } = useAction(t('sessions.screen.rankedError'));
+  const action = isRanked ? 'takeOut' : 'putBack';
+
+  return (
+    <View style={styles.ranked}>
+      <TextButton
+        label={t(running === null ? `sessions.screen.${action}` : 'sessions.screen.saving')}
+        // The list has the same button for each session.
+        accessibilityLabel={t(`sessions.screen.${action}Label`, {
+          date: formatDateTime(startedAt),
+        })}
+        tone="ink"
+        disabled={running !== null}
+        onPress={() => void run('rank', () => setSessionRanked(id, !isRanked))}
+      />
+      {error !== null && <AccountError>{error}</AccountError>}
     </View>
   );
 }
@@ -170,6 +204,11 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.bold,
     fontSize: 20,
     lineHeight: 28,
+  },
+  ranked: {
+    alignItems: 'flex-start',
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
   },
   message: {
     flexGrow: 1,

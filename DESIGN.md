@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Sessions screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
+This file describes the Vitesse screen, the Sessions screen, the Records screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
 The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
 
@@ -175,7 +175,7 @@ Four flag colors and an ink, at full strength, with no tint and no transparency.
 
 ### Neutral
 
-- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, and the selected boat type.
+- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, the selected cell of a choice, and the line of the sailor in the rankings.
 - **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
 
 ### Contrast
@@ -227,7 +227,7 @@ Lexend is the only typeface, in these two weights only. It comes from `@expo-goo
 
 **The Equal Cells Rule.** Lexend has no tabular figures. A value that changes on the screen uses `Figure`, which gives the same cell to each digit, so that the value doesn't move.
 
-**The Text Size Rule.** The live speed doesn't follow the system text size: it already fills the field. Everything else follows it. The tab labels stop at 200%.
+**The Text Size Rule.** The live speed doesn't follow the system text size: it already fills the field. Everything else follows it. The tab labels stop at 200%, and shrink to stay on one line.
 
 ## Layout
 
@@ -295,6 +295,10 @@ A yellow block without edge under the field, during a session only: « Meilleure
 
 « Ouvrir les réglages », under the message of a refusal, or « Réessayer » in the band of the map. It is a blue block without edge, at least 56 px high, with a white label. Pressed: ink. It is less high than the main action.
 
+### Text action (`TextButton`)
+
+An underlined label (bold), for an action that must not compete with the content: « Annuler » on the blue ground (white, 20/28, pressed: ink), « Retirer des records » on a white block (ink, 18/26, pressed: `whitePressed`). Its target is 48 px high.
+
 ### Value (`Figure`)
 
 A value made of digits, with a cell for each character. The cells are 0.64 em wide for a digit or a dash, and 0.28 em for `,` and `:`, and 1 em for `—`. It accepts digits, `,`, `:`, `–` and `—` only. The caller gives the size, the color and the label for screen readers, which read one value and not separate digits.
@@ -303,7 +307,7 @@ A value made of digits, with a cell for each character. The cells are 0.64 em wi
 
 ### Tab bar (`AppTabs`)
 
-The same custom bar on every system, instead of the native tabs. White, with tabs of equal width, at least 64 px high.
+The same custom bar on every system, instead of the native tabs. White, with 5 tabs of equal width, at least 64 px high: Vitesse, Sessions, Records, Carte, Profil. A tab is 72 px wide on a phone of 360 px, so a label that is too large shrinks.
 
 - **Default:** ink icon and label, 2 px blue line at the top.
 - **Selected:** blue icon, blue bold label, and an 8 px blue band at the top. Over a blue screen, the tab looks open to the ground.
@@ -314,7 +318,7 @@ The same custom bar on every system, instead of the native tabs. White, with tab
 The Carte screen: a pale map up to the edges, and a white band under it. The band is always there, so that the map only moves when a text needs more height.
 
 - **Area:** blue fill at 35%, 2 px blue outline. The outline of the selected area is 6 px, and the band gives its name: the color is never alone.
-- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area is in the Action style. The other texts are in the Signal style: « Touchez une zone pour voir son nom. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
+- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area is in the Action style, with « Voir les records » (`FieldButton`) under it, which opens the Records screen on this area. The other texts are in the Signal style: « Touchez une zone pour voir son nom et ses records. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
 - **Position:** the dot of MapLibre, with its circle of accuracy.
 - **Web:** a white field on the blue ground, with a message.
 
@@ -335,13 +339,19 @@ A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge 
 
 The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 128 px wide, on a white block at the bottom left of a hollow field (Vitesse and login), with 8 px and 16 px of padding. It has blue and red parts, so it needs a white ground. Its colors are not colors of the system.
 
-### Boat choice (`BoatTypeChoice`)
+### Choice cells (`ChoiceGrid`)
 
-« Démarrer » opens « Votre support »: 11 cells in two columns, at least 64 px high, 8 px apart. « Autre » is alone on the last row and takes its whole width. They share the height of the screen, and scroll when it is too small.
+Cells in two columns, at least 64 px high, 8 px apart. The boat types and the areas use it.
 
 - **Cell:** white, 4 px white edge, ink label (semi-bold, 18/24). Pressed: `whitePressed`.
-- **Selected:** ink, with a white label and a check mark. The last choice on the phone is selected.
-- **Actions:** « Confirmer » is the main action. It is hollow until a cell is selected, which only happens before the first session. « Annuler » is a text at the right of the title, with a target of 48 px.
+- **Selected:** ink, with a white label and a check mark.
+
+### Boat choice (`BoatTypeChoice`)
+
+« Démarrer » opens « Votre support »: 11 choice cells. « Autre » is alone on the last row and takes its whole width. They share the height of the screen, and scroll when it is too small.
+
+- **Selected:** the last choice on the phone.
+- **Actions:** « Confirmer » is the main action. It is hollow until a cell is selected, which only happens before the first session. « Annuler » is a `TextButton` at the right of the title.
 
 ### Stop confirmation
 
@@ -357,7 +367,21 @@ A yellow block with the 4 best speeds, `—` for a distance not reached. The res
 
 ### Sessions (`SessionsScreen`)
 
-A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, « Envoyée » or « En attente d’envoi » (semi-bold, 14/20, only with a login), and the yellow row of its best speeds. The list has no action. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
+A list on the blue ground, the newest session first, 16 px apart. Each session is a white block with the date (semi-bold, 14/20), the boat type (bold, 20/28) and the duration, « Envoyée » or « En attente d’envoi » (semi-bold, 14/20, only with a login), and the yellow row of its best speeds. « Envoyée, retirée des records » replaces « Envoyée » for a session taken out. Without any session, a hollow field says where to start one. When the sessions can't be read, and on web, a white field has the message.
+
+A session that is sent and has a best speed has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
+
+### Records (`RecordsScreen`)
+
+The rankings, on the blue ground. The choices and the list scroll together.
+
+- **Choices:** « Support » and « Zone » are white rows, at least 56 px high, with the name (semi-bold, 18/26), the value (bold, 20/28) at the right and a chevron. A tap opens choice cells on the whole screen, with « Annuler » at the right of the title, and a tap on a cell closes them. The boat types don't have « Autre ». The areas start with « Partout ».
+- **Distances:** 4 cells in one row, at least 56 px high, ink when selected. They go two by two when the text is large.
+- **Caption:** « Meilleures vitesses sur 100 m, en nœuds », so that the selected distance is also in words.
+- **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the day (semi-bold, 14/20) and the speed (bold, 28). Yellow is not used: it is the best result of the sailor, and here every value is a best.
+- **Own line:** ink, with white texts and « Vous ». When the sailor is beyond the 100 lines, this line stays under the list, with a 4 px white edge above it.
+- **Messages:** a white field for the boat type to choose, the loading, an empty ranking, and a failure with « Réessayer ».
+- **Without login, and on web:** a white field with a message.
 
 ## Do's and Don'ts
 

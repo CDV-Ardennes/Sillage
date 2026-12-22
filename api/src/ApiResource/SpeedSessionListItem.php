@@ -40,5 +40,6 @@ final readonly class SpeedSessionListItem
         public ?float $best500m,
         public ?float $best1000m,
         public ?float $best1nm,
+        public bool $ranked,
     ) {}
 }

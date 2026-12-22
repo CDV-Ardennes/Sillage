@@ -33,6 +33,8 @@ const MIGRATIONS: readonly string[] = [
   `,
   // Null: the API doesn't have the session yet (ADR 0021).
   'ALTER TABLE speed_session ADD COLUMN uploaded_at INTEGER',
+  // 0: the sailor took the session out of the rankings (ADR 0023).
+  'ALTER TABLE speed_session ADD COLUMN ranked INTEGER NOT NULL DEFAULT 1',
 ];
 
 let database: SQLiteDatabase | null = null;

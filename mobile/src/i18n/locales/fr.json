@@ -6,6 +6,7 @@
   "tabs": {
     "speed": "Vitesse",
     "sessions": "Sessions",
+    "records": "Records",
     "map": "Carte",
     "profile": "Profil"
   },
@@ -80,18 +81,49 @@
       "uploaded": "Envoyée",
       "waiting": "En attente d’envoi",
       "error": "Vos sessions n’ont pas pu être lues. Fermez l’application, puis rouvrez-la.",
-      "unsupported": "Sessions disponibles uniquement sur l’application mobile."
+      "unsupported": "Sessions disponibles uniquement sur l’application mobile.",
+      "takenOut": "Envoyée, retirée des records",
+      "takeOut": "Retirer des records",
+      "putBack": "Remettre dans les records",
+      "saving": "Enregistrement…",
+      "takeOutLabel": "Retirer des records la session du {{date}}",
+      "putBackLabel": "Remettre dans les records la session du {{date}}",
+      "rankedError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
+    }
+  },
+  "records": {
+    "screen": {
+      "title": "Records",
+      "boatType": "Support",
+      "area": "Zone",
+      "choose": "À choisir",
+      "everywhere": "Partout",
+      "cancel": "Annuler",
+      "choiceLabel": "{{name}} : {{value}}",
+      "distances": "Distance",
+      "chooseArea": "Choisissez une zone",
+      "caption": "Meilleures vitesses sur {{distance}}, en nœuds",
+      "chooseBoatType": "Choisissez un support pour voir les records.",
+      "loading": "Chargement des records…",
+      "empty": "Aucune vitesse pour ces choix.",
+      "error": "Les records n’ont pas pu être chargés. Vérifiez votre réseau, puis réessayez.",
+      "retry": "Réessayer",
+      "you": "Vous",
+      "line": "{{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
+      "ownLine": "Vous, {{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
+      "disabled": "Records disponibles uniquement sur l’application mobile, avec un compte."
     }
   },
   "map": {
     "screen": {
-      "hint": "Touchez une zone pour voir son nom.",
+      "hint": "Touchez une zone pour voir son nom et ses records.",
       "loading": "Chargement des zones…",
       "error": "Les zones de record ne sont pas disponibles.",
       "retry": "Réessayer",
       "denied": "Autorisez l’accès à votre position pour la voir sur la carte.",
       "openSettings": "Ouvrir les réglages",
-      "unsupported": "Carte disponible uniquement sur l’application mobile."
+      "unsupported": "Carte disponible uniquement sur l’application mobile.",
+      "showRecords": "Voir les records"
     }
   },
   "auth": {
@@ -103,7 +135,7 @@
     },
     "nickname": {
       "title": "Choisissez votre pseudo",
-      "explanation": "Les autres marins ne voient que votre pseudo, jamais votre nom ni votre adresse e-mail.",
+      "explanation": "Les autres marins voient vos meilleures vitesses et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
       "submit": "Valider",
       "submitting": "Enregistrement…"
     },
@@ -131,7 +163,8 @@
       "confirmDelete": "Supprimer définitivement",
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
-      "disabled": "Le profil n’est pas disponible dans cette version de l’application."
+      "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
+      "visibility": "Les autres marins voient vos meilleures vitesses et leur date sous ce pseudo."
     }
   }
 }

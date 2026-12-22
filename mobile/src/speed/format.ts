@@ -35,6 +35,19 @@ export function formatDateTime(timestamp: number): string {
   return dateTime.format(timestamp);
 }
 
+const day = new Intl.DateTimeFormat(defaultLocale, {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** Formats a day of the API (`2026-12-22`), without a time zone: `22 décembre 2026`. */
+export function formatDay(date: string): string {
+  const [year, month, dayOfMonth] = date.split('-').map(Number);
+
+  return day.format(new Date(year, month - 1, dayOfMonth));
+}
+
 /** Formats a duration: `42:18`, then `1:02:09` from one hour. */
 export function formatDuration(milliseconds: number): string {
   const seconds = Math.floor(milliseconds / 1000);

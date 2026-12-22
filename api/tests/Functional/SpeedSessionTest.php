@@ -152,6 +152,7 @@ final class SpeedSessionTest extends SpeedSessionTestCase
             'best500m' => 19.8,
             'best1000m' => 18.25,
             'best1nm' => null,
+            'ranked' => true,
         ];
     }
 }

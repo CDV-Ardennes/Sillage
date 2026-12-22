@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { SessionsView } from '@/components/sessions-screen';
+import { SessionsScreen, SessionsView } from '@/components/sessions-screen';
+import { mockApi } from '@/record-areas/__tests__/api-mock';
+import { getSavedSessions, markUploaded, saveSession } from '@/sessions/storage';
 import type { SavedSession } from '@/sessions/types';
 
 jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
@@ -35,6 +37,7 @@ const session: SavedSession = {
   endedAt: startedAt + 3_729_000,
   bests: { 100: 12.34, 500: 10.5, 1000: 9.96, 1852: null },
   isUploaded: false,
+  isRanked: true,
 };
 
 describe('SessionsView', () => {
@@ -88,5 +91,80 @@ describe('SessionsView', () => {
     expect(
       screen.getByText('Sessions disponibles uniquement sur l’application mobile.'),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('the rankings', () => {
+  const sent: SavedSession = { ...session, profileId: 'camille', isUploaded: true };
+  const button = /^Retirer des records la session/;
+
+  it('have no action for a session that cannot be in them', async () => {
+    const none = { 100: null, 500: null, 1000: null, 1852: null };
+    await render(
+      <SessionsView
+        saved={{
+          status: 'ready',
+          sessions: [
+            { ...sent, id: '1', isUploaded: false },
+            { ...sent, id: '2', boatType: 'other' },
+            { ...sent, id: '3', bests: none },
+          ],
+        }}
+        isSupported
+      />,
+    );
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('lose a session, then get it back', async () => {
+    process.env.EXPO_PUBLIC_API_URL = 'https://api.example.com';
+    // The screen of a build without login lists the sessions without a sailor.
+    saveSession({ ...session }, [
+      { timestamp: startedAt, latitude: 49.77, longitude: 4.72, speed: 5, accuracy: 4 },
+    ]);
+    const read = () => {
+      const saved = getSavedSessions(null);
+      return saved.status === 'ready' ? saved.sessions[0] : null;
+    };
+    const id = read()?.id ?? '';
+    markUploaded(id);
+    await render(<SessionsScreen />);
+
+    const fetch = mockApi({}, 500);
+    await fireEvent.press(screen.getByRole('button', { name: button }));
+    expect(await screen.findByText(/L’opération a échoué/)).toBeOnTheScreen();
+    expect(read()?.isRanked).toBe(true);
+
+    fetch.mockRestore();
+    const patch = mockApi({});
+    await fireEvent.press(screen.getByRole('button', { name: button }));
+    await act(async () => {});
+    expect(read()?.isRanked).toBe(false);
+    expect(screen.queryByText(/L’opération a échoué/)).toBeNull();
+    expect(patch).toHaveBeenCalledWith(
+      `https://api.example.com/api/speed_sessions/${id}`,
+      expect.objectContaining({ method: 'PATCH', body: '{"ranked":false}' }),
+    );
+
+    await fireEvent.press(
+      screen.getByRole('button', { name: /^Remettre dans les records la session/ }),
+    );
+    await act(async () => {});
+    expect(read()?.isRanked).toBe(true);
+    jest.restoreAllMocks();
+    delete process.env.EXPO_PUBLIC_API_URL;
+  });
+
+  it('are written in the state of the session', async () => {
+    await render(
+      <SessionsView
+        saved={{ status: 'ready', sessions: [{ ...sent, isRanked: false }] }}
+        isSupported
+      />,
+    );
+
+    expect(screen.getByText('Envoyée, retirée des records')).toBeOnTheScreen();
+    expect(screen.getByText('Remettre dans les records')).toBeOnTheScreen();
   });
 });

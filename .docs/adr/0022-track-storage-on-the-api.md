@@ -1,6 +1,6 @@
 # 0022. Track storage on the API
 
-- Status: Accepted
+- Status: Accepted, amended by 0023
 - Date: 2026-12-22
 
 ## Context

@@ -6,7 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 
 /** Web build: MapLibre React Native has no web version (ADR 0011). */
-export function MapScreen({ isFocused = true }: { isFocused?: boolean }) {
+export function MapScreen({
+  isFocused = true,
+}: {
+  isFocused?: boolean;
+  onShowRecords: (areaId: string) => void;
+}) {
   const { t } = useTranslation();
 
   return (

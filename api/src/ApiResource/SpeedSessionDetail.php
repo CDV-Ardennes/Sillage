@@ -38,6 +38,7 @@ final readonly class SpeedSessionDetail
         public ?float $best500m,
         public ?float $best1000m,
         public ?float $best1nm,
+        public bool $ranked,
         #[ApiProperty(openapiContext: Fixes::SCHEMA, jsonSchemaContext: Fixes::SCHEMA)]
         public array $fixes,
     ) {}

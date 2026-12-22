@@ -18,4 +18,18 @@ enum BoatType: string
     case Sportsboat = 'sportsboat';
     case Offshore = 'offshore';
     case Other = 'other';
+
+    /** The codes of the types that have rankings. "Other" mixes boats that can't be compared (ADR 0023). */
+    public const array RANKED = [
+        self::Windsurf->value,
+        self::Windfoil->value,
+        self::Kitesurf->value,
+        self::Kitefoil->value,
+        self::Wingfoil->value,
+        self::DinghySingle->value,
+        self::DinghyDouble->value,
+        self::Catamaran->value,
+        self::Sportsboat->value,
+        self::Offshore->value,
+    ];
 }

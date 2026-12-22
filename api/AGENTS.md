@@ -39,6 +39,8 @@ Key ADRs:
   profile of the sailor (`/api/me`).
 - `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
   the resources.
+- `0023-rankings.md`: the rankings, the best speeds in each area (`src/Speed`), and
+  the command `app:area-bests:compute`.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
   There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -118,7 +120,9 @@ default.
   gives the profile of the person who sends the request. A response never
   contains the `sub`, the name or the email of a sailor.
 - A sailor only reads their own data: `App\Doctrine\OwnSpeedSessionsExtension` filters the
-  queries of Doctrine, so the session of another one is a `404` (ADR 0021).
+  queries of Doctrine, so the session of another one is a `404` (ADR 0021). The
+  rankings are the exception: they give the nickname, the speed and the day of the
+  others, and nothing else (ADR 0023).
 - Validate input with Validator constraints on the resource. A DTO only
   has the fields of its operation: serialization groups aren't needed.
 - The mobile app consumes this API. A change to a resource, a field or an
@@ -197,6 +201,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
   rule).
 - Tests that use the database need `make reset-test` first. The test database
   is `app_test`.
+- `tests/Fixtures/best-speeds.json` is also read by the tests of the mobile app: run
+  them after a change (ADR 0023).
 - These helpers replace a lot of setup code:
   - `FakeOidcProvider::accessToken('subject')` for the `auth_bearer` option of a
     request. `ProfileTestCase` sends requests to `/api/me`;

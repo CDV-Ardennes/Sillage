@@ -24,6 +24,12 @@ export default function AppTabs() {
             icon={require('@/assets/images/tabIcons/sessions.svg')}
           />
         </TabTrigger>
+        <TabTrigger name="records" href="/records" asChild>
+          <TabButton
+            label={t('tabs.records')}
+            icon={require('@/assets/images/tabIcons/records.svg')}
+          />
+        </TabTrigger>
         <TabTrigger name="map" href="/map" asChild>
           <TabButton label={t('tabs.map')} icon={require('@/assets/images/tabIcons/map.svg')} />
         </TabTrigger>
@@ -61,7 +67,12 @@ function TabButton({ label, icon, isFocused = false, ...props }: TabButtonProps)
         style={styles.icon}
         accessible={false}
       />
-      <Text maxFontSizeMultiplier={2} style={[styles.label, isFocused && styles.labelFocused]}>
+      {/* Five tabs on a small phone leave 72 px each: a large text shrinks instead of being cut. */}
+      <Text
+        maxFontSizeMultiplier={2}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={[styles.label, isFocused && styles.labelFocused]}>
         {label}
       </Text>
     </Pressable>

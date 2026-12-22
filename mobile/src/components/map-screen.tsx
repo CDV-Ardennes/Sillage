@@ -38,7 +38,12 @@ function Band({ text, isName = false, action }: BandProps) {
   );
 }
 
-export function MapScreen({ isFocused = true }: { isFocused?: boolean }) {
+type MapScreenProps = {
+  isFocused?: boolean;
+  onShowRecords: (areaId: string) => void;
+};
+
+export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const isVisible = useIsAppVisible() && isFocused;
@@ -56,7 +61,14 @@ export function MapScreen({ isFocused = true }: { isFocused?: boolean }) {
 
   function band(): BandProps {
     if (selected !== undefined) {
-      return { text: selected.name, isName: true };
+      return {
+        text: selected.name,
+        isName: true,
+        action: {
+          label: t('map.screen.showRecords'),
+          onPress: () => onShowRecords(selected.id),
+        },
+      };
     }
     if (status === 'loading') {
       return { text: t('map.screen.loading') };

@@ -29,8 +29,9 @@ supersedes the old one, and set the status of the old one to
 | 0018 | [Keep the APK of the test app in a GitHub release](0018-test-app-on-github-releases.md) (amends 0008) | Accepted |
 | 0019 | [Build the test app for arm64 only, with a cache](0019-faster-android-builds.md) (amends 0008) | Accepted |
 | 0020 | [Sessions stored on the phone](0020-sessions-stored-on-the-phone.md) (amends 0005, 0007) | Accepted, amended by 0021 |
-| 0021 | [Sessions sent to the API](0021-sessions-sent-to-the-api.md) (amends 0017, 0020) | Accepted |
-| 0022 | [Track storage on the API](0022-track-storage-on-the-api.md) | Accepted |
+| 0021 | [Sessions sent to the API](0021-sessions-sent-to-the-api.md) (amends 0017, 0020) | Accepted, amended by 0023 |
+| 0022 | [Track storage on the API](0022-track-storage-on-the-api.md) | Accepted, amended by 0023 |
+| 0023 | [Rankings](0023-rankings.md) (amends 0021, 0022) | Accepted |
 
 ## Format
 
