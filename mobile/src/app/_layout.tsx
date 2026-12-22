@@ -4,12 +4,14 @@ import { useFonts } from 'expo-font';
 import { DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import '@/i18n';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth-gate';
+import { startUploads } from '@/sessions/upload';
 // Defines the speed tracking task at launch (expo-task-manager requirement).
 import '@/speed/session';
 
@@ -17,6 +19,8 @@ SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
+
+  useEffect(() => startUploads(), []);
 
   // The splash screen stays until the overlay is laid out. Without the fonts, the system font is used.
   if (!fontsLoaded && fontsError === null) {

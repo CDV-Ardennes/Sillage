@@ -34,6 +34,7 @@ const session: SavedSession = {
   startedAt,
   endedAt: startedAt + 3_729_000,
   bests: { 100: 12.34, 500: 10.5, 1000: 9.96, 1852: null },
+  isUploaded: false,
 };
 
 describe('SessionsView', () => {
@@ -50,6 +51,23 @@ describe('SessionsView', () => {
     expect(screen.getAllByLabelText(/sur 100\s?m\s?: 12,3 nœuds/)[0]).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/sur 1\s?000\s?m\s?: 10,0 nœuds/)[0]).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/mille\s?: distance non atteinte/)[0]).toBeOnTheScreen();
+  });
+
+  it('says if the API has each session of a sailor', async () => {
+    const sent: SavedSession = { ...session, profileId: 'camille', isUploaded: true };
+    const waiting: SavedSession = { ...sent, id: '019a', isUploaded: false };
+    await render(
+      <SessionsView saved={{ status: 'ready', sessions: [sent, waiting] }} isSupported />,
+    );
+
+    expect(screen.getAllByText('Envoyée')).toHaveLength(1);
+    expect(screen.getAllByText('En attente d’envoi')).toHaveLength(1);
+  });
+
+  it('says nothing of the API without login', async () => {
+    await render(<SessionsView saved={{ status: 'ready', sessions: [session] }} isSupported />);
+
+    expect(screen.queryByText('En attente d’envoi')).toBeNull();
   });
 
   it('explains an empty list', async () => {

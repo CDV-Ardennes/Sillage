@@ -117,6 +117,8 @@ default.
 - Every resource needs an access token of Coupée (ADR 0014). `App\State\CurrentUser`
   gives the profile of the person who sends the request. A response never
   contains the `sub`, the name or the email of a sailor.
+- A sailor only reads their own data: `App\Doctrine\OwnSpeedSessionsExtension` filters the
+  queries of Doctrine, so the session of another one is a `404` (ADR 0021).
 - Validate input with Validator constraints on the resource. A DTO only
   has the fields of its operation: serialization groups aren't needed.
 - The mobile app consumes this API. A change to a resource, a field or an

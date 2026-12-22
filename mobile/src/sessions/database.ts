@@ -31,6 +31,8 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (session_id, timestamp)
   ) WITHOUT ROWID;
   `,
+  // Null: the API doesn't have the session yet (ADR 0021).
+  'ALTER TABLE speed_session ADD COLUMN uploaded_at INTEGER',
 ];
 
 let database: SQLiteDatabase | null = null;

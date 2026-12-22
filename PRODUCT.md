@@ -40,13 +40,13 @@ Built today:
 - Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
 - Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The result and the history show the four.
 - Boat type asked at each start, stop confirmation, result of the session, and history kept on the phone (#5, ADR 0020).
+- Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0021).
 - Record areas on a map, with the position of the user (#3, ADR 0010 to 0012). The areas come from fixtures, and no production API serves them yet.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API, such as the current test app.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
 Planned (GitHub issues):
 
-- Sessions sent to the API (#8).
 - Rankings per boat type, filterable by area, with the best speed of each sailor for each boat type (#6).
 
 Challenges and cups are part of the vision. They are not specified yet.

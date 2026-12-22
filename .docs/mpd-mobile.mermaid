@@ -1,4 +1,4 @@
-%% Sillage — physical data model of the database on the phone (SQLite, ADR 0020)
+%% Sillage — physical data model of the database on the phone (SQLite, ADR 0020, 0021)
 %% Keep in sync with the migrations of mobile/src/sessions/database.ts.
 %% Times are in milliseconds since epoch. Best speeds are in knots, the speed of a fix is in m/s.
 erDiagram
@@ -12,6 +12,7 @@ erDiagram
         real best_500m "nullable"
         real best_1000m "nullable"
         real best_1nm "nullable"
+        integer uploaded_at "nullable, null until the API has the session"
     }
     fix {
         text session_id PK, FK
