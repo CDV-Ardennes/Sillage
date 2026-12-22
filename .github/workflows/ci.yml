@@ -181,10 +181,8 @@ jobs:
           context: api
           target: app_prod
           load: true
-          tags: |
-            sillage/php:ci
-            ${{ steps.meta.outputs.tags }}
-          labels: |
+          tags: sillage/php:ci
+          labels: &prod-labels |
             org.opencontainers.image.created=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=prod
@@ -203,14 +201,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Buildx pushes the layers it has just built. "docker push" of the loaded image failed on GHCR ("unknown blob").
       - name: Push the prod image
         if: github.event_name == 'push'
-        env:
-          TAGS: ${{ steps.meta.outputs.tags }}
-        run: |
-          while read -r tag; do
-            docker push "$tag"
-          done <<< "$TAGS"
+        uses: docker/build-push-action@v7
+        with:
+          context: api
+          target: app_prod
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: *prod-labels
+          cache-from: type=gha,scope=prod
 
       # The "sha-…" tag that metadata-action gave, which the deploy job installs.
       - id: tag
