@@ -4,7 +4,7 @@ The Expo (React Native) app of Sillage. `AGENTS.md` describes its structure, its
 
 ## Install the test app
 
-Android only: download [`sillage.apk`](https://github.com/CDV-Ardennes/Sillage/releases/download/preview/sillage.apk) on the phone and open it. It updates itself after that.
+Android only, on a 64-bit phone: download [`sillage.apk`](https://github.com/CDV-Ardennes/Sillage/releases/download/preview/sillage.apk) on the phone and open it. It updates itself after that.
 
 ## Run the app
 
