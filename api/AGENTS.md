@@ -34,6 +34,9 @@ Key ADRs:
   where each one goes.
 - `0003-postgresql-with-postgis.md`: the database, the PostGIS extension and
   the Doctrine schema filter.
+- `0013-api-resources-as-dtos.md`: one DTO per operation, never an entity.
+- `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
+  the resources.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 
@@ -45,7 +48,7 @@ Key ADRs:
   ```sh
   make run          # first run: TLS certificate, images, vendor/, containers, database
   make up           # start the containers; make down stops them
-  make reset        # rebuild the dev database; make reset-test for the test database
+  make reset        # rebuild the dev database with its fixtures; make reset-test for the test database
   make cli          # shell in the PHP container
   make logs         # follow the logs
   ```
@@ -86,11 +89,17 @@ Key ADRs:
 
 - Expose resources with API Platform attributes (`#[ApiResource]`, operations,
   filters, state providers and processors), not with controllers (ADR 0002).
-- Entities go in `src/Entity`, repositories in `src/Repository`, resources that
-  aren't entities in `src/ApiResource`, migrations in `src/Migrations`.
-- Validate input with Validator constraints on the resource. Choose the
-  serialized fields with serialization groups or a dedicated resource class,
-  never by exposing every property of an entity.
+- Never expose an entity on API Platform (ADR 0013). A resource is a DTO in
+  `src/ApiResource`, mapped with ObjectMapper: `stateOptions: new
+  Options(entityClass: ...)` and `#[Map(source: ...)]`.
+- One DTO serves a single operation. Two operations need two classes, with the
+  same `shortName`, even when their fields are the same. A `GetCollection` sets
+  `itemUriTemplate`, so that its members get the `@id` of the `Get` operation.
+  Example: `RecordAreaListItem` and `RecordAreaDetail`.
+- Entities go in `src/Entity`, repositories in `src/Repository`, migrations in
+  `src/Migrations`.
+- Validate input with Validator constraints on the resource. A DTO only
+  has the fields of its operation: serialization groups aren't needed.
 - The mobile app consumes this API. A change to a resource, a field or an
   operation is a contract change: check the mobile code that uses it, and
   update it in the same change.

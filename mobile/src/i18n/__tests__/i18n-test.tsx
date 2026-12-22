@@ -26,11 +26,11 @@ describe('i18n', () => {
   it('renders the components of a rich text', async () => {
     await render(
       <Text>
-        <Trans i18nKey="explore.routing.screens" components={{ code: <Text testID="code" /> }} />
+        <Trans defaults="Dans <code>src/app</code>" components={{ code: <Text testID="code" /> }} />
       </Text>,
     );
 
-    expect(screen.getAllByTestId('code')[0]).toHaveTextContent('src/app/index.tsx');
+    expect(screen.getAllByTestId('code')[0]).toHaveTextContent('src/app');
   });
 
   it('interpolates the values of a message', () => {

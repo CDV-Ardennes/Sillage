@@ -1,6 +1,9 @@
 api_platform:
     title: Sillage API
     version: 1.0.0
+    # Only the DTOs are resources, never the entities (ADR 0013).
+    mapping:
+        paths: ['%kernel.project_dir%/src/ApiResource']
     defaults:
         stateless: true
         cache_headers:

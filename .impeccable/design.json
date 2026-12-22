@@ -242,14 +242,14 @@
       "name": "Tab bar",
       "kind": "nav",
       "refersTo": "tab",
-      "description": "The same bar on iOS, Android and web. The Explorer tab comes from the Expo starter.",
-      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-selected\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18a9 9 0 1 1 16 0\"/><path d=\"M12 15l4-6\"/></svg><span>Vitesse</span></button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/></svg><span>Explorer</span></button></div>",
+      "description": "The same bar on iOS, Android and web.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-selected\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 18a9 9 0 1 1 16 0\"/><path d=\"M12 15l4-6\"/></svg><span>Vitesse</span></button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\"><span class=\"ds-tab-marker\"></span><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z\"/><path d=\"M9 4v14\"/><path d=\"M15 6v14\"/></svg><span>Carte</span></button></div>",
       "css": ".ds-tabs { display: flex; background: #FFFFFF; } .ds-tab { box-sizing: border-box; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 0 0 8px; border: 0; border-radius: 0; background: #FFFFFF; color: #0A0A0A; font-family: Lexend, sans-serif; font-weight: 600; font-size: 14px; line-height: 20px; cursor: pointer; } .ds-tab-marker { box-sizing: border-box; align-self: stretch; height: 8px; margin-bottom: 4px; border-top: 2px solid #0B3FA8; } .ds-tab-selected { color: #0B3FA8; font-weight: 700; } .ds-tab-selected .ds-tab-marker { background: #0B3FA8; } .ds-tab:active { background: #D3DDF3; } .ds-tab:focus-visible { outline: 3px solid #0A0A0A; box-shadow: 0 0 0 6px #FFFFFF; }"
     }
   ],
   "narrative": {
     "northStar": "The Flag Hoist",
-    "overview": "A screen is a few flat blocks of signal flag colors, each with one job. It must be read in one glance on the water, in full sun, with spray and wet hands. The number is the largest thing on the screen.\n\nThere is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.\n\nThis file describes the Vitesse screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.\n\nThe Expo starter is not part of the system: the Explorer tab, its greys (`text`, `background`, `backgroundElement`, `backgroundSelected`, `textSecondary`), its rounded cards, `Fonts`, `MaxContentWidth`, `ThemedText`, `ThemedView`, the app icon and the splash screen. Don't use them as a model.",
+    "overview": "A screen is a few flat blocks of signal flag colors, each with one job. It must be read in one glance on the water, in full sun, with spray and wet hands. The number is the largest thing on the screen.\n\nThere is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.\n\nThis file describes the Vitesse screen, the Carte screen and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here. Parts marked **not built yet** are decided, but no code uses them.\n\nThe Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.",
     "keyCharacteristics": [
       "Flat blocks, square corners, 4 px white edges.",
       "One job for each color.",
@@ -311,8 +311,7 @@
       "Don't set `fontWeight`, or add a third weight or another typeface.",
       "Don't let a changing value move the elements around it.",
       "Don't add a gauge, a stat card, or a drawn flag or rope.",
-      "Don't give a state by its color alone.",
-      "Don't use the greys or the components of the Expo starter in a new screen."
+      "Don't give a state by its color alone."
     ]
   }
 }

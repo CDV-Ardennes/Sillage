@@ -4,6 +4,8 @@ doctrine:
         url: '%env(resolve:DATABASE_URL)%'
         # The tables of the PostGIS extensions belong to the extensions, not to the mapping (ADR 0003).
         schema_filter: ~^(?!(spatial_ref_sys$|topology\.))~
+        types:
+            geojson_polygon: App\Doctrine\GeoJsonPolygonType
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
         validate_xml_mapping: true

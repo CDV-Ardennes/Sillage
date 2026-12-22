@@ -39,11 +39,11 @@ Built today:
 
 - Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
 - Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The three others have no screen before #5.
-- API foundation (Symfony, API Platform, PostGIS), with no resource yet.
+- Record areas on a map, with the position of the user (#3, ADR 0010 to 0012). The areas come from fixtures, and no production API serves them yet.
+- API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
 Planned (GitHub issues):
 
-- Record areas on a map (#3).
 - Login with Coupée and a unique nickname (#4).
 - Boat type asked at each start, sessions kept on the phone (#5), then sent to the API (#8).
 - Rankings per boat type, filterable by area, with the best speed of each sailor for each boat type (#6).
@@ -54,7 +54,7 @@ Constraints:
 
 - The interface is in French only, through translation keys, and addresses the user with *vous* (ADR 0004). Code and technical docs are in English.
 - The nickname is the only public identity: the name and the email of a sailor are never shown.
-- The location is used only during a session, with the "While in use" permission.
+- The location is used only during a session and while the Carte tab is on the screen (ADR 0012), with the "While in use" permission.
 - Boat types and their French labels are listed in #5. Speeds are in knots (`nds`).
 
 Undecided: who can see the rankings without logging in, the role of the web build beyond a secondary target, and how a record area is created and by whom.
@@ -64,12 +64,11 @@ Undecided: who can see the rankings without logging in, the role of the web buil
 - Name: Sillage.
 - The CDV Voile Ardennes logo appears in the app, as the publisher (`mobile/assets/images/cdv-voile-ardennes.png`, drawn from the SVG of the Bosco repository). It needs a white ground.
 - The visual identity is the signal flags (ADR 0006, `DESIGN.md`).
-- Sillage has no logo of its own yet. The app icon, the splash screen and the Explorer tab still come from the Expo starter and are not commitments.
+- Sillage has no logo of its own yet. The app icon and the splash screen still come from the Expo starter and are not commitments.
 
 ## Evidence on Hand
 
 - No screenshots, real sessions, records, testimonials, usage numbers or press. Do not invent any.
-- The Explorer tab still shows the content of the Expo starter. It is not product content.
 
 ## Product Principles
 

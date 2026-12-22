@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
+import { FieldButton } from '@/components/field-button';
 import { Figure, figureSizeToFit } from '@/components/figure';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { formatKnots, WIDEST_SPEED } from '@/speed/format';
@@ -54,12 +55,10 @@ function Problem({ status }: { status: 'denied' | 'error' | 'unsupported' }) {
         {t(`speed.screen.${status}`)}
       </Text>
       {status === 'denied' && (
-        <Pressable
-          accessibilityRole="button"
+        <FieldButton
+          label={t('speed.screen.openSettings')}
           onPress={() => void Linking.openSettings()}
-          style={({ pressed }) => [styles.settings, pressed && styles.settingsPressed]}>
-          <Text style={styles.settingsText}>{t('speed.screen.openSettings')}</Text>
-        </Pressable>
+        />
       )}
     </View>
   );
@@ -165,24 +164,6 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.semiBold,
     fontSize: 24,
     lineHeight: 34,
-  },
-  settings: {
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.blue,
-  },
-  settingsPressed: {
-    backgroundColor: Colors.ink,
-  },
-  settingsText: {
-    color: Colors.white,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
-    textAlign: 'center',
   },
   ready: {
     flexGrow: 1,
