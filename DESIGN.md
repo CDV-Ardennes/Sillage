@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Sessions screen, the Records screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
+This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
 The Expo starter is not part of the system: the app icon and the splash screen still come from it. Don't use them as a model.
 
@@ -373,6 +373,19 @@ A list on the blue ground, the newest session first, 16 px apart. Each session i
 A session already sent has a line for each course that it completed: the name (semi-bold, 18/26) and the time (bold, 20), in ink. When the times can't be loaded, a sentence under the title says it, and the rest of the list doesn't change.
 
 A session that is sent and has a best speed or a time on a course has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
+
+« Importer » (`TextButton`) is at the right of the title. It is absent without a login, during a measurement and on web. An imported session has « Importée » under its date.
+
+### Import (`ImportView`)
+
+It takes the place of the Sessions screen, with « Annuler » (`TextButton`) at the right of the title.
+
+- **Progress:** a hollow field with « Fichier 2 sur 12… », then « Session 2 sur 12… » (bold, 36/45).
+- **List:** a sentence on the files (Signal), a white row « Support » as on the Records screen, then a white block per session, 16 px apart: the date (semi-bold, 14/20), the sport (bold, 20/28), the duration and the distance (Signal).
+- **Checkbox:** a 32 px square with a 4 px ink edge, ink with a white check mark when it is ticked. The whole block answers to the tap. A ticked session has its own « Support : … » (`TextButton`) under it.
+- **Not possible:** no checkbox, and the reason in ink (bold, 18/26). A refused file has its name in place of the session.
+- **Action:** « Importer (3) », outside the scrolling part. It is hollow without a ticked session, without a boat type and during a measurement, which a sentence explains.
+- **Result:** a white field with the number of sessions (Action), and « Terminé » as the main action.
 
 ### Records (`RecordsScreen`)
 

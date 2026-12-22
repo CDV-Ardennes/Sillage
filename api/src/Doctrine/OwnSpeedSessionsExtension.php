@@ -27,6 +27,7 @@ final readonly class OwnSpeedSessionsExtension implements QueryCollectionExtensi
         'best1000m',
         'best1nm',
         'ranked',
+        'source',
     ];
 
     public function __construct(

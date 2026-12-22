@@ -8,6 +8,7 @@ use ApiPlatform\Doctrine\Orm\State\Options;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\BoatType;
+use App\Entity\SessionSource;
 use App\Entity\SpeedSession;
 use Symfony\Component\ObjectMapper\Attribute\Map;
 use Symfony\Component\Uid\Uuid;
@@ -41,5 +42,6 @@ final readonly class SpeedSessionListItem
         public ?float $best1000m,
         public ?float $best1nm,
         public bool $ranked,
+        public SessionSource $source,
     ) {}
 }

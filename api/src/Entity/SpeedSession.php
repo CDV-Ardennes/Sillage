@@ -11,8 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A speed session recorded by the phone of a sailor (ADR 0021). Once it is saved, only its place in the
- * rankings can change (ADR 0023).
+ * A speed session sent by the phone of a sailor (ADR 0021), measured by it or imported from a file (ADR 0027). Once it is
+ * saved, only its place in the rankings can change (ADR 0023).
  */
 #[ORM\Entity(repositoryClass: SpeedSessionRepository::class)]
 class SpeedSession
@@ -52,6 +52,8 @@ class SpeedSession
         /** @var list<array{time: int, latitude: float, longitude: float, speed: float, accuracy: float|null}> */
         #[ORM\Column(type: Types::JSONB)]
         public private(set) array $fixes,
+        #[ORM\Column(length: 16, options: ['default' => 'phone'])]
+        public private(set) SessionSource $source = SessionSource::Phone,
     ) {
         $this->track = \count($fixes) < 2
             ? null

@@ -32,6 +32,7 @@ import { deleteSessionsOf } from '@/sessions/storage';
 import {
   dismissResult,
   getSessionSnapshot,
+  isMeasuring,
   stopSession,
   subscribeToSession,
 } from '@/speed/session';
@@ -72,12 +73,6 @@ export function subscribeToAuth(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
-}
-
-function isMeasuring(): boolean {
-  const { status } = getSessionSnapshot();
-
-  return status === 'starting' || status === 'tracking';
 }
 
 /** The speed screen shows a measurement, or the result that the sailor hasn't closed yet. */

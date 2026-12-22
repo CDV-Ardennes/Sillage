@@ -1,4 +1,6 @@
-import { uuidV7 } from '@/sessions/uuid';
+import { uuidV5, uuidV7 } from '@/sessions/uuid';
+
+jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
 
 const zeros = new Uint8Array(10);
 const ones = new Uint8Array(10).fill(255);
@@ -19,5 +21,13 @@ describe('uuidV7', () => {
 
   it('sorts by time', () => {
     expect(uuidV7(1_766_300_000_000, ones) < uuidV7(1_766_300_000_001, zeros)).toBe(true);
+  });
+});
+
+describe('uuidV5', () => {
+  it('makes the example of RFC 9562', async () => {
+    const dns = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
+
+    expect(await uuidV5(dns, 'www.example.com')).toBe('2ed6657d-e927-568b-95e1-2665a8aea6a2');
   });
 });

@@ -39,6 +39,7 @@ const session: SavedSession = {
   bests: { 100: 12.34, 500: 10.5, 1000: 9.96, 1852: null },
   isUploaded: false,
   isRanked: true,
+  source: 'phone',
 };
 
 describe('SessionsView', () => {

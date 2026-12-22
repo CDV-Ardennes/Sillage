@@ -1,6 +1,9 @@
 import type { BoatType } from '@/sessions/boat-types';
 import type { BestSpeeds } from '@/speed/best';
 
+/** Where the points come from: measured by the phone, or imported from a file (ADR 0027). The API has the same codes. */
+export type SessionSource = 'phone' | 'file';
+
 export type NewSession = {
   /** The sailor, null in a build without login. */
   profileId: string | null;
@@ -13,8 +16,9 @@ export type NewSession = {
 
 /** A session of the history, without its track. */
 export type SavedSession = NewSession & {
-  /** UUID v7 made on the phone. It becomes the id on the API. */
+  /** UUID made on the phone: v7 for a measurement, v5 for an import. It becomes the id on the API. */
   id: string;
+  source: SessionSource;
   /** The API has the session (ADR 0021). */
   isUploaded: boolean;
   /** False: the sailor took it out of the rankings (ADR 0023). */
@@ -29,8 +33,8 @@ export type TrackPoint = {
   longitude: number;
   /** Doppler speed in m/s. */
   speed: number;
-  /** Horizontal accuracy in meters. */
-  accuracy: number;
+  /** Horizontal accuracy in meters. Null when the file of an import doesn't have it. */
+  accuracy: number | null;
 };
 
 export type SavedSessions =

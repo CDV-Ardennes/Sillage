@@ -5,6 +5,10 @@ import { idleSession, type SessionState } from './types';
 
 export const isSessionSupported = false;
 
+export function isMeasuring(): boolean {
+  return false;
+}
+
 export function getSessionSnapshot(): SessionState {
   return idleSession;
 }

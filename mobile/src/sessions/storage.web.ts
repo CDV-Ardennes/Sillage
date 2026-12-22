@@ -18,6 +18,8 @@ export function getSavedSessions(): SavedSessions {
 
 export function saveSession(): void {}
 
+export function saveImportedSession(): void {}
+
 export function getUnsentSessions(): SavedSession[] {
   return [];
 }

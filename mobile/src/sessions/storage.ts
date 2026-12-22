@@ -9,7 +9,13 @@ import KeyValueStore from 'expo-sqlite/kv-store';
 
 import { isBoatType, type BoatType } from '@/sessions/boat-types';
 import { getDatabase } from '@/sessions/database';
-import type { NewSession, SavedSession, SavedSessions, TrackPoint } from '@/sessions/types';
+import type {
+  NewSession,
+  SavedSession,
+  SavedSessions,
+  SessionSource,
+  TrackPoint,
+} from '@/sessions/types';
 import { UUID_RANDOM_BYTES, uuidV7 } from '@/sessions/uuid';
 
 export const isStorageSupported = true;
@@ -28,6 +34,7 @@ type SessionRow = {
   best_1nm: number | null;
   uploaded_at: number | null;
   ranked: number;
+  source: string;
 };
 
 /** The last list that was read, until the next write. */
@@ -61,6 +68,7 @@ function toSession(row: SessionRow): SavedSession {
     },
     isUploaded: row.uploaded_at !== null,
     isRanked: row.ranked !== 0,
+    source: row.source === 'file' ? 'file' : 'phone',
   };
 }
 
@@ -87,9 +95,26 @@ export function getSavedSessions(profileId: string | null): SavedSessions {
   return cache.saved;
 }
 
-/** Writes the session with its whole track, or nothing. Throws when it fails. */
+/** Writes a measurement with its whole track, or nothing. Throws when it fails. */
 export function saveSession(session: NewSession, track: readonly TrackPoint[]): void {
-  const id = uuidV7(session.startedAt, getRandomBytes(UUID_RANDOM_BYTES));
+  insert(uuidV7(session.startedAt, getRandomBytes(UUID_RANDOM_BYTES)), 'phone', session, track);
+}
+
+/** Writes an import with its whole track, or nothing. Throws when it fails, and when its id is already there. */
+export function saveImportedSession(
+  id: string,
+  session: NewSession,
+  track: readonly TrackPoint[],
+): void {
+  insert(id, 'file', session, track);
+}
+
+function insert(
+  id: string,
+  source: SessionSource,
+  session: NewSession,
+  track: readonly TrackPoint[],
+): void {
   const { bests } = session;
   const points = track.map((point) => [
     point.timestamp,
@@ -103,8 +128,9 @@ export function saveSession(session: NewSession, track: readonly TrackPoint[]): 
   db.withTransactionSync(() => {
     db.runSync(
       `INSERT INTO speed_session
-        (id, profile_id, boat_type, started_at, ended_at, best_100m, best_500m, best_1000m, best_1nm)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        (id, profile_id, boat_type, started_at, ended_at, best_100m, best_500m, best_1000m, best_1nm,
+          source)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         session.profileId,
@@ -115,6 +141,7 @@ export function saveSession(session: NewSession, track: readonly TrackPoint[]): 
         bests[500],
         bests[1000],
         bests[1852],
+        source,
       ],
     );
     // One call for the thousands of points of a session, instead of one per point.
@@ -146,7 +173,7 @@ export function getTrack(sessionId: string): TrackPoint[] {
       FROM (SELECT * FROM fix WHERE session_id = ? ORDER BY timestamp)`,
     [sessionId],
   );
-  const points: [number, number, number, number, number][] = JSON.parse(row?.points ?? '[]');
+  const points: [number, number, number, number, number | null][] = JSON.parse(row?.points ?? '[]');
 
   return points.map(([timestamp, latitude, longitude, speed, accuracy]) => ({
     timestamp,
@@ -157,12 +184,25 @@ export function getTrack(sessionId: string): TrackPoint[] {
   }));
 }
 
-/** The API has the session. Throws when it fails. */
-export function markUploaded(sessionId: string): void {
-  getDatabase().runSync('UPDATE speed_session SET uploaded_at = ? WHERE id = ?', [
-    Date.now(),
-    sessionId,
-  ]);
+/**
+ * The API has the session. `known` is what it has: another phone can have sent the same import before, and the first
+ * version wins (ADR 0027). Throws when it fails.
+ */
+export function markUploaded(
+  sessionId: string,
+  known: Pick<SavedSession, 'boatType' | 'isRanked'> | null = null,
+): void {
+  getDatabase().runSync(
+    `UPDATE speed_session
+      SET uploaded_at = ?, boat_type = coalesce(?, boat_type), ranked = coalesce(?, ranked)
+      WHERE id = ?`,
+    [
+      Date.now(),
+      known?.boatType ?? null,
+      known === null ? null : Number(known.isRanked),
+      sessionId,
+    ],
+  );
   publish();
 }
 

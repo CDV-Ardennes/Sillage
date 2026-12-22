@@ -35,6 +35,22 @@ const MIGRATIONS: readonly string[] = [
   'ALTER TABLE speed_session ADD COLUMN uploaded_at INTEGER',
   // 0: the sailor took the session out of the rankings (ADR 0023).
   'ALTER TABLE speed_session ADD COLUMN ranked INTEGER NOT NULL DEFAULT 1',
+  // The imports (ADR 0027). SQLite can't make a column nullable: the table of the points is built again.
+  `
+  ALTER TABLE speed_session ADD COLUMN source TEXT NOT NULL DEFAULT 'phone';
+  CREATE TABLE new_fix (
+    session_id TEXT NOT NULL REFERENCES speed_session (id) ON DELETE CASCADE,
+    timestamp INTEGER NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    speed REAL NOT NULL,
+    accuracy REAL,
+    PRIMARY KEY (session_id, timestamp)
+  ) WITHOUT ROWID;
+  INSERT INTO new_fix SELECT session_id, timestamp, latitude, longitude, speed, accuracy FROM fix;
+  DROP TABLE fix;
+  ALTER TABLE new_fix RENAME TO fix;
+  `,
 ];
 
 let database: SQLiteDatabase | null = null;

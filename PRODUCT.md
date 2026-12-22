@@ -41,6 +41,7 @@ Built today:
 - Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The result and the history show the four.
 - Boat type asked at each start, stop confirmation, result of the session, and history kept on the phone (#5, ADR 0020).
 - Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0021).
+- Past sessions of a watch imported from FIT files or from the ZIP of Garmin Connect, without network, then sent and ranked like the others (#31, ADR 0027). The file stays on the phone, and the heart rate is never kept.
 - Rankings per boat type and distance, everywhere or in one record area, with the best speed of each sailor (#6, ADR 0023). A sailor can take a session out of them.
 - Record areas on a map, with the position of the user (#3, ADR 0010 to 0012). The areas come from fixtures, and no production API serves them yet.
 - Courses between two lines, such as the « Classique du Lac »: a session that crosses them is timed, and each course has a ranking per boat type (#27, ADR 0025). The club draws the courses in the admin.

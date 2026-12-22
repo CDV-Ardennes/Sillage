@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Fakes of the phone, of Coupée, and of the profile and the speed sessions of the API. Usage:
  *
@@ -5,6 +6,8 @@
  *   jest.mock('expo-web-browser', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser);
  *   jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
  */
+import { createHash } from 'node:crypto';
+
 const ISSUER = 'https://coupee.cdv-ardennes.fr/realms/coupee';
 const API = 'https://api.example.com';
 
@@ -18,11 +21,13 @@ export const mockSecureStore = {
 };
 
 export const mockCrypto = {
-  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  CryptoDigestAlgorithm: { SHA1: 'SHA-1', SHA256: 'SHA-256' },
   CryptoEncoding: { BASE64: 'base64' },
   getRandomBytes: (size: number) => new Uint8Array(size).fill(7),
   getRandomValues: (values: Uint8Array) => values.fill(7),
   digestStringAsync: async () => 'challenge',
+  digest: async (algorithm: string, data: Uint8Array) =>
+    new Uint8Array(createHash(algorithm.replace('-', '')).update(data).digest()).buffer,
 };
 
 type Answer = { status: number; body?: unknown };

@@ -9,6 +9,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Put;
 use App\Entity\BoatType;
+use App\Entity\SessionSource;
 use App\State\UploadSpeedSessionProcessor;
 use App\Validator\Fixes;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -59,5 +60,7 @@ final readonly class SpeedSessionUpload
         public ?float $best1000m = null,
         #[Assert\Positive]
         public ?float $best1nm = null,
+        #[ApiProperty(description: 'Where the points come from. The apps installed before the import don\'t send it.')]
+        public SessionSource $source = SessionSource::Phone,
     ) {}
 }

@@ -6,12 +6,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountError } from '@/components/account-text';
 import { BestSpeeds } from '@/components/best-speeds';
 import { Figure } from '@/components/figure';
+import { ImportView } from '@/components/import-screen';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { fetchCourseTimes, type CourseTime } from '@/courses/course-times';
 import { useAction } from '@/hooks/use-action';
+import { useProfileId } from '@/hooks/use-auth';
 import { useCollection } from '@/hooks/use-collection';
+import { useIsMeasuring } from '@/hooks/use-is-measuring';
 import { useSavedSessions } from '@/hooks/use-saved-sessions';
+import { useSessionImport } from '@/hooks/use-session-import';
 import { canBeRanked, setSessionRanked } from '@/sessions/ranked';
 import { isStorageSupported } from '@/sessions/storage';
 import type { SavedSession, SavedSessions } from '@/sessions/types';
@@ -28,6 +32,9 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
     <View style={styles.item}>
       <View style={styles.itemHeader}>
         <Text style={styles.date}>{formatDateTime(session.startedAt)}</Text>
+        {session.source === 'file' && (
+          <Text style={styles.date}>{t('sessions.screen.imported')}</Text>
+        )}
         <View style={styles.boat}>
           <Text style={styles.boatType}>{t(`boatTypes.${session.boatType}`)}</Text>
           <Figure
@@ -104,13 +111,14 @@ function Message({ children }: { children: string }) {
   );
 }
 
-function Empty() {
+function Empty({ canImport }: { canImport: boolean }) {
   const { t } = useTranslation();
 
   return (
     <View style={styles.empty}>
       <Text style={styles.emptyTitle}>{t('sessions.screen.empty')}</Text>
       <Text style={styles.emptyHint}>{t('sessions.screen.emptyHint')}</Text>
+      {canImport && <Text style={styles.emptyHint}>{t('sessions.screen.importHint')}</Text>}
     </View>
   );
 }
@@ -122,6 +130,10 @@ type SessionsViewProps = {
   courseTimes?: readonly CourseTime[];
   /** The times couldn't be loaded: they need the network. */
   hasCourseTimesError?: boolean;
+  /** Opens the import. Undefined when it isn't available: without login, during a measurement, and on web. */
+  onImport?: () => void;
+  /** The picker of the phone couldn't open. */
+  hasImportError?: boolean;
 };
 
 /** What the Sessions screen shows for a given history. */
@@ -130,6 +142,8 @@ export function SessionsView({
   isSupported,
   courseTimes = [],
   hasCourseTimesError = false,
+  onImport,
+  hasImportError = false,
 }: SessionsViewProps) {
   const { t } = useTranslation();
   const sessions = isSupported && saved.status === 'ready' ? saved.sessions : [];
@@ -150,9 +164,19 @@ export function SessionsView({
         ListHeaderComponentStyle={styles.header}
         ListHeaderComponent={
           <View>
-            <Text style={styles.title} role="heading">
-              {t('sessions.screen.title')}
-            </Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title} role="heading">
+                {t('sessions.screen.title')}
+              </Text>
+              {onImport !== undefined && (
+                <TextButton label={t('sessions.screen.import')} onPress={onImport} />
+              )}
+            </View>
+            {hasImportError && (
+              <Text style={styles.caption} role="alert">
+                {t('sessions.screen.importError')}
+              </Text>
+            )}
             {sessions.length > 0 && <Text style={styles.caption}>{t('speed.bests.caption')}</Text>}
             {hasCourseTimesError && (
               <Text style={styles.caption}>{t('sessions.screen.courseTimesError')}</Text>
@@ -165,7 +189,7 @@ export function SessionsView({
           ) : saved.status === 'error' ? (
             <Message>{t('sessions.screen.error')}</Message>
           ) : (
-            <Empty />
+            <Empty canImport={onImport !== undefined} />
           )
         }
       />
@@ -175,6 +199,9 @@ export function SessionsView({
 
 export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   const saved = useSavedSessions();
+  const profileId = useProfileId();
+  const isMeasuring = useIsMeasuring();
+  const { state, open, change, save, close } = useSessionImport(profileId);
   const sessions = saved.status === 'ready' ? saved.sessions : [];
   // Only the API computes the times. Each session that it receives can bring new ones.
   const uploadedCount = sessions.filter(({ isUploaded }) => isUploaded).length;
@@ -187,12 +214,29 @@ export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   return (
     <>
       {isFocused && <StatusBar style="light" />}
-      <SessionsView
-        saved={saved}
-        isSupported={isStorageSupported}
-        courseTimes={courseTimes.items}
-        hasCourseTimesError={courseTimes.status === 'error'}
-      />
+      {state.step === 'none' ? (
+        <SessionsView
+          saved={saved}
+          isSupported={isStorageSupported}
+          courseTimes={courseTimes.items}
+          hasCourseTimesError={courseTimes.status === 'error'}
+          onImport={
+            isStorageSupported && profileId !== null && !isMeasuring && saved.status === 'ready'
+              ? () => void open()
+              : undefined
+          }
+          hasImportError={state.hasFailed}
+        />
+      ) : (
+        <ImportView
+          state={state}
+          saved={sessions}
+          isMeasuring={isMeasuring}
+          onChange={change}
+          onSave={(choice, chosen) => void save(choice, chosen)}
+          onClose={close}
+        />
+      )}
     </>
   );
 }
@@ -216,8 +260,15 @@ const styles = StyleSheet.create({
   header: {
     paddingBottom: Spacing.two,
   },
-  title: {
+  titleRow: {
     minHeight: 32,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: Spacing.three,
+  },
+  title: {
     color: Colors.white,
     fontFamily: Lexend.semiBold,
     fontSize: 20,

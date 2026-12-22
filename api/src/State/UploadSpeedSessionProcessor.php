@@ -63,6 +63,7 @@ final readonly class UploadSpeedSessionProcessor implements ProcessorInterface
             $upload->best1000m,
             $upload->best1nm,
             array_map(self::keepKnownFields(...), $upload->fixes),
+            $upload->source,
         );
 
         $this->writer->save($session);

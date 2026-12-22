@@ -9,6 +9,7 @@ import { AppState } from 'react-native';
 
 import { ApiError, request } from '@/api/client';
 import { getAuthSnapshot, subscribeToAuth } from '@/auth/session';
+import { isBoatType } from '@/sessions/boat-types';
 import {
   adoptSessions,
   getTrack,
@@ -46,6 +47,7 @@ function round(value: number, decimals: number): number {
 function toBody(session: SavedSession): object {
   return {
     boatType: session.boatType,
+    source: session.source,
     startedAt: new Date(session.startedAt).toISOString(),
     // The clock of the phone can go back during a session, and the API wants an end after the start.
     endedAt: new Date(Math.max(session.endedAt, session.startedAt + 1)).toISOString(),
@@ -59,7 +61,7 @@ function toBody(session: SavedSession): object {
       latitude: round(point.latitude, 7),
       longitude: round(point.longitude, 7),
       speed: round(point.speed, 3),
-      accuracy: round(point.accuracy, 1),
+      accuracy: point.accuracy === null ? null : round(point.accuracy, 1),
     })),
   };
 }
@@ -69,15 +71,32 @@ function isRefusal(error: unknown): boolean {
   return error instanceof ApiError && [400, 404, 413, 422].includes(error.status);
 }
 
-async function send(session: SavedSession, profileId: string): Promise<void> {
+type KnownSession = Pick<SavedSession, 'boatType' | 'isRanked'>;
+
+/** What the API has under this id, null when its answer can't be read: the session is sent all the same. */
+async function readKnownSession(response: Response): Promise<KnownSession | null> {
+  const payload: unknown = await response.json().catch(() => null);
+  if (typeof payload !== 'object' || payload === null) {
+    return null;
+  }
+  const { boatType, ranked } = payload as Record<string, unknown>;
+
+  return isBoatType(boatType) && typeof ranked === 'boolean'
+    ? { boatType, isRanked: ranked }
+    : null;
+}
+
+async function send(session: SavedSession, profileId: string): Promise<KnownSession | null> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   sending = { profileId, controller };
   try {
-    await request('PUT', `/api/speed_sessions/${session.id}`, {
+    const response = await request('PUT', `/api/speed_sessions/${session.id}`, {
       body: toBody(session),
       signal: controller.signal,
     });
+
+    return await readKnownSession(response);
   } finally {
     clearTimeout(timeout);
     sending = null;
@@ -102,8 +121,9 @@ async function sendAll(): Promise<void> {
     if (currentProfileId() !== profileId) {
       return;
     }
+    let known: KnownSession | null;
     try {
-      await send(session, profileId);
+      known = await send(session, profileId);
     } catch (error) {
       if (!isRefusal(error)) {
         throw error;
@@ -111,7 +131,7 @@ async function sendAll(): Promise<void> {
       refused.add(session.id);
       continue;
     }
-    markUploaded(session.id);
+    markUploaded(session.id, known);
   }
 }
 

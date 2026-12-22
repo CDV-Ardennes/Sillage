@@ -51,7 +51,8 @@ function setSession(next: SessionState): void {
   listeners.forEach((listener) => listener());
 }
 
-function isActive(): boolean {
+/** A measurement is starting or running. */
+export function isMeasuring(): boolean {
   return session.status === 'starting' || session.status === 'tracking';
 }
 
@@ -104,7 +105,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(
   SPEED_TASK,
   async ({ data, error }) => {
     // Updates without a session in this JS runtime are left over from a killed app: stop them.
-    if (!isActive()) {
+    if (!isMeasuring()) {
       // May race with the stop of `stopSession`, which reports its own failures: nothing to report here.
       await stopLocationUpdates().catch(() => {});
       return;
@@ -140,7 +141,7 @@ async function requestNotificationPermission(): Promise<void> {
  * permission for the foreground service notification.
  */
 export async function startSession(chosen: SessionSetup): Promise<void> {
-  if (isActive()) {
+  if (isMeasuring()) {
     return;
   }
   setLastBoatType(chosen.boatType);
