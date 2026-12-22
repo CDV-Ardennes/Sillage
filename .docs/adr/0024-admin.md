@@ -1,6 +1,6 @@
 # 0024. Admin
 
-- Status: Accepted (amends 0010, 0014 and 0023)
+- Status: Accepted (amends 0010, 0014 and 0023), access superseded by 0026
 - Date: 2026-12-22
 
 ## Context

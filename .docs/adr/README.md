@@ -22,7 +22,7 @@ supersedes the old one, and set the status of the old one to
 | 0011 | [Mobile map: MapLibre and OpenFreeMap](0011-mobile-map.md) | Accepted |
 | 0012 | [Location on the map](0012-location-on-the-map.md) (amends 0005) | Accepted |
 | 0013 | [API resources as DTOs](0013-api-resources-as-dtos.md) (amends 0002) | Accepted |
-| 0014 | [Authentication with Coupée](0014-authentication-with-coupee.md) (amends 0010) | Accepted, amended by 0024 |
+| 0014 | [Authentication with Coupée](0014-authentication-with-coupee.md) (amends 0010) | Accepted, amended by 0024 and 0026 |
 | 0015 | [Publish on Expo without git, and wait for the result](0015-publish-on-expo-without-git.md) (amends 0009) | Accepted |
 | 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) (amends 0010) | Accepted, backups suspended by 0017 |
 | 0017 | [No database backup for now](0017-no-database-backup-for-now.md) (amends 0016) | Accepted, amended by 0021 |
@@ -32,8 +32,9 @@ supersedes the old one, and set the status of the old one to
 | 0021 | [Sessions sent to the API](0021-sessions-sent-to-the-api.md) (amends 0017, 0020) | Accepted, amended by 0023 and 0025 |
 | 0022 | [Track storage on the API](0022-track-storage-on-the-api.md) | Accepted, amended by 0023 |
 | 0023 | [Rankings](0023-rankings.md) (amends 0021, 0022) | Accepted, amended by 0024 and 0025 |
-| 0024 | [Admin](0024-admin.md) (amends 0010, 0014, 0023) | Accepted |
+| 0024 | [Admin](0024-admin.md) (amends 0010, 0014, 0023) | Accepted, access superseded by 0026 |
 | 0025 | [Courses timed between two lines](0025-courses.md) (amends 0021, 0023) | Accepted |
+| 0026 | [Admins by email](0026-admins-by-email.md) (amends 0014, 0024) | Accepted |
 
 ## Format
 

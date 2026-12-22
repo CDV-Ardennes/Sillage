@@ -4,37 +4,45 @@ declare(strict_types=1);
 
 namespace App\Command;
 
-use App\Repository\UserRepository;
+use App\Entity\Admin;
+use App\Repository\AdminRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-/** The first admin gets the access with this command. The admins then give it to the others in the admin (ADR 0024). */
-#[AsCommand('app:admin:grant', 'Give a sailor the access to the admin')]
+/** The first admin gets the access with this command. The admins then give it to the others in the admin (ADR 0026). */
+#[AsCommand('app:admin:grant', 'Give an email the access to the admin')]
 final readonly class GrantAdminCommand
 {
     public function __construct(
-        private UserRepository $users,
+        private AdminRepository $admins,
         private EntityManagerInterface $entityManager,
+        private ValidatorInterface $validator,
     ) {}
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Argument('Nickname of the sailor, who created their profile in the mobile app')]
-        string $nickname,
+        #[Argument('Email of the Coupée account, which may not exist yet')]
+        string $email,
     ): int {
-        $user = $this->users->findOneByNickname($nickname);
-        if (null === $user) {
-            $io->error('There is no sailor with this nickname.');
+        $admin = $this->admins->findOneByEmail($email);
+        if (null === $admin) {
+            $admin = new Admin($email);
+            $violations = $this->validator->validate($admin);
+            if (0 < $violations->count()) {
+                $io->error((string) $violations->get(0)->getMessage());
 
-            return Command::FAILURE;
+                return Command::FAILURE;
+            }
+
+            $this->entityManager->persist($admin);
+            $this->entityManager->flush();
         }
 
-        $user->grantAdmin();
-        $this->entityManager->flush();
-        $io->success(\sprintf('%s can open the admin.', $user->nickname));
+        $io->success(\sprintf('%s can open the admin.', $admin->email));
 
         return Command::SUCCESS;
     }

@@ -57,7 +57,7 @@ final class AdminRecordAreaTest extends AdminTestCase
 
     public function testChangingTheOutlineComputesTheBestSpeedsAgain(): void
     {
-        self::session(self::CAMILLE);
+        self::session(self::DOMINIQUE);
         $inside = self::session(self::DOMINIQUE, self::WEST + 0.03);
         $this->create(self::NAME, self::outline());
 

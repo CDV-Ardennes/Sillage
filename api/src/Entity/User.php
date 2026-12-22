@@ -44,7 +44,7 @@ class User
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     public private(set) \DateTimeImmutable $createdAt;
 
-    /** Opens the admin (ADR 0024). Never sent nor accepted by the API. */
+    /** Not used: the previous release reads this column. The next release drops it (ADR 0016, 0026). */
     #[ORM\Column(options: ['default' => false])]
     public private(set) bool $isAdmin = false;
 
@@ -60,16 +60,6 @@ class User
     {
         $this->nickname = $nickname;
         $this->nicknameCanonical = self::canonicalize($nickname);
-    }
-
-    public function grantAdmin(): void
-    {
-        $this->isAdmin = true;
-    }
-
-    public function revokeAdmin(): void
-    {
-        $this->isAdmin = false;
     }
 
     /** Two nicknames with the same canonical form are the same for the sailors. */

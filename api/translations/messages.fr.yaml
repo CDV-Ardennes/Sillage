@@ -14,10 +14,15 @@ admin:
         nickname: Pseudo
         created_at: Créé le
         sessions: Sessions
-        is_admin: Administrateur
-        is_admin_help: Un administrateur gère les zones et les marins, et donne l’accès à d’autres marins.
-        own_access_help: Vous ne pouvez pas retirer votre propre accès. Un autre administrateur peut le faire.
         delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
+    admin:
+        singular: Administrateur
+        plural: Administrateurs
+        new: Ajouter un administrateur
+        email: Adresse e-mail
+        email_help: L’adresse du compte Coupée de cette personne. Elle n’a pas besoin de l’application mobile ni d’un pseudo.
+        created_at: Ajouté le
+        delete_confirmation: 'Retirer l’accès de « %email% » à l’administration ?'
     outline:
         help: 'Touchez la carte pour poser les points, puis touchez le premier point pour fermer le contour. Ensuite, faites glisser un point pour le déplacer, ou un point intermédiaire pour en ajouter un. Pour supprimer un point : clic droit, ou appui long sur un écran tactile.'
         geojson_help: Vous pouvez aussi coller un contour ici. Il apparaît sur la carte.
@@ -53,7 +58,7 @@ admin:
         attribution: Afficher ou masquer les sources de la carte
     refused:
         title: Accès refusé
-        text: Votre compte n’a pas accès à l’administration de Sillage. Un administrateur peut vous donner l’accès, une fois votre profil créé dans l’application.
+        text: Votre compte n’a pas accès à l’administration de Sillage. Un administrateur peut vous donner l’accès, avec l’adresse e-mail de votre compte Coupée.
         logout: Se déconnecter
     login_failed:
         title: Connexion impossible

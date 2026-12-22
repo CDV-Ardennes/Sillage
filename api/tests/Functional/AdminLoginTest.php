@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Admin;
 use App\Tests\Support\AdminTestCase;
 use App\Tests\Support\FakeOidcProvider;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -13,21 +14,36 @@ final class AdminLoginTest extends AdminTestCase
 {
     public function testAnAdminLogsInWithCoupee(): void
     {
-        $this->coupee()->logIn($this->client, self::CAMILLE);
+        $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL);
         static::assertResponseRedirects('http://localhost/admin');
         $this->client->followRedirects();
         $this->client->request('GET', '/admin');
 
         static::assertResponseIsSuccessful();
         static::assertSelectorTextContains('h1', 'Zones');
-        // The menu of the user shows the nickname, not the "sub" of Coupée.
-        static::assertSelectorTextContains('.user-menu-wrapper', 'Camille');
-        static::assertStringNotContainsString(self::CAMILLE, (string) $this->client->getResponse()->getContent());
+        static::assertSelectorTextContains('.user-menu-wrapper', self::CAMILLE_EMAIL);
     }
 
-    public function testAPersonWithoutAProfileIsRefusedAndCanLogOut(): void
+    public function testTheCaseOfTheEmailDoesNotMatter(): void
     {
-        $this->coupee()->logIn($this->client, 'nobody');
+        $this->coupee()->logIn($this->client, 'Camille@Example.com');
+        $this->client->request('GET', '/admin/zones');
+
+        static::assertResponseIsSuccessful();
+    }
+
+    public function testAnEmailThatCoupeeHasNotVerifiedCannotLogIn(): void
+    {
+        $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL, isEmailVerified: false);
+        static::assertResponseRedirects('http://localhost/admin/connexion/echec');
+
+        $this->client->request('GET', '/admin/zones');
+        static::assertNotEmpty(FakeOidcProvider::authorizationQuery($this->client));
+    }
+
+    public function testAPersonWithoutTheAccessIsRefusedAndCanLogOut(): void
+    {
+        $this->coupee()->logIn($this->client, self::DOMINIQUE_EMAIL);
         $this->client->followRedirect();
         self::assertRefused();
 
@@ -42,15 +58,17 @@ final class AdminLoginTest extends AdminTestCase
 
     public function testRemovingTheAccessTakesEffectAtTheNextRequest(): void
     {
-        $this->coupee()->logIn($this->client, self::CAMILLE);
+        $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL);
         $this->client->request('GET', '/admin/marins');
         static::assertResponseIsSuccessful();
 
-        self::sailor(self::CAMILLE)->revokeAdmin();
+        $camille = self::entityManager()->getRepository(Admin::class)->findOneBy(['email' => self::CAMILLE_EMAIL]);
+        static::assertNotNull($camille);
+        self::entityManager()->remove($camille);
         self::entityManager()->flush();
 
         // The session is over. Coupée logs the person in again without asking anything, and the admin refuses them.
-        $this->coupee()->logIn($this->client, self::CAMILLE);
+        $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL);
         $this->client->followRedirect();
         self::assertRefused();
     }
@@ -68,7 +86,7 @@ final class AdminLoginTest extends AdminTestCase
     public function testTheSessionOfTheAdminDoesNotOpenTheApi(): void
     {
         // Not loginUser(), which also logs the test client in to the API.
-        $this->coupee()->logIn($this->client, self::CAMILLE);
+        $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL);
         $this->client->request('GET', '/api/me');
 
         static::assertResponseStatusCodeSame(401);

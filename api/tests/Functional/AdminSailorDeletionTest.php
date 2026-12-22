@@ -33,19 +33,8 @@ final class AdminSailorDeletionTest extends AdminTestCase
         $this->delete($crawler, self::DOMINIQUE);
 
         static::assertResponseRedirects();
-        static::assertSame(1, self::entityManager()->getRepository(User::class)->count());
+        static::assertSame(0, self::entityManager()->getRepository(User::class)->count());
         static::assertSame(0, self::entityManager()->getRepository(SpeedSession::class)->count());
-    }
-
-    public function testAdminsCannotDeleteTheirOwnProfile(): void
-    {
-        $crawler = $this->client->request('GET', '/admin/marins');
-        static::assertStringNotContainsString($this->path(self::CAMILLE), $crawler->html());
-
-        $this->delete($crawler, self::CAMILLE);
-
-        static::assertResponseStatusCodeSame(403);
-        static::assertSame('Camille', self::sailor(self::CAMILLE)->nickname);
     }
 
     private function delete(Crawler $list, string $subject): void

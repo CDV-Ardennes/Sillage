@@ -4,25 +4,24 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Entity\User;
+use App\Entity\Admin;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * What admins can't do on their own profile, so that there is always an admin left (ADR 0024).
+ * Admins can't remove their own access, so that there is always an admin left (ADR 0026).
  *
- * @extends Voter<string, User>
+ * @extends Voter<string, Admin>
  */
-final class SailorVoter extends Voter
+final class AdminVoter extends Voter
 {
-    public const string DELETE = 'SAILOR_DELETE';
-    public const string CHANGE_ACCESS = 'SAILOR_CHANGE_ACCESS';
+    public const string DELETE = 'ADMIN_DELETE';
 
     #[\Override]
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return \in_array($attribute, [self::DELETE, self::CHANGE_ACCESS], strict: true) && $subject instanceof User;
+        return self::DELETE === $attribute && $subject instanceof Admin;
     }
 
     #[\Override]
@@ -35,7 +34,7 @@ final class SailorVoter extends Voter
     ): bool {
         return (
             \in_array(AdminUser::ROLE, $token->getRoleNames(), strict: true)
-            && $subject->coupeeSubject !== $token->getUserIdentifier()
+            && $subject->email !== $token->getUserIdentifier()
         );
     }
 }

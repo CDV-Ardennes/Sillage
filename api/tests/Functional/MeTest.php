@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\ApiResource\MeDetail;
-use App\Repository\UserRepository;
-use App\Tests\Support\FakeOidcProvider;
 use App\Tests\Support\ProfileTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
@@ -52,22 +50,6 @@ final class MeTest extends ProfileTestCase
             );
             static::assertStringNotContainsString(self::CAMILLE, $response->getContent());
         }
-    }
-
-    public function testAPersonCannotGiveThemselvesTheAccessToTheAdmin(): void
-    {
-        foreach (['POST' => 'application/ld+json', 'PATCH' => 'application/merge-patch+json'] as $method => $type) {
-            static::createClient()->request($method, '/api/me', [
-                'auth_bearer' => FakeOidcProvider::accessToken(self::CAMILLE),
-                'headers' => ['Content-Type' => $type],
-                'json' => ['nickname' => 'Embruns', 'isAdmin' => true, 'admin' => true],
-            ]);
-            static::assertResponseIsSuccessful();
-        }
-
-        $users = static::getContainer()->get(UserRepository::class);
-        static::assertInstanceOf(UserRepository::class, $users);
-        static::assertFalse($users->findOneByNickname('Embruns')?->isAdmin);
     }
 
     public function testAPersonHasOneProfile(): void

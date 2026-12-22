@@ -26,7 +26,8 @@ final class FakeOidcProvider
     private static ?JWK $key = null;
 
     /** The person who logs in to the admin, and the nonce of their login. */
-    private string $subject = '';
+    private string $email = '';
+    private bool $isEmailVerified = true;
     private string $nonce = '';
 
     public function __invoke(string $method, string $url): MockResponse
@@ -47,16 +48,20 @@ final class FakeOidcProvider
                 'keys' => [self::key()->toPublic()->all()],
             ]),
             self::ENDPOINT . '/token' => self::json([
-                'access_token' => self::accessToken($this->subject),
+                'access_token' => self::accessToken(self::subject($this->email)),
                 'token_type' => 'Bearer',
                 'expires_in' => 300,
-                'id_token' => self::accessToken($this->subject, [
+                'id_token' => self::accessToken(self::subject($this->email), [
                     'aud' => 'sillage',
                     'azp' => 'sillage',
                     'nonce' => $this->nonce,
                 ]),
             ]),
-            self::ENDPOINT . '/userinfo' => self::json(['sub' => $this->subject]),
+            self::ENDPOINT . '/userinfo' => self::json([
+                'sub' => self::subject($this->email),
+                'email' => $this->email,
+                'email_verified' => $this->isEmailVerified,
+            ]),
             default => throw new \LogicException(\sprintf('Unexpected request: %s %s', $method, $url)),
         };
     }
@@ -65,11 +70,12 @@ final class FakeOidcProvider
      * Opens the admin without a session, then comes back from Coupée as this person. The client must keep its kernel
      * (disableReboot), which holds this fake.
      */
-    public function logIn(KernelBrowser $client, string $subject): void
+    public function logIn(KernelBrowser $client, string $email, bool $isEmailVerified = true): void
     {
         $client->request('GET', '/admin');
         $query = self::authorizationQuery($client);
-        $this->subject = $subject;
+        $this->email = $email;
+        $this->isEmailVerified = $isEmailVerified;
         $this->nonce = $query['nonce'];
 
         $client->request('GET', '/oidc/check', ['state' => $query['state'], 'code' => 'code']);
@@ -124,6 +130,11 @@ final class FakeOidcProvider
     public static function newKey(): JWK
     {
         return new JWKFactory()->rsa(2048, ['alg' => 'RS256', 'use' => 'sig', 'kid' => 'test']);
+    }
+
+    private static function subject(string $email): string
+    {
+        return hash('xxh128', $email);
     }
 
     private static function key(): JWK
