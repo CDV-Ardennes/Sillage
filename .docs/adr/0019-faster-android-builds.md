@@ -21,9 +21,14 @@ Both settings are in the profile `preview` of `mobile/eas.json`.
 
 ## Consequences
 
+- Measured on Expo, without the queue, one build each: 19 minutes and 147 MB
+  before, 14.1 minutes and 48 MB with arm64 only and an empty cache, 12.8 minutes
+  with the cache of the previous build. Most of the gain comes from arm64.
 - The APK doesn't install on an old phone with a 32-bit system, nor on most
   emulators. To support 32-bit phones, add `armeabi-v7a` to the `gradleCommand`.
 - The local builds (`npx expo run:android`) don't use this profile, and don't
   change.
-- `eas.json` is part of the native fingerprint: a change of this file makes a new
-  build, and testers must install the new APK.
+- `eas.json` isn't part of the native fingerprint: a change of this file doesn't
+  make a new build, and the installed apps still receive the updates. To apply it
+  at once, start a build by hand. The next run of `mobile-publish` then puts its
+  APK in the GitHub release.
