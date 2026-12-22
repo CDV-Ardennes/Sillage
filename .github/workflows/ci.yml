@@ -384,6 +384,9 @@ jobs:
     name: Mobile / Publish on Expo
     if: needs.changes.outputs.mobile == 'true'
     needs: [changes, mobile-quality, mobile-tests]
+    outputs:
+      build-id: ${{ steps.build.outputs.id }}
+      apk-url: ${{ steps.build.outputs.apk-url }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -418,4 +421,35 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           message=$(git log -1 --format='%h %s')
-          npx --yes eas-cli@28.5.0 workflow:run .eas/workflows/publish-preview.yml --non-interactive --wait -F "message=$message" < /dev/null
+          npx --yes eas-cli@28.5.0 workflow:run .eas/workflows/publish-preview.yml --non-interactive --wait --json -F "message=$message" < /dev/null > "$RUNNER_TEMP/run.json"
+
+      # The build that the workflow made, or the one that received the update. An old build may have no URL any more:
+      # mobile-release only needs it for a build that the release doesn't have.
+      - name: Find the APK
+        id: build
+        env:
+          EAS_NO_VCS: 1
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          id=$(jq -er 'first(.jobs[] | select(.key == "get_android_build" or .key == "build_android") | .outputs.build_id // empty)' "$RUNNER_TEMP/run.json")
+          url=$(npx --yes eas-cli@28.5.0 build:view "$id" --json | jq -r '.artifacts.applicationArchiveUrl // empty')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "apk-url=$url" >> "$GITHUB_OUTPUT"
+
+  # Expo deletes its APKs after 14 days: the release "preview" keeps the current one (ADR 0018). A separate job, because
+  # its token can write to the repository: it runs no npm package.
+  mobile-release:
+    name: Mobile / Release the APK on GitHub
+    needs: [mobile-publish]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_ID: ${{ needs.mobile-publish.outputs.build-id }}
+          APK_URL: ${{ needs.mobile-publish.outputs.apk-url }}
+        run: .github/scripts/release-test-app.sh "$BUILD_ID" "$APK_URL" "$GITHUB_SHA"
