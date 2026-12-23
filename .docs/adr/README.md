@@ -15,7 +15,7 @@ the history. `AGENTS.md`, at the root, has the rules.
 | 0005 | [Use of the location: speed session and map](0005-mobile-location-tracking.md) |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) |
 | 0007 | [Best average speed over reference distances](0007-best-average-speed.md) |
-| 0008 | [Publish the test app with EAS](0008-publish-test-app-with-eas.md) |
+| 0008 | [Publish the app with EAS](0008-publish-app-with-eas.md) |
 | 0011 | [Mobile map: MapLibre and OpenFreeMap](0011-mobile-map.md) |
 | 0014 | [Authentication with Coupée](0014-authentication-with-coupee.md) |
 | 0016 | [Deployment on Kubernetes with Helm](0016-deployment-on-kubernetes.md) |
