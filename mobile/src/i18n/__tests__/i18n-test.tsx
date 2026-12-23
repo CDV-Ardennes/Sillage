@@ -34,6 +34,6 @@ describe('i18n', () => {
   });
 
   it('interpolates the values of a message', () => {
-    expect(i18n.t('speed.screen.speedLabel', { speed: '6,4' })).toBe('6,4 nœuds');
+    expect(i18n.t('speed.screen.speedLabel', { speed: '6,4', unit: 'nœuds' })).toBe('6,4 nœuds');
   });
 });

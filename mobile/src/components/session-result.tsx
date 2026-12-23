@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { BestSpeeds } from '@/components/best-speeds';
+import { BestSpeeds, BestSpeedsCaption } from '@/components/best-speeds';
 import { FieldButton } from '@/components/field-button';
 import { Figure } from '@/components/figure';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
@@ -26,7 +26,7 @@ export function SessionResult({ result, onClose }: { result: Result; onClose: ()
         />
       </View>
       <View>
-        <Text style={styles.caption}>{t('speed.bests.caption')}</Text>
+        <BestSpeedsCaption style={styles.caption} />
         <BestSpeeds bests={result.bests} size="large" />
       </View>
       <View style={styles.footer}>

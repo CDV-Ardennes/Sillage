@@ -19,6 +19,7 @@ import { fetchCourses } from '@/courses/courses';
 import { useAnswer } from '@/hooks/use-answer';
 import { useCollection } from '@/hooks/use-collection';
 import type { RecordsChoice } from '@/hooks/use-requested-records';
+import { useUnits } from '@/hooks/use-units';
 import { fetchRanking, rankingPath, type RankingEntry } from '@/rankings/rankings';
 import { fetchRecordAreas } from '@/record-areas/record-areas';
 import {
@@ -29,7 +30,7 @@ import {
 } from '@/sessions/boat-types';
 import { getLastBoatType } from '@/sessions/storage';
 import type { BestDistance } from '@/speed/best';
-import { formatDay, formatDuration, formatKnots } from '@/speed/format';
+import { formatDay, formatDuration, formatSpeed } from '@/speed/format';
 
 function ranked(boatType: BoatType | null): RankedBoatType | null {
   return boatType !== null && isRankedBoatType(boatType) ? boatType : null;
@@ -158,6 +159,7 @@ function SpeedRecords({
 }: SpeedRecordsProps) {
   const { t } = useTranslation();
   const [isChoosing, setIsChoosing] = useChoosing(isFocused);
+  const units = useUnits();
   const areas = useCollection(fetchRecordAreas, isFocused);
   const { status, answer, retry } = useAnswer(
     boatType === null ? null : rankingPath({ boatType, distance, areaId, clubId }),
@@ -194,7 +196,7 @@ function SpeedRecords({
   const toLine = (entry: RankingEntry, isOwn: boolean) => {
     const { rank, nickname, speedKn, date } = entry;
     const club = clubId === null ? entry.club : null;
-    const speed = formatKnots(speedKn);
+    const speed = formatSpeed(speedKn, units);
     const day = formatDay(date);
 
     return {
@@ -207,6 +209,7 @@ function SpeedRecords({
         rank: String(rank),
         nickname: withClub(nickname, club),
         speed,
+        unit: t(`units.${units}.spokenSpeed`),
         date: day,
       }),
     };
@@ -237,8 +240,16 @@ function SpeedRecords({
             onSelect={onSelectDistance}
           />
           {/* The distance in words too: the color of its cell isn't enough. */}
-          <Text style={styles.caption}>
-            {t('records.screen.caption', { distance: t(`speed.distances.${distance}`) })}
+          <Text
+            style={styles.caption}
+            accessibilityLabel={t('records.screen.caption', {
+              distance: t(`speed.distances.${distance}`),
+              unit: t(`units.${units}.spokenSpeed`),
+            })}>
+            {t('records.screen.caption', {
+              distance: t(`speed.distances.${distance}`),
+              unit: t(`units.${units}.speed`),
+            })}
           </Text>
         </>
       }

@@ -37,8 +37,9 @@ Sillage measures the speed of sailors by GPS and ranks their best runs. Success 
 
 Built today:
 
-- Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
+- Speed over ground during a session, in knots or in km/h, with one decimal (#1, ADR 0005).
 - Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The result and the history show the four.
+- Units chosen in the Profil tab: knots and nautical miles, the default, or km/h and kilometers (#44, ADR 0032). The choice stays on the phone and changes the display only.
 - Boat type asked at each start, stop confirmation, result of the session, and history kept on the phone (#5, ADR 0020).
 - Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0020).
 - Past sessions of a watch imported from FIT files or from the ZIP of Garmin Connect, without network, then sent and ranked like the others (#31, ADR 0027). The file stays on the phone, and the heart rate is never kept.
@@ -60,7 +61,7 @@ Constraints:
 - The nickname is the only public identity: the name and the email of a sailor are never shown. The other sailors see it in the rankings, with the club, a speed or a time on a course, and its day. There is no list of the members of a club.
 - The rankings need a login.
 - The location is used only during a session and while the Carte tab is on the screen (ADR 0005), with the "While in use" permission.
-- Boat types and their French labels are listed in #5. Speeds are in knots (`nds`).
+- Boat types and their French labels are listed in #5. Speeds are stored, sent and ranked in knots.
 
 Undecided: the role of the web build beyond a secondary target, and how a record area is created and by whom.
 

@@ -20,6 +20,7 @@ import { failSqlite, query, setKeyValue } from '@/sessions/__tests__/sqlite-mock
 import { deleteSessionsOf, saveSession } from '@/sessions/storage';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
 import { startSession, stopSession } from '@/speed/session';
+import { setUnits } from '@/units/units';
 
 jest.mock(
   'expo-document-picker',
@@ -112,6 +113,9 @@ describe('the import', () => {
     expect(screen.getByText('x.fit')).toBeOnTheScreen();
     expect(screen.getByText('Ce fichier est illisible.')).toBeOnTheScreen();
     expect(screen.getAllByText('Durée 0:59, 6,7 milles')).toHaveLength(4);
+    await act(() => setUnits('metric'));
+    expect(screen.getAllByText(/^Durée 0:59, 12,3\skm$/)).toHaveLength(4);
+    await act(() => setUnits('nautical'));
 
     await press('Importer (2)');
     expect(await screen.findByText(/^Sessions importées\s:\s2$/)).toBeOnTheScreen();

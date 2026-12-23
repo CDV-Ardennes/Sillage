@@ -3,10 +3,11 @@ import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-nati
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
 import { FieldButton } from '@/components/field-button';
-import { Figure, figureSizeToFit } from '@/components/figure';
+import { Figure, figureSizeToFit, figureWidth } from '@/components/figure';
 import { PublisherLogo } from '@/components/publisher-logo';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
-import { formatKnots, WIDEST_SPEED } from '@/speed/format';
+import { useUnits } from '@/hooks/use-units';
+import { formatSpeed, WIDEST_SPEED } from '@/speed/format';
 import type { SessionStatus } from '@/speed/types';
 
 type SpeedFieldProps = {
@@ -15,13 +16,19 @@ type SpeedFieldProps = {
   isSupported: boolean;
 };
 
+/** As wide as the widest speed in knots. In km/h, a speed is seldom wider. */
+const USUAL_SPEED = '99,9';
+
 function LiveSpeed({ speedKn }: { speedKn: number | null }) {
   const { t } = useTranslation();
   const window = useWindowDimensions();
-  const speed = formatKnots(speedKn);
+  const units = useUnits();
+  const speed = formatSpeed(speedKn, units);
   const width = Math.min(window.width, MaxFieldWidth) - 2 * (Spacing.four + Spacing.three);
-  // One size for every speed.
-  const size = Math.min(figureSizeToFit(WIDEST_SPEED, width), Math.floor(window.height * 0.17));
+  // One size for every speed, and a smaller one from 100 km/h.
+  const widest =
+    figureWidth(speed, 1) > figureWidth(USUAL_SPEED, 1) ? WIDEST_SPEED[units] : USUAL_SPEED;
+  const size = Math.min(figureSizeToFit(widest, width), Math.floor(window.height * 0.17));
 
   return (
     <View style={styles.live}>
@@ -32,11 +39,11 @@ function LiveSpeed({ speedKn }: { speedKn: number | null }) {
         accessibilityLabel={
           speedKn === null
             ? t('speed.screen.unknownSpeed')
-            : t('speed.screen.speedLabel', { speed })
+            : t('speed.screen.speedLabel', { speed, unit: t(`units.${units}.spokenSpeed`) })
         }
       />
       <Text style={styles.unit} accessibilityElementsHidden importantForAccessibility="no">
-        {t('speed.screen.unit')}
+        {t(`units.${units}.speed`)}
       </Text>
       {/* Always there, so that the speed doesn't move when the signal comes and goes. */}
       <Text style={styles.signal} accessibilityLiveRegion="polite">

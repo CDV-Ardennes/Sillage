@@ -1,4 +1,5 @@
 import i18n, { defaultLocale } from '@/i18n';
+import type { Units } from '@/units/types';
 
 /** One decimal, for the speeds and the distances. */
 const oneDecimal = new Intl.NumberFormat(defaultLocale, {
@@ -6,27 +7,33 @@ const oneDecimal = new Intl.NumberFormat(defaultLocale, {
   maximumFractionDigits: 1,
 });
 
-/** The widest speed (the filter stops at 70 kn). */
-export const WIDEST_SPEED = '70,0';
+const METERS_PER_MILE = 1852;
+/** Exact: a knot is one nautical mile per hour. */
+const KMH_PER_KNOT = METERS_PER_MILE / 1000;
 
-/** Formats a speed in knots with one decimal, in French: `6,4`. `–,–` when unknown. */
-export function formatKnots(speedKn: number | null): string {
+/** The widest speed in each unit (the filter stops at 70 kn). */
+export const WIDEST_SPEED: Record<Units, string> = { nautical: '70,0', metric: '129,6' };
+
+/** Formats a speed given in knots, with one decimal, in French: `6,4`. `–,–` when unknown. */
+export function formatSpeed(speedKn: number | null, units: Units): string {
   if (speedKn === null) {
     return '–,–';
   }
 
-  return oneDecimal.format(speedKn);
+  return oneDecimal.format(units === 'metric' ? speedKn * KMH_PER_KNOT : speedKn);
 }
 
 /** A best average speed: `—` for a distance that wasn't reached. */
-export function formatBest(speedKn: number | null): string {
-  return speedKn === null ? '—' : formatKnots(speedKn);
+export function formatBest(speedKn: number | null, units: Units): string {
+  return speedKn === null ? '—' : formatSpeed(speedKn, units);
 }
 
-const METERS_PER_MILE = 1852;
+/** Formats a distance given in meters: `12,4 milles`, `0,8 mille`, or `23,0 km`. */
+export function formatDistance(meters: number, units: Units): string {
+  if (units === 'metric') {
+    return i18n.t('distance.kilometers', { number: oneDecimal.format(meters / 1000) });
+  }
 
-/** Formats a distance in nautical miles: `12,4 milles`, `0,8 mille`. */
-export function formatMiles(meters: number): string {
   // In French, the plural starts at 2.
   const isPlural = Math.round((meters / METERS_PER_MILE) * 10) >= 20;
 

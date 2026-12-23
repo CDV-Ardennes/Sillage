@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/use-auth';
 import type { RecordsChoice } from '@/hooks/use-requested-records';
 import { bairon, classique, collection, vieillesForges } from '@/record-areas/__tests__/api-mock';
 import { setKeyValue } from '@/sessions/__tests__/sqlite-mock';
+import { setUnits } from '@/units/units';
 
 jest.mock('@/hooks/use-auth', () => ({ useAuth: jest.fn() }));
 jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
@@ -129,6 +130,20 @@ describe('RecordsScreen', () => {
     expect(screen.getByRole('button', { name: /^Support\s: Windfoil$/ })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: /^Zone\s: Partout$/ })).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: '100 m' })).toBeChecked();
+  });
+
+  it('shows the same ranking in km/h', async () => {
+    await act(() => setUnits('metric'));
+    await render(<Screen />);
+
+    const lines = await screen.findAllByLabelText(/kilomètres par heure, le/);
+    expect(lines[0]).toHaveAccessibleName(/^1, Camille\s: 39,7 kilomètres/);
+    expect(lines[1]).toHaveAccessibleName(/^Vous, 2, Dominique\s: 38,7 kilomètres/);
+    expect(screen.getByText(/^Meilleures vitesses sur 100\s?m, en km\/h$/)).toHaveAccessibleName(
+      /en kilomètres par heure$/,
+    );
+    expect(screen.queryByLabelText(/nœuds/)).toBeNull();
+    await act(() => setUnits('nautical'));
   });
 
   it('shows the own line of the sailor once, in the list', async () => {

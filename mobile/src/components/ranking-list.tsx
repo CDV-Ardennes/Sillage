@@ -78,6 +78,8 @@ export function RankingList({ header, lines, ownLine, message }: RankingListProp
 
 const RANK_SIZE = 20;
 const VALUE_SIZE = 28;
+/** Width kept for the nickname: the value goes under it when the text is too large for one row. */
+const SAILOR_WIDTH = 88;
 
 /** One sailor. The sailor of this phone has an ink block, and « Vous ». */
 function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
@@ -91,7 +93,7 @@ function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
       <View style={{ minWidth: figureWidth('100', RANK_SIZE * fontScale) }}>
         <Figure text={rank} size={RANK_SIZE * fontScale} color={color} accessibilityLabel={rank} />
       </View>
-      <View style={styles.sailor}>
+      <View style={[styles.sailor, { flexBasis: SAILOR_WIDTH * fontScale }]}>
         <Text style={[styles.nickname, isOwn && styles.onInk]}>{line.nickname}</Text>
         {line.club !== null && (
           <Text style={[styles.detail, isOwn && styles.onInk]}>{line.club}</Text>
@@ -104,12 +106,14 @@ function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
           ))}
         </View>
       </View>
-      <Figure
-        text={line.value}
-        size={VALUE_SIZE * fontScale}
-        color={color}
-        accessibilityLabel={line.value}
-      />
+      <View style={styles.value}>
+        <Figure
+          text={line.value}
+          size={VALUE_SIZE * fontScale}
+          color={color}
+          accessibilityLabel={line.value}
+        />
+      </View>
     </View>
   );
 }
@@ -141,6 +145,7 @@ const styles = StyleSheet.create({
   },
   line: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     columnGap: Spacing.two,
     paddingHorizontal: Spacing.three,
@@ -151,7 +156,12 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.ink,
   },
   sailor: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+  },
+  // At the right on its own row too.
+  value: {
+    marginLeft: 'auto',
   },
   nickname: {
     color: Colors.ink,
