@@ -16,8 +16,12 @@ final readonly class FakeWeb
     /** @param array<string, mixed> $options */
     public function __invoke(string $method, string $url, array $options): MockResponse
     {
-        return str_ends_with((string) parse_url($url, \PHP_URL_HOST), '.garmin.com')
-            ? FakeGarmin::answer($method, $url, $options)
-            : ($this->coupee)($method, $url);
+        $host = (string) parse_url($url, \PHP_URL_HOST);
+
+        return match (true) {
+            'hcaptcha.com' === $host => FakeHCaptcha::answer($options),
+            str_ends_with($host, '.garmin.com') => FakeGarmin::answer($method, $url, $options),
+            default => ($this->coupee)($method, $url),
+        };
     }
 }

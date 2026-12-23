@@ -50,7 +50,8 @@ Key ADRs:
   There is no database backup for now.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
-- `0030-legal-pages.md`: the public legal pages (`templates/legal`), with their texts in the templates.
+- `0030-public-pages.md`: the landing page (`templates/site`), the contact form (`src/Contact`), and the legal
+  pages (`templates/legal`), with their texts in the templates.
 
 ## Running the app
 
@@ -100,7 +101,7 @@ https://sillage.cdv-ardennes.fr runs on the Kubernetes cluster of the club (ADR 
 The Helm chart is in `.infra/helm/sillage`. A merge on `main` that changes `api/`
 deploys it. A new environment variable needs its value in
 `templates/configmap.yaml`, or, for a secret, in the environment `prod` of GitHub
-and in the job `api-deploy` of `../.github/workflows/ci.yml`. A new top-level
+(or in the organisation) and in the job `api-deploy` of `../.github/workflows/ci.yml`. A new top-level
 directory that production needs goes in `.dockerignore`, which ignores everything by
 default.
 
@@ -189,7 +190,16 @@ creates, alters or drops a table, a column or a foreign key.
 - Leave out the technical tables (`doctrine_migration_versions`, the PostGIS
   tables).
 
-## Legal pages
+## Public pages
+
+The landing page, the contact form and the legal pages (ADR 0030) share `templates/site/_layout.html.twig` and
+`assets/site/page.css`. `App\Site\PublicPage` renders them with their `Content-Security-Policy`.
+
+- They set no cookie, run no script and load nothing from another site. hCaptcha is the only exception, on
+  `/contact` only.
+- The landing page only presents what exists: update it with the features of the app.
+- Nothing of a contact message goes in the database or in the logs.
+- `.env` has the test keys of hCaptcha, and sends no email.
 
 `templates/legal/privacy.html.twig` tells the sailors what Sillage does with their data
 (ADR 0030). Everything in it must stay true:
@@ -197,8 +207,7 @@ creates, alters or drops a table, a column or a foreign key.
 - Update it in the same change as what it describes: the personal data that is stored, what the
   other sailors see, a service that receives data (the app included), a retention, a cookie.
 - Change the date at the top of a legal page with its text.
-- The pages set no cookie, run no script and load nothing from another site. Their addresses
-  don't change.
+- The addresses of the legal pages don't change.
 
 ## Quality tools
 
@@ -252,7 +261,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
   - `AdminTestCase` opens the admin, in a transaction that is rolled back.
     `FakeOidcProvider::logIn()` goes through the whole login with Coupée;
   - `GarminTestCase` connects sailors to `FakeGarmin` and sends its notifications. `FakeWeb` gives each
-    HTTP request of the API to the fake of Coupée or of Garmin;
+    HTTP request of the API to the fake of Coupée, of Garmin or of hCaptcha;
+  - `ContactTestCase` sends the contact form. `PublicPageTestCase` checks that a page loads nothing from another site;
   - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
     calling real APIs;
   - `ClockSensitiveTrait::mockTime()` to control the time.

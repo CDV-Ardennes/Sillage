@@ -19,3 +19,6 @@ The two lines must not cross or touch each other.: Les deux lignes ne doivent ni
 The location must be a GeoJSON point on the globe.: 'Il faut un point GeoJSON : la longitude va de -180 à 180, et la latitude de -90 à 90.'
 'The logo must be a PNG, JPEG or WebP image.': Le logo doit être une image PNG, JPEG ou WebP.
 The logo must not be larger than 1 MB.: Le logo ne doit pas dépasser 1 Mo.
+Choose a subject.: Choisissez un sujet.
+The CAPTCHA is required.: Faites la vérification anti-robot.
+The CAPTCHA is invalid.: La vérification anti-robot a échoué. Recommencez, ou écrivez-nous par e-mail.

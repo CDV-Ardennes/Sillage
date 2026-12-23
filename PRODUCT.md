@@ -24,7 +24,8 @@ Sillage measures the speed of sailors by GPS and ranks their best runs. Success 
 ## Positioning
 
 - **Record areas.** The rankings are tied to areas defined on the map: the best speed on your own lake or spot, not a worldwide list.
-- **Free and open source** (AGPL-3.0), published by CDV Voile Ardennes. No ads, no subscription.
+- **Free for the sailors and for the clubs of the FFVoile**, with no ads and no subscription. Another federation contacts the CDV: the service is possible for it, but not free.
+- **Open source** (AGPL-3.0), published by CDV Voile Ardennes.
 
 ## Operating Context
 
@@ -51,6 +52,7 @@ Built today:
 - Clubs, made by the admins with their place on the map and a logo (#28, ADR 0029). A sailor joins one club at most, without approval, and its page ranks its members only. The club is next to the nickname in the rankings.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API.
 - Public legal pages in French: legal notice, terms of use and privacy policy, with the deletion of the account (#42, ADR 0030). The login and the Profil tab have links to them.
+- Public landing page and contact form (#43, ADR 0030): what Sillage does, who it is free for, how to install the early version on Android, and how to add a club, an area or a course.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
 Challenges and cups are part of the vision. They are not specified yet.
@@ -74,7 +76,8 @@ Undecided: the role of the web build beyond a secondary target, and how a record
 
 ## Evidence on Hand
 
-- No screenshots, real sessions, records, testimonials, usage numbers or press. Do not invent any.
+- Captures of the Vitesse and Records screens with made-up data (`api/assets/site`), for the landing page.
+- No real sessions, records, testimonials, usage numbers or press. Do not invent any.
 
 ## Product Principles
 
@@ -82,7 +85,7 @@ Undecided: the role of the web build beyond a secondary target, and how a record
 2. Never show a doubtful speed. An unknown value is better than a wrong record.
 3. Local before global: a sailor meets the people and the waters they know first.
 4. Nothing depends on the network while sailing.
-5. Free for every club and every sailor, and discreet with their data.
+5. Free for every sailor and every club of the FFVoile, and discreet with their data.
 
 ## Accessibility & Inclusion
 

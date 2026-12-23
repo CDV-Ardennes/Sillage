@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Controller\LegalController;
+use App\Tests\Support\PublicPageTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
 
 #[CoversClass(LegalController::class)]
-final class LegalTest extends WebTestCase
+final class LegalTest extends PublicPageTestCase
 {
     private const array PAGES = [
         '/mentions-legales' => 'Mentions légales',
@@ -62,11 +62,14 @@ final class LegalTest extends WebTestCase
     }
 
     #[DataProvider('pages')]
-    public function testItLinksToTheThreePages(string $path, string $title): void
+    public function testItLinksToTheOtherPages(string $path, string $title): void
     {
         $crawler = $this->client->request('GET', $path);
 
-        static::assertSame(array_keys(self::PAGES), $crawler->filter('footer a')->extract(['href']));
+        static::assertSame(
+            ['/contact', ...array_keys(self::PAGES), 'https://github.com/CDV-Ardennes/Sillage'],
+            $crawler->filter('footer a')->extract(['href']),
+        );
         static::assertSame([$title], $crawler->filter('footer a[aria-current="page"]')->extract(['_text']));
     }
 
@@ -75,18 +78,7 @@ final class LegalTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', $path);
 
-        static::assertCount(0, $crawler->filter('script, iframe, style, [style]'));
-        $resources = $crawler
-            ->filter('link, [src]')
-            ->each(static fn(Crawler $element): string => (string) ($element->attr('src') ?? $element->attr('href')));
-        static::assertNotEmpty($resources);
-        foreach ($resources as $resource) {
-            static::assertMatchesRegularExpression('#^/[^/]#', $resource);
-        }
-        static::assertResponseHeaderSame(
-            'Content-Security-Policy',
-            "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-        );
+        static::assertLoadsNothingFromAnotherSite($crawler);
     }
 
     /** Google Play has this address. */

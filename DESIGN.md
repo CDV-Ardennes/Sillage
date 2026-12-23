@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account, the pages of the clubs and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
+This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account, the pages of the clubs and the tab bar, as built. The section « Public pages » describes the web pages. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
 **Key Characteristics:**
 
@@ -229,7 +229,7 @@ Lexend is the only typeface, in these two weights only. It comes from `@expo-goo
 
 ## Layout
 
-One column in portrait, centered, 560 px wide at most (`MaxFieldWidth`). There is no breakpoint: on a tablet the blue ground gets wider, and the column stops growing.
+One column in portrait, centered, 560 px wide at most (`MaxFieldWidth`). There is no breakpoint: on a tablet the blue ground gets wider, and the column stops growing. The public pages have their own layout.
 
 - **Order:** the title and the duration, the field, the best speed during a session, the main action, the tab bar.
 - **Spacing:** 24 px (`four`) at the sides, between the blocks and under the action. 16 px (`three`) and 8 px (`two`) inside the blocks. 4 px (`one`) and 2 px (`half`) inside a tab.
@@ -428,6 +428,20 @@ Two pages above the tabs: they cover the tab bar, and appear without a movement.
 - **Change of club:** a sentence with the names of the two clubs replaces « Rejoindre », with « Changer de club » and « Annuler ».
 - **Rankings:** those of the Records screen under the block, with the same choices. The lines don't repeat the club. Everything scrolls together.
 - **Messages:** a white field for the loading, a failure with « Réessayer », and a search without a result.
+
+### Public pages
+
+The landing page, the contact form and the legal pages (ADR 0030), served by the API and not by the app. They have the same colors, square corners and typeface. The values are in `api/assets/site/page.css`, in `rem`, so that they follow the text size of the browser.
+
+- **Typeface:** Lexend in the same two weights. On these pages only, it is one family with `font-weight` 600 and 700.
+- **Wide layout:** the content of a page is 1120 px wide at most, and centered. From 768 px, the text and the capture are side by side, the features are in two columns, and the steps of the installation are next to the action. Under 768 px, there is one column. A page of text is 720 px wide at most.
+- **Bands:** the landing page is a stack of bands over the whole width, blue and white in turn. The introduction, the prices and the installation are blue.
+- **Header and footer:** the header is blue, with the logo (40 px) and the name (bold, 24). The footer is white, with a 4 px blue line above it, because the logo of the publisher needs a white ground.
+- **Hierarchy:** title (bold, 32, then 44 on the wide layout), section (bold, 28, then 36), text (semi-bold, 18). « Gratuit pour les marins et pour les clubs de la FFVoile. » has the size of the title.
+- **Main action:** a block at least 84 px high and 560 px wide at most, without edge, bold 24. White on blue (hover and pressed: `whitePressed`), or blue on white (hover and pressed: ink). The other actions are blue blocks, at least 56 px high.
+- **Features:** a title (bold, 20) and a sentence, under a 4 px blue line. No card and no icon.
+- **Captures:** the real screens of the app with made-up data, with a 4 px edge, white on blue and ink on white. Yellow and red only appear in them.
+- **Form:** the text fields of the app, with an ink edge. The subjects are choice cells, ink when selected, with a radio button. Only the fields of the chosen subject are visible. An error is ink text (bold) under its field, and an ink block with white text at the top sums them up.
 
 ## Do's and Don'ts
 

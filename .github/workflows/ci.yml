@@ -244,7 +244,8 @@ jobs:
     needs: [changes, api-quality, api-tests, api-docker, api-helm]
     # APP_SECRET, OIDC_CLIENT_SECRET and GARMIN_* are secrets of the environment "prod", which only the branch main can
     # deploy, or of the repository.
-    # OKE_KUBECONFIG and OCI_* are secrets of the organisation, written by CDV-Ardennes/kubernetes-cluster.
+    # OKE_KUBECONFIG and OCI_* are secrets of the organisation, written by CDV-Ardennes/kubernetes-cluster. MAILER_DSN and
+    # HCAPTCHA_* are secrets of the organisation too, shared with Bosco.
     environment:
       name: prod
       url: https://sillage.cdv-ardennes.fr/api
@@ -266,16 +267,20 @@ jobs:
           GARMIN_CONNECT_CLIENT_SECRET: ${{ secrets.GARMIN_CONNECT_CLIENT_SECRET }}
           GARMIN_WEBHOOK_SECRET: ${{ secrets.GARMIN_WEBHOOK_SECRET }}
           GARMIN_TOKEN_KEY: ${{ secrets.GARMIN_TOKEN_KEY }}
+          MAILER_DSN: ${{ secrets.MAILER_DSN }}
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
+          HCAPTCHA_SECRET: ${{ secrets.HCAPTCHA_SECRET }}
           OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
           OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
         run: |
           missing=
           for name in APP_SECRET OIDC_CLIENT_SECRET GARMIN_CONNECT_CLIENT_ID GARMIN_CONNECT_CLIENT_SECRET \
-            GARMIN_WEBHOOK_SECRET GARMIN_TOKEN_KEY OKE_KUBECONFIG OCI_API_KEY; do
+            GARMIN_WEBHOOK_SECRET GARMIN_TOKEN_KEY MAILER_DSN HCAPTCHA_SITE_KEY HCAPTCHA_SECRET \
+            OKE_KUBECONFIG OCI_API_KEY; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Missing secrets:$missing. See .docs/adr/0016-deployment-on-kubernetes.md, 0024-admin.md and 0028-import-from-garmin.md"
+            echo "::error::Missing secrets:$missing. See .docs/adr/0016-deployment-on-kubernetes.md, 0024-admin.md, 0028-import-from-garmin.md and 0030-public-pages.md"
             exit 1
           fi
 
@@ -327,6 +332,9 @@ jobs:
           GARMIN_CONNECT_CLIENT_SECRET: ${{ secrets.GARMIN_CONNECT_CLIENT_SECRET }}
           GARMIN_WEBHOOK_SECRET: ${{ secrets.GARMIN_WEBHOOK_SECRET }}
           GARMIN_TOKEN_KEY: ${{ secrets.GARMIN_TOKEN_KEY }}
+          MAILER_DSN: ${{ secrets.MAILER_DSN }}
+          HCAPTCHA_SITE_KEY: ${{ secrets.HCAPTCHA_SITE_KEY }}
+          HCAPTCHA_SECRET: ${{ secrets.HCAPTCHA_SECRET }}
         run: |
           kubectl create namespace sillage --dry-run=client -o yaml | kubectl apply -f -
           kubectl create secret generic sillage --namespace sillage \
@@ -336,6 +344,9 @@ jobs:
             --from-literal=GARMIN_CONNECT_CLIENT_SECRET="$GARMIN_CONNECT_CLIENT_SECRET" \
             --from-literal=GARMIN_WEBHOOK_SECRET="$GARMIN_WEBHOOK_SECRET" \
             --from-literal=GARMIN_TOKEN_KEY="$GARMIN_TOKEN_KEY" \
+            --from-literal=MAILER_DSN="$MAILER_DSN" \
+            --from-literal=HCAPTCHA_SITE_KEY="$HCAPTCHA_SITE_KEY" \
+            --from-literal=HCAPTCHA_SECRET="$HCAPTCHA_SECRET" \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Helm upgrade
