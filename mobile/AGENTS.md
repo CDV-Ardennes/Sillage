@@ -107,7 +107,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 Sillage (ADR 0008): Expo project `cdv-ardennes/sillage`, Android only. On each push to `main` that changes the app, the `mobile-publish` job of GitHub Actions starts `.eas/workflows/publish-preview.yml` once the mobile checks pass: an over-the-air update when a `preview` build has the same native fingerprint, a new APK otherwise. The job waits for Expo and fails with it. The `mobile-release` job then puts a new APK in the GitHub release `preview`, the fixed download link of the testers. The runtime version follows the fingerprint: never set it by hand. `eas.json` isn't part of it: after a change of the build profile, start a build by hand (`EAS_NO_VCS=1 npx eas-cli build --platform android --profile preview`). EAS refuses the SHA-256 commit hashes of this repository: run the EAS commands that upload the project with `EAS_NO_VCS=1`.
 
-Release on Google Play (ADR 0008): change `version` in `app.json`, merge, then push the tag `v<version>` on `main`. `../.github/workflows/release.yml` builds the AAB with the profile `production`, puts it in a GitHub release and submits it to the internal testing track.
+Release on Google Play (ADR 0008): push a tag such as `v1.2.3` on a commit of `main`. The tag gives the version: never change `version` in `app.json` for a release. `../.github/workflows/release.yml` builds the AAB with the profile `production`, puts it in a GitHub release and submits it to the internal testing track.
 
 ## Rules
 

@@ -59,9 +59,11 @@ confirmed it).
 
 ### The release on Google Play
 
-- **A tag `v<version>` on a commit of `main`** starts `.github/workflows/release.yml`. A release is a
-  choice, so a merge doesn't make one. The workflow refuses a commit that isn't on `main`, and a
-  tag that isn't the `version` of `mobile/app.json`. It then runs `npm run check`.
+- **A tag `v<version>` on a commit of `main`**, such as `v1.2.3`, starts
+  `.github/workflows/release.yml`. A release is a choice, so a merge doesn't make one. The workflow
+  refuses a commit that isn't on `main`, then runs `npm run check`.
+- **The tag gives the version of the app.** The workflow writes it in `mobile/app.json` before the
+  build, and doesn't commit it. The version in the repository is only the one of the test app.
 - **Build profile `production`**: an AAB for all the processors, on the update channel
   `production`, with the EAS environment `production`. `autoIncrement` raises the version code, which
   Expo keeps.
@@ -94,7 +96,7 @@ confirmed it).
 - The GitHub connection of the Expo project isn't used, and must stay removed: it adds a failed
   status to the commits.
 - EAS keeps the Android signing key. Builds and updates count against the quotas of the Expo plan.
-- To make a release: change `version` in `mobile/app.json`, merge, then push the tag. When a job
+- To make a release, push the tag: `git tag v1.2.3 origin/main && git push origin v1.2.3`. When a job
   fails, run the failed jobs again: a full run makes another build, with another version code.
 - The app of Google Play receives no over-the-air update: nothing publishes on the channel
   `production`. Each change needs a release.
