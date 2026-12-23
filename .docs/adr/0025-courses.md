@@ -1,6 +1,6 @@
 # 0025. Courses timed between two lines
 
-- Status: Accepted (amends 0021 and 0023)
+- Status: Accepted (amends 0021 and 0023), amended by 0029
 - Date: 2026-12-22
 
 ## Context

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\ApiResource;
 
 /**
- * One sailor in a ranking. The other sailors can read it: it never has more than their nickname, their speed and the
- * day of the session.
+ * One sailor in a ranking. The other sailors can read it: it never has more than their nickname, their club, their speed
+ * and the day of the session.
  */
 final readonly class RankingEntry
 {
@@ -17,5 +17,7 @@ final readonly class RankingEntry
         public float $speed,
         /** Day of the session in France, such as 2026-12-22. The time of day isn't given. */
         public string $date,
+        /** Name of the club, null without a club. */
+        public ?string $club,
     ) {}
 }

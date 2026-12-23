@@ -7,7 +7,21 @@ erDiagram
         varchar(24) nickname
         varchar(48) nickname_canonical UK
         timestamptz(0) created_at
+        uuid club_id FK "nullable, one club at most"
         boolean is_admin "default false, not used, dropped in the next release"
+    }
+    club {
+        uuid id PK
+        varchar(255) name
+        varchar(255) town
+        geography(Point,4326) location
+        uuid logo_id FK, UK "nullable"
+    }
+    club_logo {
+        uuid id PK "in the public address, another image is another row"
+        bytea image "1 MB at most"
+        varchar(16) type "image/png, image/jpeg, image/webp"
+        timestamptz(0) created_at
     }
     admin {
         uuid id PK
@@ -77,6 +91,8 @@ erDiagram
         jsonb fixes "as in speed_session, accuracy always null"
         boolean ignored "default false"
     }
+    club |o--o{ app_user : "club_id, set to null with the club"
+    club_logo |o--o| club : "logo_id, the logo is deleted with the club"
     app_user ||--o{ speed_session : "deleted with the profile"
     app_user ||--o| garmin_connection : "user_id, deleted with the profile"
     app_user ||--o{ garmin_activity : "user_id, deleted with the profile"

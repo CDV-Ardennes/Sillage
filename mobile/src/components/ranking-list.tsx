@@ -12,9 +12,11 @@ export type RankingLine = {
   /** Two sailors never have the same rank. */
   rank: number;
   nickname: string;
+  /** Under the nickname. Null without a club, or when every line has the same one. */
+  club: string | null;
   /** A speed or a time. */
   value: string;
-  /** Under the nickname: the day, then the direction sailed on some courses. */
+  /** The last row: the day, then the direction sailed on some courses. */
   details: readonly string[];
   /** The whole line, for the screen readers. */
   label: string;
@@ -91,6 +93,9 @@ function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
       </View>
       <View style={styles.sailor}>
         <Text style={[styles.nickname, isOwn && styles.onInk]}>{line.nickname}</Text>
+        {line.club !== null && (
+          <Text style={[styles.detail, isOwn && styles.onInk]}>{line.club}</Text>
+        )}
         <View style={styles.details}>
           {[...line.details, ...(isOwn ? [t('records.screen.you')] : [])].map((detail) => (
             <Text key={detail} style={[styles.detail, isOwn && styles.onInk]}>

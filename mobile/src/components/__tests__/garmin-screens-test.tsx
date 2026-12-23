@@ -113,7 +113,7 @@ describe('the Garmin section of the profile', () => {
   it('connects the sailor, then disconnects them', async () => {
     garmin.connected = false;
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
     expect(screen.getByText(/enregistrées après la connexion/)).toBeOnTheScreen();
 
     await press('Connecter Garmin');
@@ -133,7 +133,7 @@ describe('the Garmin section of the profile', () => {
     garmin.connected = false;
     mockWebBrowser.openAuthSessionAsync.mockResolvedValueOnce({ type: 'cancel' });
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
 
     await press('Connecter Garmin');
 
@@ -149,7 +149,7 @@ describe('the Garmin section of the profile', () => {
       url: 'sillage://garmin?error=refused',
     });
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
 
     await press('Connecter Garmin');
 
@@ -159,7 +159,7 @@ describe('the Garmin section of the profile', () => {
   it('explains that the activities are not shared', async () => {
     garmin.activitiesShared = false;
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
 
     expect(screen.getByText('Connecté')).toBeOnTheScreen();
     expect(screen.getByText(/Vous ne partagez pas vos activités/)).toBeOnTheScreen();
@@ -173,7 +173,7 @@ describe('the Garmin section of the profile', () => {
     garmin.connected = false;
     garmin.failures.set('PUT connection', status);
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
 
     await press('Connecter Garmin');
 
@@ -183,7 +183,7 @@ describe('the Garmin section of the profile', () => {
   it('stays connected when Garmin does not answer', async () => {
     garmin.failures.set('DELETE connection', 503);
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
 
     await press('Déconnecter Garmin');
 
@@ -194,7 +194,7 @@ describe('the Garmin section of the profile', () => {
   it('can check the connection again', async () => {
     setOnline(false);
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
     expect(screen.getByText(/n’a pas pu être vérifiée/)).toBeOnTheScreen();
 
     setOnline(true);
@@ -340,7 +340,7 @@ describe('the reading of Garmin', () => {
 describe('the deletion of the account', () => {
   it('explains that Garmin does not answer', async () => {
     await sync();
-    await render(<ProfileScreen />);
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
     await press('Supprimer mon compte');
     jest
       .spyOn(globalThis, 'fetch')

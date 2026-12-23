@@ -24,6 +24,9 @@ final class RankingRequestTest extends RankingTestCase
     #[TestWith([['area' => ['a', 'b']]])]
     #[TestWith([['boatType' => ['windfoil', 'kitefoil']]])]
     #[TestWith([['distance' => [100, 500]]])]
+    #[TestWith([['club' => 'not-a-uuid']])]
+    #[TestWith([['club' => '']])]
+    #[TestWith([['club' => ['a', 'b']]])]
     public function testAnInvalidChoiceIsRefused(array $query): void
     {
         $this->ranking($query);
@@ -50,6 +53,13 @@ final class RankingRequestTest extends RankingTestCase
     public function testAPersonWithoutAProfileHasNoRanking(): void
     {
         $this->ranking(subject: 'nobody');
+
+        static::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnUnknownClubIsNotFound(): void
+    {
+        $this->ranking(['club' => Uuid::v7()->toRfc4122()]);
 
         static::assertResponseStatusCodeSame(404);
     }

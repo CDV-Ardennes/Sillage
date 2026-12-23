@@ -25,6 +25,8 @@ import {
   createProfile,
   deleteProfile,
   fetchProfile,
+  joinClub,
+  leaveClub,
   renameProfile,
   type Profile,
 } from '@/profile/profile';
@@ -225,11 +227,14 @@ export async function chooseNickname(nickname: string): Promise<void> {
   }
 }
 
-/** Throws the `ApiError` of a refused nickname. */
-export async function changeNickname(nickname: string): Promise<void> {
+/** `change` gives the profile as the API has it. Null: the sailor logged out in the meantime. */
+async function changeProfile(change: () => Promise<Profile | null>): Promise<void> {
   const current = login;
   try {
-    setProfile(await renameProfile(nickname), current);
+    const profile = await change();
+    if (profile !== null) {
+      setProfile(profile, current);
+    }
   } catch (error) {
     // The profile was deleted on another phone.
     if (error instanceof ApiError && error.status === 404) {
@@ -238,6 +243,24 @@ export async function changeNickname(nickname: string): Promise<void> {
     }
     throw error;
   }
+}
+
+/** Throws the `ApiError` of a refused nickname. */
+export async function changeNickname(nickname: string): Promise<void> {
+  await changeProfile(() => renameProfile(nickname));
+}
+
+/** Replaces the club of the sailor (ADR 0029). Throws an `ApiError` when the club was deleted. */
+export async function changeClub(id: string): Promise<void> {
+  await changeProfile(() => joinClub(id));
+}
+
+export async function quitClub(): Promise<void> {
+  await changeProfile(async () => {
+    await leaveClub();
+
+    return state.status === 'loggedIn' ? { ...state.profile, club: null } : null;
+  });
 }
 
 /** Deletes the profile and its data, on the API and on this phone, then logs out. The Coupée account stays. */

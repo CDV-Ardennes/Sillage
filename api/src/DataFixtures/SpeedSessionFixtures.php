@@ -6,6 +6,7 @@ namespace App\DataFixtures;
 
 use App\Course\CourseTimeWriter;
 use App\Entity\BoatType;
+use App\Entity\Club;
 use App\Entity\SpeedSession;
 use App\Entity\User;
 use App\Speed\AreaBestWriter;
@@ -47,14 +48,14 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
     #[\Override]
     public function getDependencies(): array
     {
-        return [RecordAreaFixtures::class, CourseFixtures::class];
+        return [RecordAreaFixtures::class, CourseFixtures::class, ClubFixtures::class];
     }
 
     #[\Override]
     public function load(ObjectManager $manager): void
     {
-        $camille = $this->sailor($manager, 'Camille');
-        $dominique = $this->sailor($manager, 'Dominique');
+        $camille = $this->sailor($manager, 'Camille', ClubFixtures::MAZURES);
+        $dominique = $this->sailor($manager, 'Dominique', ClubFixtures::BAIRON);
         $alix = $this->sailor($manager, 'Alix');
 
         $sessions = [
@@ -76,7 +77,12 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
 
         for ($number = 1; $number <= self::CROWD; ++$number) {
             $sessions[] = $this->session(
-                $this->sailor($manager, \sprintf('Marin %d', $number)),
+                // One in three has a club.
+                $this->sailor(
+                    $manager,
+                    \sprintf('Marin %d', $number),
+                    0 === ($number % 3) ? ClubFixtures::MAZURES : null,
+                ),
                 BoatType::Windfoil,
                 self::VIEILLES_FORGES,
                 3.0 + ($number / 20),
@@ -96,9 +102,13 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
         }
     }
 
-    private function sailor(ObjectManager $manager, string $nickname): User
+    private function sailor(ObjectManager $manager, string $nickname, ?string $club = null): User
     {
         $user = new User('fixture-' . User::canonicalize($nickname), $nickname);
+        if (null !== $club) {
+            $user->join($this->getReference($club, Club::class));
+        }
+
         $manager->persist($user);
 
         return $user;

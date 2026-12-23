@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { fetchClubs, toClubFeatures } from '@/clubs/clubs';
 import { FieldButton } from '@/components/field-button';
 import { INITIAL_VIEW, MAP_STYLE_URL } from '@/constants/map';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
@@ -19,7 +20,7 @@ import {
 } from '@/record-areas/record-areas';
 
 type BandProps = {
-  /** The name of an area or of a course, larger than a message. */
+  /** The name of an area, of a course or of a club, larger than a message. */
   name?: string;
   text?: string;
   action?: { label: string; onPress: () => void };
@@ -50,33 +51,47 @@ function Band({ name, text, action }: BandProps) {
 type MapScreenProps = {
   isFocused?: boolean;
   onShowRecords: (choice: { area: string } | { course: string }) => void;
+  onShowClub: (id: string) => void;
 };
 
-/** What was touched: the band gives its name, and its outline or its lines are thicker. */
-type Selection = { kind: 'area' | 'course'; id: string };
+/** What was touched: the band gives its name, and it is thicker on the map. */
+type Selection = { kind: 'area' | 'course' | 'club'; id: string };
 
-export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
+export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const isVisible = useIsAppVisible() && isFocused;
   const areas = useCollection(fetchRecordAreas, isFocused);
   const courses = useCollection(fetchCourses, isFocused);
+  const clubs = useCollection(fetchClubs, isFocused);
   const isLocationGranted = useLocationPermission(isVisible);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [bounds, setBounds] = useState<Bounds | null>(null);
 
-  // Only the first areas move the map: a reload must not undo what the user did.
+  // Only the first areas move the map: a reload must not undo what the user did, and a club can be far away.
   if (bounds === null && areas.items.length > 0) {
     setBounds(boundsOf(areas.items));
   }
 
   const areaId = selection?.kind === 'area' ? selection.id : null;
   const courseId = selection?.kind === 'course' ? selection.id : null;
+  const clubId = selection?.kind === 'club' ? selection.id : null;
   const area = areas.items.find(({ id }) => id === areaId);
   const course = courses.items.find(({ id }) => id === courseId);
+  const club = clubs.items.find(({ id }) => id === clubId);
 
   function select(kind: Selection['kind'], id: unknown): void {
     setSelection(typeof id === 'string' ? { kind, id } : null);
+  }
+
+  function failureText(): string | null {
+    if (areas.status === 'error') {
+      return t('map.screen.error');
+    }
+    if (courses.status === 'error') {
+      return t('courses.error');
+    }
+    return clubs.status === 'error' ? t('clubs.error') : null;
   }
 
   function band(): BandProps {
@@ -94,19 +109,28 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
         action: { label, onPress: () => onShowRecords({ course: course.id }) },
       };
     }
-    if (areas.status === 'error' || courses.status === 'error') {
+    if (club !== undefined) {
       return {
-        text: t(areas.status === 'error' ? 'map.screen.error' : 'courses.error'),
+        name: club.name,
+        text: club.town,
+        action: { label: t('map.screen.showClub'), onPress: () => onShowClub(club.id) },
+      };
+    }
+    const failure = failureText();
+    if (failure !== null) {
+      return {
+        text: failure,
         action: {
           label: t('map.screen.retry'),
           onPress: () => {
             areas.retry();
             courses.retry();
+            clubs.retry();
           },
         },
       };
     }
-    if (areas.status === 'loading' || courses.status === 'loading') {
+    if ([areas, courses, clubs].some(({ status }) => status === 'loading')) {
       return { text: t('map.screen.loading') };
     }
     if (isLocationGranted === false) {
@@ -204,6 +228,25 @@ export function MapScreen({ isFocused = true, onShowRecords }: MapScreenProps) {
               'text-offset': [0, -0.4],
             }}
             paint={MAP_TEXT_COLORS}
+          />
+        </GeoJSONSource>
+        {/* The last one: a club on the shore stays in reach next to an area. */}
+        <GeoJSONSource
+          id="clubs"
+          data={toClubFeatures(clubs.items)}
+          onPress={(event) => {
+            event.stopPropagation();
+            select('club', event.nativeEvent.features[0]?.properties?.id);
+          }}>
+          <Layer
+            id="clubs-point"
+            type="circle"
+            paint={{
+              'circle-color': Colors.ink,
+              'circle-radius': ['case', ['==', ['get', 'id'], clubId ?? ''], 12, 8],
+              'circle-stroke-color': Colors.white,
+              'circle-stroke-width': 3,
+            }}
           />
         </GeoJSONSource>
         {isVisible && isLocationGranted === true && <UserLocation accuracy />}

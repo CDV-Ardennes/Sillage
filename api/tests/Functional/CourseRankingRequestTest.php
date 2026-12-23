@@ -19,6 +19,9 @@ final class CourseRankingRequestTest extends CourseTestCase
     #[TestWith([['course' => 'not-a-uuid']])]
     #[TestWith([['course' => '']])]
     #[TestWith([['course' => ['a', 'b']]])]
+    #[TestWith([['club' => 'not-a-uuid']])]
+    #[TestWith([['club' => '']])]
+    #[TestWith([['club' => ['a', 'b']]])]
     public function testAnInvalidChoiceIsRefused(array $query): void
     {
         $this->courseRanking($query);
@@ -38,6 +41,13 @@ final class CourseRankingRequestTest extends CourseTestCase
     public function testAnUnknownCourseIsNotFound(): void
     {
         $this->courseRanking(['course' => Uuid::v7()->toRfc4122()]);
+
+        static::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAnUnknownClubIsNotFound(): void
+    {
+        $this->courseRanking(['club' => Uuid::v7()->toRfc4122()]);
 
         static::assertResponseStatusCodeSame(404);
     }

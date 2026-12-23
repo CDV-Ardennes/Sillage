@@ -1,16 +1,16 @@
 import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
 import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
 import { useFonts } from 'expo-font';
-import { DefaultTheme, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import '@/i18n';
 
-import AppTabs from '@/components/app-tabs';
 import { AuthGate } from '@/components/auth-gate';
 import { SplashOverlay } from '@/components/splash-overlay';
+import { Colors } from '@/constants/theme';
 import { startGarminSync } from '@/garmin/sync';
 import { startUploads } from '@/sessions/upload';
 // Defines the speed tracking task at launch (expo-task-manager requirement).
@@ -18,7 +18,8 @@ import '@/speed/session';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
+/** The tabs, and the pages of the clubs above them (ADR 0029). */
+export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
 
   useEffect(() => startUploads(), []);
@@ -34,7 +35,13 @@ export default function TabLayout() {
       <StatusBar style="dark" />
       <SplashOverlay />
       <AuthGate>
-        <AppTabs />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: 'none',
+            contentStyle: { backgroundColor: Colors.blue },
+          }}
+        />
       </AuthGate>
     </ThemeProvider>
   );

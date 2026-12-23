@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
+use ApiPlatform\State\ParameterNotFound;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\CourseRanking;
 use App\Entity\BoatType;
+use App\Repository\ClubRepository;
 use App\Repository\CourseRankingRepository;
 use App\Repository\CourseRepository;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Uid\Uuid;
 
 /** @implements ProviderInterface<CourseRanking> */
 final readonly class CourseRankingProvider implements ProviderInterface
@@ -18,6 +21,7 @@ final readonly class CourseRankingProvider implements ProviderInterface
     public function __construct(
         private CurrentUser $currentUser,
         private CourseRepository $courses,
+        private ClubRepository $clubs,
         private CourseRankingRepository $rankings,
     ) {}
 
@@ -32,6 +36,13 @@ final readonly class CourseRankingProvider implements ProviderInterface
         $boatType = $parameters?->get('boatType')?->getValue();
         $course = $this->courses->find($courseId) ?? throw new NotFoundHttpException('Not Found');
 
-        return $this->rankings->read($course->id, BoatType::from($boatType), $this->currentUser->get()->id);
+        /** @var string|ParameterNotFound|null $club */
+        $club = $parameters?->get('club')?->getValue();
+        $clubId = \is_string($club) ? Uuid::fromString($club) : null;
+        if (null !== $clubId && null === $this->clubs->find($clubId)) {
+            throw new NotFoundHttpException('Not Found');
+        }
+
+        return $this->rankings->read($course->id, BoatType::from($boatType), $clubId, $this->currentUser->get()->id);
     }
 }

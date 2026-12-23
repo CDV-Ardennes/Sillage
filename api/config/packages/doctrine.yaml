@@ -6,6 +6,7 @@ doctrine:
         schema_filter: ~^(?!(spatial_ref_sys$|topology\.))~
         types:
             geojson_line_string: App\Doctrine\GeoJsonLineStringType
+            geojson_point: App\Doctrine\GeoJsonPointType
             geojson_polygon: App\Doctrine\GeoJsonPolygonType
         profiling_collect_backtrace: '%kernel.debug%'
     orm:

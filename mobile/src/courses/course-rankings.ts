@@ -12,7 +12,12 @@ export type CourseRankingEntry = {
   /** The day of the session: `2026-12-22`. */
   date: string;
   direction: SailedDirection;
+  /** The name of the club. */
+  club: string | null;
 };
+
+/** A former API doesn't send the club. */
+type EntryPayload = Omit<CourseRankingEntry, 'club'> & { club?: string | null };
 
 export type CourseRanking = {
   /** The first 100 sailors. */
@@ -21,8 +26,15 @@ export type CourseRanking = {
   me: CourseRankingEntry | null;
 };
 
-export function courseRankingPath(courseId: string, boatType: RankedBoatType): string {
-  return `/api/course_rankings?course=${encodeURIComponent(courseId)}&boatType=${boatType}`;
+/** Without a club, all the sailors are ranked. Otherwise its members, from rank 1. */
+export function courseRankingPath(
+  courseId: string,
+  boatType: RankedBoatType,
+  clubId: string | null,
+): string {
+  const club = clubId === null ? '' : `&club=${encodeURIComponent(clubId)}`;
+
+  return `/api/course_rankings?course=${encodeURIComponent(courseId)}&boatType=${boatType}${club}`;
 }
 
 /** `path` comes from `courseRankingPath`. */
@@ -36,10 +48,19 @@ export async function fetchCourseRanking(
     throw new Error(`GET ${path} answered an unexpected payload`);
   }
 
-  return { entries: payload.entries, me: payload.me };
+  return {
+    entries: payload.entries.map(toEntry),
+    me: payload.me === null ? null : toEntry(payload.me),
+  };
 }
 
-function isCourseRanking(value: unknown): value is CourseRanking {
+function toEntry({ club = null, ...entry }: EntryPayload): CourseRankingEntry {
+  return { ...entry, club };
+}
+
+function isCourseRanking(
+  value: unknown,
+): value is { entries: EntryPayload[]; me: EntryPayload | null } {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -51,7 +72,7 @@ function isCourseRanking(value: unknown): value is CourseRanking {
   );
 }
 
-function isEntry(value: unknown): value is CourseRankingEntry {
+function isEntry(value: unknown): value is EntryPayload {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -65,6 +86,7 @@ function isEntry(value: unknown): value is CourseRankingEntry {
     typeof value.date === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
     'direction' in value &&
-    isSailedDirection(value.direction)
+    isSailedDirection(value.direction) &&
+    (!('club' in value) || value.club === null || typeof value.club === 'string')
   );
 }

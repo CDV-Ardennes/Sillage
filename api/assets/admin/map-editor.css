@@ -23,3 +23,9 @@
     /* A touch goes to the line under the label. */
     pointer-events: none;
 }
+
+/* The app shows the logo on white, and the admin can be dark. */
+.club-logo {
+    padding: 0.5rem;
+    background: #fff;
+}

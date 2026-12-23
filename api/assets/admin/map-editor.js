@@ -12,6 +12,9 @@ import './map-editor.css';
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 const INITIAL_VIEW = { center: [2.5, 46.6], zoom: 4.5 };
 
+// A single point would otherwise be shown at the largest zoom, without anything around it.
+const MAX_ZOOM = 15;
+
 // About 10 cm. Terra Draw refuses more than 9 decimals.
 const DECIMALS = 6;
 
@@ -32,6 +35,13 @@ export function toPoint(position) {
     return Array.isArray(position) ? position.slice(0, 2) : position;
 }
 
+/** The geometry of a feature, or of a collection of one feature. Any other data stays as it is. */
+export function onlyGeometry(data) {
+    const feature = data?.type === 'FeatureCollection' && data.features?.length === 1 ? data.features[0] : data;
+
+    return feature?.type === 'Feature' ? feature.geometry : feature;
+}
+
 /** Rounds the positions, at any depth. */
 function round(coordinates) {
     const factor = 10 ** DECIMALS;
@@ -48,11 +58,12 @@ function positionsOf(coordinates) {
  * - createMode: gives the mode of Terra Draw that draws a shape
  * - count: the number of shapes
  * - midpoints: whether points can be added to a shape, or removed
+ * - draggable: whether a shape moves as a whole
  * - read: gives the geometries of a text, or null when they aren't there
  * - write: gives the text of the geometries
  * - onChange: receives the map and the geometries drawn, each time they change
  */
-export function startEditor(root, { createMode, count, midpoints, read, write, onChange = () => {} }) {
+export function startEditor(root, { createMode, count, midpoints, draggable = false, read, write, onChange = () => {} }) {
     const labels = JSON.parse(root.dataset.labels);
     const textarea = root.querySelector('textarea');
     const tools = root.querySelector('[data-map-editor-tools]');
@@ -103,7 +114,7 @@ export function startEditor(root, { createMode, count, midpoints, read, write, o
                 flags: {
                     [mode.mode]: {
                         feature: {
-                            draggable: false,
+                            draggable,
                             coordinates: {
                                 ...(midpoints && { midpoints: { draggable: true } }),
                                 draggable: true,
@@ -179,7 +190,7 @@ export function startEditor(root, { createMode, count, midpoints, read, write, o
         const bounds = shapes
             .flatMap(({ coordinates }) => positionsOf(coordinates))
             .reduce((box, point) => box.extend(point), new LngLatBounds());
-        map.fitBounds(bounds, { padding: 40, animate: false });
+        map.fitBounds(bounds, { padding: 40, maxZoom: MAX_ZOOM, animate: false });
     }
 
     function writeText() {

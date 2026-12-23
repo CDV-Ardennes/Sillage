@@ -7,14 +7,23 @@ import { changeNickname, deleteAccount, logOut } from '@/auth/session';
 import { AccountError, AccountText } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { BlockButton } from '@/components/block-button';
+import { ClubSection } from '@/components/club-section';
 import { FieldButton } from '@/components/field-button';
 import { GarminSection } from '@/components/garmin-section';
 import { NicknameField } from '@/components/nickname-field';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useAuth } from '@/hooks/use-auth';
+import type { Profile } from '@/profile/profile';
 
-export function ProfileScreen({ isFocused = true }: { isFocused?: boolean }) {
+type ProfileScreenProps = {
+  isFocused?: boolean;
+  onOpenClub: (id: string) => void;
+  /** Opens the search of a club. */
+  onChooseClub: () => void;
+};
+
+export function ProfileScreen({ isFocused = true, ...navigation }: ProfileScreenProps) {
   const { t } = useTranslation();
   const auth = useAuth();
 
@@ -26,10 +35,17 @@ export function ProfileScreen({ isFocused = true }: { isFocused?: boolean }) {
     );
   }
 
-  return <ProfileView nickname={auth.profile.nickname} isFocused={isFocused} />;
+  return <ProfileView profile={auth.profile} isFocused={isFocused} {...navigation} />;
 }
 
-function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boolean }) {
+type ProfileViewProps = Required<ProfileScreenProps> & { profile: Profile };
+
+function ProfileView({
+  profile: { nickname, club },
+  isFocused,
+  onOpenClub,
+  onChooseClub,
+}: ProfileViewProps) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<'view' | 'edit' | 'delete'>('view');
   const [draft, setDraft] = useState(nickname);
@@ -136,6 +152,12 @@ function ProfileView({ nickname, isFocused }: { nickname: string; isFocused: boo
         label={t('profile.screen.change')}
         disabled={isBusy}
         onPress={() => open('edit')}
+      />
+      <ClubSection
+        club={club}
+        disabled={isBusy}
+        onOpenClub={onOpenClub}
+        onChooseClub={onChooseClub}
       />
       <GarminSection disabled={isBusy} />
       <View style={styles.space} />

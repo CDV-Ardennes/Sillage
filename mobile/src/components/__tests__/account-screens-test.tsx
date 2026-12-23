@@ -8,7 +8,7 @@ import {
   store,
   violation,
 } from '@/auth/__tests__/coupee-mock';
-import { getAuthSnapshot, logOut } from '@/auth/session';
+import { changeClub, getAuthSnapshot, logOut } from '@/auth/session';
 import { AuthGate } from '@/components/auth-gate';
 import { ProfileScreen } from '@/components/profile-screen';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
@@ -40,6 +40,9 @@ jest.mock(
   () => jest.requireActual('react-native-safe-area-context/jest/mock').default,
 );
 
+const onOpenClub = jest.fn();
+const onChooseClub = jest.fn();
+
 const ALREADY_USED = 'Ce pseudo est déjà utilisé.';
 
 /** The app, with the profile as its only tab. */
@@ -47,7 +50,7 @@ async function launch(): Promise<void> {
   await render(
     <AuthGate>
       <Text>Onglets</Text>
-      <ProfileScreen />
+      <ProfileScreen onOpenClub={onOpenClub} onChooseClub={onChooseClub} />
     </AuthGate>,
   );
 }
@@ -190,6 +193,20 @@ describe('ProfileScreen', () => {
 
     await press('Changer de pseudo');
     expect(screen.getByLabelText('Votre pseudo')).toHaveDisplayValue('Camille');
+  });
+
+  it('offers to choose a club, then to open the one of the sailor', async () => {
+    expect(screen.getByText(/Ils voient aussi votre club/)).toBeOnTheScreen();
+    await press('Choisir un club');
+    expect(onChooseClub).toHaveBeenCalledTimes(1);
+
+    await act(() => changeClub('019c'));
+
+    expect(screen.getByText('Club 019c')).toBeOnTheScreen();
+    await press('Voir mon club');
+    expect(onOpenClub).toHaveBeenCalledWith('019c');
+    await press('Chercher un autre club');
+    expect(onChooseClub).toHaveBeenCalledTimes(2);
   });
 
   it('logs out', async () => {

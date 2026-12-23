@@ -16,6 +16,7 @@ use function Symfony\Component\String\u;
     new Patch(
         uriTemplate: '/me',
         output: MeDetail::class,
+        normalizationContext: ['skip_null_values' => false],
         // The processor finds the profile, and returns the output DTO.
         read: false,
         processor: RenameMeProcessor::class,

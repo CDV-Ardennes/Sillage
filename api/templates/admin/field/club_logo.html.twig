@@ -1,0 +1,15 @@
+{# The address of the logo is public (ADR 0029). The checkbox is only there when there is a logo to remove. #}
+
+{% block club_logo_widget %}
+    <div {{ block('widget_container_attributes') }}>
+        {% if logo_id is not null %}
+            <p><img src="{{ path('logo', {id: logo_id}) }}" alt="{{ 'admin.club.logo_current'|trans }}" height="96" class="club-logo"></p>
+        {% endif %}
+        {{ form_row(form.file) }}
+        {% if logo_id is null %}
+            {% do form.isRemoved.setRendered %}
+        {% else %}
+            {{ form_row(form.isRemoved) }}
+        {% endif %}
+    </div>
+{% endblock %}

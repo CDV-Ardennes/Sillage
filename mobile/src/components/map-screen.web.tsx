@@ -11,6 +11,7 @@ export function MapScreen({
 }: {
   isFocused?: boolean;
   onShowRecords: (choice: { area: string } | { course: string }) => void;
+  onShowClub: (id: string) => void;
 }) {
   const { t } = useTranslation();
 

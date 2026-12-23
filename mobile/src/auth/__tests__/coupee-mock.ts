@@ -38,6 +38,8 @@ export const servers = {
   /** The browser is closed before the login. */
   isCancelled: false,
   nickname: null as string | null,
+  /** The id of the club of the sailor. Its name is « Club <id> ». */
+  club: null as string | null,
   /** Replaces the answers of the token endpoint. */
   tokenAnswer: null as Answer | null,
   /** Replaces the next answers of `/api/me`, in order. */
@@ -139,6 +141,10 @@ function answerApi(method: string, path: string, body: string | null): Answer {
   if (next !== undefined) {
     return next;
   }
+  if (path === '/api/me/club' && servers.nickname !== null) {
+    servers.club = method === 'PUT' ? JSON.parse(body ?? '{}').club : null;
+    return method === 'PUT' ? { status: 200, body: profileBody() } : { status: 204 };
+  }
   if (path !== '/api/me') {
     throw new Error(`Unexpected path: ${path}`);
   }
@@ -151,7 +157,18 @@ function answerApi(method: string, path: string, body: string | null): Answer {
     return { status: 204 };
   }
 
-  return { status: 200, body: { '@id': '/api/me', id: '019b', nickname: servers.nickname } };
+  return { status: 200, body: profileBody() };
+}
+
+function profileBody(): object {
+  const { nickname, club } = servers;
+
+  return {
+    '@id': '/api/me',
+    id: '019b',
+    nickname,
+    club: club === null ? null : { id: club, name: `Club ${club}` },
+  };
 }
 
 /** A new phone, and servers that work. */
@@ -161,6 +178,7 @@ export function resetServers(): void {
     isOnline: true,
     isCancelled: false,
     nickname: null,
+    club: null,
     tokenAnswer: null,
     apiAnswers: [],
     uploadAnswers: [],

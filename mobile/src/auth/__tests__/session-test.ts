@@ -56,7 +56,7 @@ async function measure(profileId: string | null): Promise<void> {
   });
 }
 
-const camille = { status: 'loggedIn', profile: { id: '019b', nickname: 'Camille' } };
+const camille = { status: 'loggedIn', profile: { id: '019b', nickname: 'Camille', club: null } };
 
 beforeEach(() => {
   resetLocationMock();
@@ -96,7 +96,7 @@ describe('launch', () => {
 
     expect(seen).toEqual([
       camille,
-      { status: 'loggedIn', profile: { id: '019b', nickname: 'Embruns' } },
+      { status: 'loggedIn', profile: { id: '019b', nickname: 'Embruns', club: null } },
     ]);
     expect(store.get('profile')).toContain('Embruns');
   });
@@ -313,12 +313,43 @@ describe('profile', () => {
     await session.restoreAuth();
   });
 
+  // rememberLogin() stores a profile without a club, as the former versions of the app did.
+  it('changes and leaves the club, and keeps it on the phone', async () => {
+    await session.restoreAuth();
+    expect(session.getAuthSnapshot()).toEqual(camille);
+
+    await session.changeClub('019c');
+    const club = { id: '019c', name: 'Club 019c' };
+    expect(session.getAuthSnapshot()).toEqual({
+      status: 'loggedIn',
+      profile: { ...camille.profile, club },
+    });
+    expect(JSON.parse(store.get('profile') ?? '')).toMatchObject({ club });
+
+    await session.changeNickname('Embruns');
+    expect(session.getAuthSnapshot()).toMatchObject({ profile: { nickname: 'Embruns', club } });
+
+    await session.quitClub();
+    expect(session.getAuthSnapshot()).toMatchObject({ profile: { club: null } });
+    expect(JSON.parse(store.get('profile') ?? '')).toMatchObject({ club: null });
+  });
+
+  it('keeps the club when the network fails', async () => {
+    servers.club = '019c';
+    await session.restoreAuth();
+
+    servers.isOnline = false;
+    await expect(session.quitClub()).rejects.toThrow();
+
+    expect(session.getAuthSnapshot()).toMatchObject({ profile: { club: { id: '019c' } } });
+  });
+
   it('changes the nickname', async () => {
     await session.changeNickname('Embruns');
 
     expect(session.getAuthSnapshot()).toEqual({
       status: 'loggedIn',
-      profile: { id: '019b', nickname: 'Embruns' },
+      profile: { id: '019b', nickname: 'Embruns', club: null },
     });
     expect(store.get('profile')).toContain('Embruns');
   });
