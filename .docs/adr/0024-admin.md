@@ -61,8 +61,6 @@ the club: they don't sail, and don't use the app.
   former email until it ends.
 - An email that Coupée frees can be taken by another person, who gets the access. Remove the access of a person who leaves.
 - Sillage keeps the email of the admins. The sailors are only known by their `sub` (ADR 0014).
-- `app_user.is_admin` isn't used anymore. The previous release still reads it, so the next one drops it
-  (ADR 0016), with `App\Doctrine\UnusedIsAdminColumn`, which keeps it in the schema until then.
 - Saving an outline takes up to 0.3 s for each long session that crosses the area. With hundreds of sessions, the browser
   waits for minutes. A session that arrives meanwhile can miss the area: `app:area-bests:compute` adds it.
 - A sailor whose profile is deleted can create a new one.

@@ -8,7 +8,6 @@ erDiagram
         varchar(48) nickname_canonical UK
         timestamptz(0) created_at
         uuid club_id FK "nullable, one club at most"
-        boolean is_admin "default false, not used, dropped in the next release"
     }
     club {
         uuid id PK
