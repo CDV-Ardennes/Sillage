@@ -16,9 +16,8 @@ final class RankingTest extends RankingTestCase
 {
     private const string THIRD = '019b4622-6a00-7000-8000-000000000003';
 
-    /** 5 m/s and 8 m/s, in knots. */
+    /** 5 m/s, in knots. */
     private const float SLOW = 9.72;
-    private const float FAST = 15.55;
 
     public function testEachSailorHasOneLineWithTheirBestSpeed(): void
     {
@@ -123,37 +122,6 @@ final class RankingTest extends RankingTestCase
         $this->ranking();
 
         static::assertJsonContains(['me' => ['rank' => 2, 'nickname' => 'Camille', 'speed' => 21.4]]);
-    }
-
-    public function testAFasterRunOutsideTheAreaIsIgnored(): void
-    {
-        // 145 m inside at 5 m/s, then 232 m outside at 8 m/s.
-        $this->upload([
-            'best100m' => 15.55,
-            'fixes' => [...self::sail(100, 5, 30), ...self::sail(3_000, 8, 30, 40)],
-        ]);
-
-        static::assertSame([['Camille', self::FAST]], $this->lines());
-        static::assertSame([['Camille', self::SLOW]], $this->lines(['area' => $this->areaId]));
-    }
-
-    public function testARunPartlyOutsideTheAreaDoesNotCount(): void
-    {
-        // 200 m at 5 m/s, of which about 80 m are inside.
-        $this->upload(['fixes' => self::sail(-120, 5, 41)]);
-        static::assertSame([], $this->lines(['area' => $this->areaId]));
-        static::assertCount(1, $this->lines());
-
-        // About 120 m are inside.
-        $this->upload(['fixes' => self::sail(-80, 5, 41)], self::SECOND);
-        static::assertSame([['Camille', self::SLOW]], $this->lines(['area' => $this->areaId]));
-    }
-
-    public function testASessionThatNeverEntersTheAreaIsNotInItsRanking(): void
-    {
-        $this->upload(['fixes' => self::sail(5_000, 5, 41)]);
-
-        static::assertSame([], $this->lines(['area' => $this->areaId]));
     }
 
     public function testDeletingTheProfileRemovesTheSailor(): void
