@@ -49,10 +49,6 @@ class User
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     public private(set) ?Club $club = null;
 
-    /** Not used: the previous release reads this column. The next release drops it (ADR 0016, 0024). */
-    #[ORM\Column(options: ['default' => false])]
-    public private(set) bool $isAdmin = false;
-
     public function __construct(string $coupeeSubject, string $nickname)
     {
         $this->id = new UuidV7();
