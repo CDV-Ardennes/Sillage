@@ -425,7 +425,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::The EXPO_TOKEN secret is missing: see .docs/adr/0008-publish-test-app-with-eas.md"
+            echo "::error::The EXPO_TOKEN secret is missing: see .docs/adr/0008-publish-app-with-eas.md"
             exit 1
           fi
 

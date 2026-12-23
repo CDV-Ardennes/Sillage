@@ -16,7 +16,7 @@ Monorepo layout. Each app has its own agent file with its stack, commands and qu
 
 Root license is AGPL-3.0.
 
-CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, with separate jobs per app: `api-quality`, `api-tests`, `api-docker`, `api-helm`, `mobile-quality`, `mobile-tests`. **A merge on `main` goes to production**: `api-deploy` deploys the API on Kubernetes (ADR 0016), and `mobile-publish` publishes the Android test app on Expo (ADR 0008), each one only when its app changed. `mobile-release` then keeps its APK in the GitHub release `preview` (ADR 0008). Keep the CI steps and the local quality gates in sync.
+CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, with separate jobs per app: `api-quality`, `api-tests`, `api-docker`, `api-helm`, `mobile-quality`, `mobile-tests`. **A merge on `main` goes to production**: `api-deploy` deploys the API on Kubernetes (ADR 0016), and `mobile-publish` publishes the Android test app on Expo (ADR 0008), each one only when its app changed. `mobile-release` then keeps its APK in the GitHub release `preview` (ADR 0008). `.github/workflows/release.yml` runs on a tag `v<version>` of `main`: it builds the Android app for Google Play, and submits it to internal testing (ADR 0008). Keep the CI steps and the local quality gates in sync.
 
 ## Rules shared by all apps
 

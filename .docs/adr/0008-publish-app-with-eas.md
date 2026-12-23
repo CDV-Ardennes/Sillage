@@ -1,11 +1,11 @@
-# 0008. Publish the test app with EAS
+# 0008. Publish the app with EAS
 
-- Date: 2026-12-22
+- Date: 2026-12-23
 
 ## Context
 
 Testers need the current app on their phone without an app store and without a development
-machine. Expo Go can't run it: background location needs our own native build (ADR 0005).
+machine. The sailors need it on Google Play. Expo Go can't run it: background location needs our own native build (ADR 0005).
 
 This repository uses the SHA-256 object format of git: its commit hashes have 64 characters,
 and EAS CLI only accepts 40. A GitHub repository can't change its object format. The GitHub
@@ -27,7 +27,7 @@ confirmed it).
 - **Over-the-air updates** with `expo-updates`. The runtime version follows the `fingerprint`
   policy: an app only receives updates made for its native code.
 
-### The publication
+### The publication of the test app
 
 - **The job `mobile-publish`** of `.github/workflows/ci.yml` starts the EAS workflow
   `mobile/.eas/workflows/publish-preview.yml` on pushes to `main`, after `mobile-quality` and
@@ -46,7 +46,7 @@ confirmed it).
 - **`EXPO_TOKEN`**, a GitHub Actions secret: the access token of a robot user of the Expo
   organization, with the Developer role. The job fails without it.
 
-### The download
+### The download of the test app
 
 - Expo deletes an APK 14 days after its build. **The GitHub release `preview`** holds the current
   one. It is a pre-release, and its link never changes:
@@ -56,6 +56,20 @@ confirmed it).
   the release, in French, hold the id of the build.
 - **A separate job**, because its token can write to the repository: it runs no npm package and
   doesn't receive `EXPO_TOKEN`.
+
+### The release on Google Play
+
+- **A tag `v<version>` on a commit of `main`** starts `.github/workflows/release.yml`. A release is a
+  choice, so a merge doesn't make one. The workflow refuses a commit that isn't on `main`, and a
+  tag that isn't the `version` of `mobile/app.json`. It then runs `npm run check`.
+- **Build profile `production`**: an AAB for all the processors, on the update channel
+  `production`, with the EAS environment `production`. `autoIncrement` raises the version code, which
+  Expo keeps.
+- **The AAB goes in a GitHub release** with the name of the tag, because Expo deletes its files. As
+  for the test app, the job that writes to the repository runs no npm package.
+- **`eas submit` sends it to the internal testing track.** A person promotes it to the other
+  tracks in Play Console.
+- **The key of the Google service account is on Expo**, not in GitHub.
 
 ## Consequences
 
@@ -70,8 +84,8 @@ confirmed it).
   the GitHub release.
 - When Expo has deleted the APK of a build that the release doesn't have, `mobile-release` fails.
   Start a new build on Expo.
-- The version of EAS CLI is fixed, because it receives the token. It is written in `ci.yml` and in
-  `publish-preview.yml`: update them together, by hand.
+- The version of EAS CLI is fixed, because it receives the token. It is written in `ci.yml`,
+  `release.yml` and `publish-preview.yml`: update them together, by hand.
 - Expo doesn't show the commit of a build. The message of an update starts with the short hash. The
   release has one APK, without history, and its tag stays on the commit of the first release: its
   notes give the commit of the APK.
@@ -80,3 +94,9 @@ confirmed it).
 - The GitHub connection of the Expo project isn't used, and must stay removed: it adds a failed
   status to the commits.
 - EAS keeps the Android signing key. Builds and updates count against the quotas of the Expo plan.
+- To make a release: change `version` in `mobile/app.json`, merge, then push the tag. When a job
+  fails, run the failed jobs again: a full run makes another build, with another version code.
+- The app of Google Play receives no over-the-air update: nothing publishes on the channel
+  `production`. Each change needs a release.
+- Google signs the app of Google Play with its own key. It can't replace the test app: a tester must
+  uninstall the test app first, which deletes the sessions of the phone.

@@ -1,0 +1,149 @@
+name: Release
+
+# Releases the Android app (ADR 0008): a tag "v<version>" on a commit of main builds the AAB on Expo, puts it in a GitHub
+# release, then sends it to the internal testing track of Google Play.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# Two releases at the same time could reach Google Play in the wrong order.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: The commit is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The commit of $GITHUB_REF_NAME isn't on main."
+            exit 1
+          fi
+
+      - name: The tag is the version of the app
+        run: |
+          version=$(jq -er .expo.version mobile/app.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in mobile/app.json is $version."
+            exit 1
+          fi
+
+  quality:
+    name: Quality gate
+    needs: [check]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run check
+
+  build:
+    name: Build the AAB on Expo
+    needs: [quality]
+    outputs:
+      build-id: ${{ steps.build.outputs.id }}
+      aab-url: ${{ steps.build.outputs.aab-url }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0008).
+      # --wait makes the job fail when the build fails on Expo.
+      - name: Build
+        id: build
+        timeout-minutes: 90
+        env:
+          EAS_NO_VCS: 1
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx --yes eas-cli@28.5.0 build --platform android --profile production --message "$GITHUB_REF_NAME" --non-interactive --wait --json < /dev/null > "$RUNNER_TEMP/build.json"
+          id=$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")
+          url=$(jq -er '.[0].artifacts.applicationArchiveUrl' "$RUNNER_TEMP/build.json")
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "aab-url=$url" >> "$GITHUB_OUTPUT"
+
+  # A separate job, because its token can write to the repository: it runs no npm package (ADR 0008).
+  github-release:
+    name: Release the AAB on GitHub
+    needs: [build]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          AAB_URL: ${{ needs.build.outputs.aab-url }}
+        run: |
+          aab="$RUNNER_TEMP/sillage-$GITHUB_REF_NAME.aab"
+          curl -fsSL --retry 3 -o "$aab" "$AAB_URL"
+          # An AAB is a zip file: refuse an error page or a truncated file.
+          unzip -tqq "$aab"
+
+          # The release exists when the job runs again.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$aab" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$aab" --verify-tag --title "Sillage ${GITHUB_REF_NAME#v} (Android)" \
+              --notes "Le fichier \`.aab\` est destiné à Google Play : il ne s’installe pas sur un téléphone."
+          fi
+
+  submit:
+    name: Submit to Google Play
+    needs: [build, github-release]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - run: npm ci
+
+      # The key of the Google service account is on Expo (ADR 0008).
+      - name: Submit
+        timeout-minutes: 30
+        env:
+          EAS_NO_VCS: 1
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          BUILD_ID: ${{ needs.build.outputs.build-id }}
+        run: npx --yes eas-cli@28.5.0 submit --platform android --profile production --id "$BUILD_ID" --non-interactive --wait < /dev/null
