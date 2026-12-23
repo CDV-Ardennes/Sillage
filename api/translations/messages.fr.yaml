@@ -13,6 +13,8 @@ admin:
         plural: Marins
         nickname: Pseudo
         created_at: Créé le
+        club: Club
+        no_club: Aucun club
         sessions: Sessions
         delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
         garmin_unavailable: 'Garmin ne répond pas : ce marin n’a pas été supprimé. Réessayez plus tard.'
@@ -51,6 +53,26 @@ admin:
         unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut une collection GeoJSON de deux lignes, avec deux points chacune.
         no_map: La carte n’est pas disponible. Vous pouvez coller les lignes en GeoJSON.
         map: Carte des lignes
+    club:
+        singular: Club
+        plural: Clubs
+        new: Ajouter un club
+        name: Nom
+        town: Commune
+        members: Membres
+        location: Emplacement
+        logo: Logo
+        logo_file: Nouvelle image
+        logo_help: 'Image PNG, JPEG ou WebP, de 1 Mo au plus. Elle est affichée sur un fond blanc.'
+        logo_current: Logo actuel
+        logo_remove: Supprimer le logo
+        delete_confirmation: '{0}Supprimer le club « %name% » ? Il n’a aucun membre.|{1}Supprimer le club « %name% » ? Son seul membre n’aura plus de club. Ses sessions restent.|]1,Inf[Supprimer le club « %name% » ? Ses %count% membres n’auront plus de club. Leurs sessions restent.'
+    club_point:
+        help: 'Touchez la carte pour placer le club. Ensuite, faites glisser le point pour le déplacer.'
+        geojson_help: Vous pouvez aussi coller un point ici. Il apparaît sur la carte.
+        unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut un seul point GeoJSON.
+        no_map: La carte n’est pas disponible. Vous pouvez coller un point GeoJSON.
+        map: Carte de l’emplacement
     map:
         redraw: Effacer et redessiner
         geojson: GeoJSON

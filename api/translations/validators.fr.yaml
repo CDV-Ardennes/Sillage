@@ -1,6 +1,7 @@
 # The violation messages of the custom constraints. The key is the English message, as in the Symfony
 # translations (ADR 0004).
 This nickname is already used.: Ce pseudo est déjà utilisé.
+This club no longer exists.: Ce club n’existe plus.
 'A nickname only has letters, digits, spaces, "-" and "_".': Un pseudo ne contient que des lettres, des chiffres, des espaces, « - » et « _ ».
 This email already has the access.: Cette adresse a déjà l’accès.
 The session must end after its start.: La session doit se terminer après son début.
@@ -15,3 +16,6 @@ The lines must be a GeoJSON collection of two lines.: Il faut une collection Geo
 Each line must have two different points.: Chaque ligne doit avoir deux points différents.
 A point of a line is not on the globe.: 'Un point d’une ligne est hors du globe : la longitude va de -180 à 180, et la latitude de -90 à 90.'
 The two lines must not cross or touch each other.: Les deux lignes ne doivent ni se croiser ni se toucher.
+The location must be a GeoJSON point on the globe.: 'Il faut un point GeoJSON : la longitude va de -180 à 180, et la latitude de -90 à 90.'
+'The logo must be a PNG, JPEG or WebP image.': Le logo doit être une image PNG, JPEG ou WebP.
+The logo must not be larger than 1 MB.: Le logo ne doit pas dépasser 1 Mo.

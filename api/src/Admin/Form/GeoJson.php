@@ -19,7 +19,8 @@ final readonly class GeoJson
         return \is_array($value) && array_is_list($value) && [] !== $value && array_all($value, $isValid);
     }
 
-    private static function isPosition(mixed $position): bool
+    /** A longitude and a latitude, without an altitude. */
+    public static function isPosition(mixed $position): bool
     {
         return (
             self::isListOf($position, static fn(mixed $value): bool => \is_int($value) || \is_float($value))

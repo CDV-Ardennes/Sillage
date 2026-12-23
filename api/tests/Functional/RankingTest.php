@@ -29,7 +29,7 @@ final class RankingTest extends RankingTestCase
         static::assertSame([['Camille', 21.4], ['Dominique', 20.0]], $this->lines());
     }
 
-    public function testALineOnlyHasTheRankTheNicknameTheSpeedAndTheDay(): void
+    public function testALineOnlyHasTheRankTheNicknameTheSpeedTheDayAndTheClub(): void
     {
         // 23:30 UTC is the next day in France.
         $this->upload([
@@ -51,6 +51,7 @@ final class RankingTest extends RankingTestCase
                         'nickname' => 'Dominique',
                         'speed' => 21.4,
                         'date' => '2025-12-22',
+                        'club' => null,
                     ],
                 ],
                 'me' => null,

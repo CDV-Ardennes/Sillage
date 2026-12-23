@@ -14,8 +14,9 @@ use App\State\RankingProvider;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The best speed of each sailor for one boat type and one distance, everywhere or in one record area (ADR 0023). 404
- * for an unknown area, or when the person has no profile.
+ * The best speed of each sailor for one boat type and one distance, everywhere or in one record area (ADR 0023),
+ * among all the sailors or the members of one club (ADR 0029). 404 for an unknown area or club, or when the person has
+ * no profile.
  */
 #[ApiResource(shortName: 'Ranking', operations: [
     new Get(
@@ -36,6 +37,11 @@ use Symfony\Component\Validator\Constraints as Assert;
                 description: 'Identifier of a record area: only the stretches sailed inside it count.',
                 schema: ['type' => 'string', 'format' => 'uuid'],
                 // Without NotBlank, Uuid accepts an empty string.
+                constraints: [new Assert\NotBlank(allowNull: true), new Assert\Uuid()],
+            ),
+            'club' => new QueryParameter(
+                description: 'Identifier of a club: only its members are ranked, from rank 1.',
+                schema: ['type' => 'string', 'format' => 'uuid'],
                 constraints: [new Assert\NotBlank(allowNull: true), new Assert\Uuid()],
             ),
         ],

@@ -107,9 +107,10 @@ beforeEach(() => {
   courses = [classique, tour];
   mockServer();
   setKeyValue('last-boat-type', 'windfoil');
-  jest
-    .mocked(useAuth)
-    .mockReturnValue({ status: 'loggedIn', profile: { id: '019b', nickname: 'Dominique' } });
+  jest.mocked(useAuth).mockReturnValue({
+    status: 'loggedIn',
+    profile: { id: '019b', nickname: 'Dominique', club: null },
+  });
 });
 
 afterEach(() => {
@@ -136,6 +137,27 @@ describe('RecordsScreen', () => {
     expect(await screen.findByLabelText(/^Vous, 2, Dominique/)).toBeOnTheScreen();
     expect(screen.getAllByText('Vous')).toHaveLength(1);
     expect(screen.getAllByText('Dominique')).toHaveLength(1);
+  });
+
+  it('shows the club under the nickname, and nothing without a club', async () => {
+    answer = () => ({
+      entries: [
+        { ...camille, club: 'Voile du Vieux Moulin' },
+        { ...dominique, club: null },
+      ],
+      me: null,
+    });
+    await render(<Screen />);
+
+    expect(
+      await screen.findByLabelText(/^1, Camille, Voile du Vieux Moulin\s: 21,4 nœuds/),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Voile du Vieux Moulin')).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^2, Dominique\s: 20,9 nœuds/)).toBeOnTheScreen();
+
+    answer = () => ({ entries: [{ ...alix, club: 'Club du Goulet' }], me: null });
+    await press('radio', 'Parcours');
+    expect(await screen.findByLabelText(/^1, Alix, Club du Goulet\s: /)).toBeOnTheScreen();
   });
 
   it('shows the own line under the list when the sailor is further down', async () => {

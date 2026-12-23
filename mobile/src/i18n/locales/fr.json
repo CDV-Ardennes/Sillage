@@ -149,14 +149,15 @@
   },
   "map": {
     "screen": {
-      "hint": "Touchez une zone ou une ligne de parcours pour voir son nom et ses records.",
-      "loading": "Chargement des zones et des parcours…",
+      "hint": "Touchez une zone, une ligne de parcours ou un club pour voir son nom.",
+      "loading": "Chargement de la carte…",
       "error": "Les zones de record ne sont pas disponibles.",
       "retry": "Réessayer",
       "denied": "Autorisez l’accès à votre position pour la voir sur la carte.",
       "openSettings": "Ouvrir les réglages",
       "unsupported": "Carte disponible uniquement sur l’application mobile.",
-      "showRecords": "Voir les records"
+      "showRecords": "Voir les records",
+      "showClub": "Voir le club"
     }
   },
   "auth": {
@@ -197,7 +198,7 @@
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
-      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo.",
+      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils voient aussi votre club, à côté.",
       "deleteGarminError": "Garmin ne répond pas : votre compte n’a pas été supprimé. Réessayez plus tard."
     }
   },
@@ -295,6 +296,43 @@
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "unknown": "La connexion à Garmin n’a pas pu être vérifiée. Vérifiez votre réseau.",
       "retry": "Réessayer"
+    }
+  },
+  "clubs": {
+    "back": "Retour",
+    "retry": "Réessayer",
+    "error": "Les clubs ne sont pas disponibles.",
+    "disabled": "Clubs disponibles uniquement sur l’application mobile, avec un compte.",
+    "profile": {
+      "title": "Mon club",
+      "intro": "Rejoignez votre club pour apparaître dans ses records.",
+      "choose": "Choisir un club",
+      "open": "Voir mon club",
+      "search": "Chercher un autre club"
+    },
+    "search": {
+      "title": "Clubs",
+      "label": "Nom ou commune",
+      "club": "{{name}}, {{town}}",
+      "loading": "Chargement des clubs…",
+      "error": "Les clubs n’ont pas pu être chargés. Vérifiez votre réseau, puis réessayez.",
+      "none": "Aucun club pour le moment.",
+      "noResult": "Aucun club ne correspond à cette recherche."
+    },
+    "page": {
+      "title": "Club",
+      "loading": "Chargement du club…",
+      "loadingError": "Ce club n’a pas pu être chargé. Vérifiez votre réseau, puis réessayez.",
+      "members": "Membres : {{number}}",
+      "own": "C’est votre club.",
+      "join": "Rejoindre",
+      "joining": "Enregistrement…",
+      "leave": "Quitter le club",
+      "leaving": "Enregistrement…",
+      "replaceWarning": "Vous êtes membre de « {{former}} ». « {{next}} » prendra sa place, et vos résultats vous suivront.",
+      "replace": "Changer de club",
+      "cancel": "Annuler",
+      "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
     }
   }
 }

@@ -44,6 +44,11 @@ class User
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     public private(set) \DateTimeImmutable $createdAt;
 
+    /** One club at most (ADR 0029). The sailor stays when it is deleted. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    public private(set) ?Club $club = null;
+
     /** Not used: the previous release reads this column. The next release drops it (ADR 0016, 0026). */
     #[ORM\Column(options: ['default' => false])]
     public private(set) bool $isAdmin = false;
@@ -60,6 +65,17 @@ class User
     {
         $this->nickname = $nickname;
         $this->nicknameCanonical = self::canonicalize($nickname);
+    }
+
+    /** Replaces the former club. */
+    public function join(Club $club): void
+    {
+        $this->club = $club;
+    }
+
+    public function leaveClub(): void
+    {
+        $this->club = null;
     }
 
     /** Two nicknames with the same canonical form are the same for the sailors. */

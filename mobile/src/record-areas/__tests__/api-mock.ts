@@ -1,3 +1,4 @@
+import type { Club } from '@/clubs/clubs';
 import type { Course } from '@/courses/courses';
 import type { RecordArea } from '@/record-areas/record-areas';
 
@@ -54,19 +55,37 @@ export const classique: Course = {
   direction: 'any',
 };
 
-/** Replaces `fetch` with an API that answers `payload`, and `courses` for the courses: none by default. */
+export const vieuxMoulin: Club = {
+  id: '019b0000-0000-7000-8000-000000000005',
+  name: 'Voile du Vieux Moulin',
+  town: 'Les Mazures',
+  location: { type: 'Point', coordinates: [4.6035, 49.8745] },
+};
+
+/** Far from the areas. */
+export const goulet: Club = {
+  id: '019b0000-0000-7000-8000-000000000006',
+  name: 'Club du Goulet',
+  town: 'Brest',
+  location: { type: 'Point', coordinates: [-4.4861, 48.3829] },
+};
+
+type FakeAnswer = { payload: unknown; status?: number };
+
+/** Replaces `fetch` with an API that answers `payload`, and other answers for the courses and the clubs: none by default. */
 export function mockApi(
   payload: unknown,
   status = 200,
-  courses: { payload: unknown; status?: number } = { payload: collection() },
+  courses: FakeAnswer = { payload: collection() },
+  clubs: FakeAnswer = { payload: collection() },
 ): jest.SpyInstance {
-  return jest
-    .spyOn(globalThis, 'fetch')
-    .mockImplementation(async (input) =>
-      String(input).endsWith('/api/courses')
-        ? new Response(JSON.stringify(courses.payload), { status: courses.status ?? 200 })
-        : new Response(JSON.stringify(payload), { status }),
-    );
+  return jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const path = new URL(String(input)).pathname;
+    const answers: Record<string, FakeAnswer> = { '/api/courses': courses, '/api/clubs': clubs };
+    const answer = answers[path] ?? { payload, status };
+
+    return new Response(JSON.stringify(answer.payload), { status: answer.status ?? 200 });
+  });
 }
 
 export function collection(...member: unknown[]): unknown {

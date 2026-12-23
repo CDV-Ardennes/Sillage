@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { TextButton } from '@/components/text-button';
+import { ScreenHeader } from '@/components/screen-header';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 
 type ChoiceViewProps = { title: string; onCancel: () => void; children: ReactNode };
@@ -16,12 +16,10 @@ export function ChoiceView({ title, onCancel, children }: ChoiceViewProps) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.choice}>
-        <View style={styles.choiceHeader}>
-          <Text style={styles.title} role="heading">
-            {title}
-          </Text>
-          <TextButton label={t('records.screen.cancel')} onPress={onCancel} />
-        </View>
+        <ScreenHeader
+          title={title}
+          action={{ label: t('records.screen.cancel'), onPress: onCancel }}
+        />
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -100,13 +98,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.blue,
   },
-  title: {
-    minHeight: 32,
-    color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
-  },
   choice: {
     flexGrow: 1,
     alignSelf: 'center',
@@ -116,13 +107,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.four,
-  },
-  choiceHeader: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
   },
   row: {
     minHeight: 56,

@@ -5,7 +5,8 @@ export function isPositionList(value: unknown): value is Position[] {
   return Array.isArray(value) && value.every(isPosition);
 }
 
-function isPosition(value: unknown): value is Position {
+/** A type guard for one position. */
+export function isPosition(value: unknown): value is Position {
   return (
     Array.isArray(value) &&
     value.length >= 2 &&

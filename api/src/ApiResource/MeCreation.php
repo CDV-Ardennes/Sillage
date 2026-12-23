@@ -16,6 +16,7 @@ use function Symfony\Component\String\u;
     new Post(
         uriTemplate: '/me',
         output: MeDetail::class,
+        normalizationContext: ['skip_null_values' => false],
         processor: CreateMeProcessor::class,
         // The processor returns the output DTO.
         map: false,

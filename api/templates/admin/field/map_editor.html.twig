@@ -12,6 +12,12 @@
     {{ block('map_editor') }}
 {% endblock %}
 
+{% block club_point_widget %}
+    {% set editor = 'club_point' %}
+    {% set labels = {} %}
+    {{ block('map_editor') }}
+{% endblock %}
+
 {% block map_editor %}
     <div
         class="map-editor"

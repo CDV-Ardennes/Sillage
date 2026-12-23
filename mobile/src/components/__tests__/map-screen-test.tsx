@@ -8,6 +8,7 @@ import {
   bairon,
   classique,
   collection,
+  goulet,
   mockApi,
   vieillesForges,
 } from '@/record-areas/__tests__/api-mock';
@@ -40,14 +41,15 @@ jest.mock('@maplibre/maplibre-react-native', () => {
   };
 });
 
-const HINT = 'Touchez une zone ou une ligne de parcours pour voir son nom et ses records.';
+const HINT = 'Touchez une zone, une ligne de parcours ou un club pour voir son nom.';
 const ERROR = 'Les zones de record ne sont pas disponibles.';
 const DENIED = 'Autorisez l’accès à votre position pour la voir sur la carte.';
 
 const onShowRecords = jest.fn();
+const onShowClub = jest.fn();
 
 function Screen({ isFocused = true }: { isFocused?: boolean }) {
-  return <MapScreen isFocused={isFocused} onShowRecords={onShowRecords} />;
+  return <MapScreen isFocused={isFocused} onShowRecords={onShowRecords} onShowClub={onShowClub} />;
 }
 
 function permission(status: 'undetermined' | 'granted' | 'denied') {
@@ -138,6 +140,30 @@ describe('MapScreen', () => {
 
     await press(bairon.id);
     expect(screen.queryByText('Classique du Lac')).toBeNull();
+  });
+
+  it('shows the clubs, and opens the page of the one that is tapped', async () => {
+    mockApi(collection(bairon), 200, undefined, { payload: collection(goulet) });
+    await render(<Screen />);
+    await screen.findByText(HINT);
+    expect(screen.getByTestId('clubs').props.data.features).toHaveLength(1);
+    // The club of Brest doesn't zoom the map out.
+    expect(screen.getByTestId('camera').props.bounds).toEqual([4.76, 49.52, 4.79, 49.54]);
+
+    await press(goulet.id, 'clubs');
+    expect(screen.getByText('Club du Goulet')).toBeOnTheScreen();
+    expect(screen.getByText('Brest')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Voir les records' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Voir le club' }));
+    expect(onShowClub).toHaveBeenCalledWith(goulet.id);
+  });
+
+  it('keeps the areas when the clubs are not available', async () => {
+    mockApi(collection(bairon), 200, undefined, { payload: {}, status: 404 });
+    await render(<Screen />);
+
+    expect(await screen.findByText('Les clubs ne sont pas disponibles.')).toBeOnTheScreen();
+    expect(screen.getByTestId('record-areas').props.data.features).toHaveLength(1);
   });
 
   it('keeps the areas when the courses are not available', async () => {

@@ -8,13 +8,14 @@ type AnswerState<T> = {
 };
 
 /**
- * Loads the answer of the API for each path, and each time `active` becomes true. The answer for another path is never
- * shown. `fetchAnswer` must be a stable function.
+ * Loads the answer of the API for each path, each time `active` becomes true, and each time `version` changes. The answer
+ * for another path is never shown. `fetchAnswer` must be a stable function.
  */
 export function useAnswer<T>(
   path: string | null,
   fetchAnswer: (path: string, signal: AbortSignal) => Promise<T>,
   active: boolean,
+  version = 0,
 ): AnswerState<T> {
   /** The last one. `answer` is null after a failure. */
   const [last, setLast] = useState<{ path: string; answer: T | null } | null>(null);
@@ -32,7 +33,7 @@ export function useAnswer<T>(
     };
     fetchAnswer(path, controller.signal).then(publish, () => publish(null));
     return () => controller.abort();
-  }, [active, path, fetchAnswer, attempt]);
+  }, [active, path, fetchAnswer, version, attempt]);
 
   const current = last?.path === path ? last : null;
 

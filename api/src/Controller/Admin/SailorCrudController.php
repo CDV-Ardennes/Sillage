@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
+use App\Entity\Club;
 use App\Entity\User;
 use App\Garmin\Disconnector;
 use App\Garmin\GarminUnavailableException;
@@ -16,6 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
 use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,6 +80,17 @@ final class SailorCrudController extends AbstractCrudController
                 $user->rename(u($nickname)->trim()->toString());
             },
         ]);
+        yield AssociationField::new('club', 'admin.sailor.club')
+            ->setSortProperty('name')
+            ->formatValue(static fn(mixed $value, User $user): ?string => $user->club?->name)
+            ->setFormTypeOptions([
+                'choice_label' => 'name',
+                'required' => false,
+                'placeholder' => 'admin.sailor.no_club',
+                'setter' => static function (User $user, ?Club $club): void {
+                    null === $club ? $user->leaveClub() : $user->join($club);
+                },
+            ]);
         yield DateField::new('createdAt', 'admin.sailor.created_at')->hideOnForm();
         // A column needs a property. The value comes from the query.
         yield TextField::new('id', 'admin.sailor.sessions')

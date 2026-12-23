@@ -144,7 +144,7 @@ A screen is a few flat blocks of signal flag colors, each with one job. It must 
 
 There is one daylight look, with no dark version, because a dark screen reflects the sun. It is the same on iOS, Android and web (ADR 0006). The system refuses gauges, stat cards, drawn flags or ropes, and the dark tracker look. The blue frame around a white field is the P flag, the preparatory signal in racing. It is accepted as a layout, and the app gives it no meaning.
 
-This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
+This file describes the Vitesse screen, the Sessions screen, the import, the Records screen, the Carte screen, the screens of the account, the pages of the clubs and the tab bar, as built. The values come from `mobile/src/constants/theme.ts` and from the components. Sizes are in density-independent pixels, written `px` here.
 
 **Key Characteristics:**
 
@@ -173,7 +173,7 @@ Four flag colors and an ink, at full strength, with no tint and no transparency.
 
 ### Neutral
 
-- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, the selected cell of a choice, the line of the sailor in the rankings, and the lines of the courses on the map.
+- **Ink** (`ink`): the text on white and on yellow. It is also the ground of the flash of a new best. It is also the pressed state of a blue button, the selected cell of a choice, the line of the sailor in the rankings, and the lines of the courses and the points of the clubs on the map.
 - **Pressed white** (`whitePressed`) and **pressed red** (`redPressed`): the pressed states only.
 
 ### Contrast
@@ -317,7 +317,8 @@ The Carte screen: a pale map up to the edges, and a white band under it. The ban
 
 - **Area:** blue fill at 35%, 2 px blue outline. The outline of the selected area is 6 px, and the band gives its name: the color is never alone.
 - **Course:** two ink lines, 4 px, 8 px when selected, over the areas. « Départ » and « Arrivée » are above them, in ink with a white halo, in the font of the map (Noto Sans Bold, 16). A one-way course has an ink arrow on each line, in the direction of the course. A touch on a line wins over the area under it.
-- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area or of a course is in the Action style, with « Voir les records » (`FieldButton`) under it, which opens the Records screen on it. A course also has its direction in words, in the Signal style: « Sens unique », « Sens libre » or « Aller-retour ». The other texts are in the Signal style: « Touchez une zone ou une ligne de parcours pour voir son nom et ses records. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
+- **Club:** an ink point, 8 px of radius, 12 px when selected, with a 3 px white edge. It is over the areas and the courses. The map opens on the areas, so a distant club doesn't zoom it out.
+- **Band:** at least 84 px high, 24 px and 16 px of padding, text aligned on the left. The name of an area or of a course is in the Action style, with « Voir les records » (`FieldButton`) under it, which opens the Records screen on it. A course also has its direction in words, in the Signal style: « Sens unique », « Sens libre » or « Aller-retour ». A club has its town in the Signal style and « Voir le club ». The other texts are in the Signal style: « Touchez une zone, une ligne de parcours ou un club pour voir son nom. », the loading, a failure with « Réessayer », a refusal of the location with « Ouvrir les réglages ».
 - **Position:** the dot of MapLibre, with its circle of accuracy.
 - **Web:** a white field on the blue ground, with a message.
 
@@ -327,13 +328,14 @@ Login, nickname, missing profile and Profil use the column of the Vitesse screen
 
 - **Login:** the logo and the name in place of the title, then a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
 - **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
+- **Club:** a part of the Profil field, « Mon club » (bold, 28/36). Without a club: a sentence and « Choisir un club » (`FieldButton`). With one: its name (bold, 20/28), « Voir mon club » (`FieldButton`) and « Chercher un autre club » (`TextButton`).
 - **Garmin:** a part of the Profil field, with its title (bold, 28/36), « Connecté » (bold, 20/28) or a sentence, and « Connecter Garmin » or « Déconnecter Garmin » (`FieldButton`).
 - **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
 - **Error:** ink text in the Secondary action style.
 
-### Text field (`NicknameField`)
+### Text field (`TextField`)
 
-A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge is blue when it has the focus. Its label is above, in the Signal style. The rules are under it (semi-bold, 14/20), then the error.
+A white block with a 4 px ink edge, at least 56 px high, semi-bold 24. The edge is blue when it has the focus. Its label is above, in the Signal style. The nickname (`NicknameField`) has its rules under it (semi-bold, 14/20), then the error. The search of a club uses the same field.
 
 ### Logo (`AppLogo`)
 
@@ -406,11 +408,21 @@ The rankings, on the blue ground. The choices and the list scroll together.
 - **Choices:** « Support » and « Zone » are white rows, at least 56 px high, with the name (semi-bold, 18/26), the value (bold, 20/28) at the right and a chevron. A tap opens choice cells on the whole screen, with « Annuler » at the right of the title, and a tap on a cell closes them. The boat types don't have « Autre ». The areas start with « Partout ».
 - **Distances:** 4 cells in one row, at least 56 px high, ink when selected. They go two by two when the text is large.
 - **Caption:** « Meilleures vitesses sur 100 m, en nœuds », so that the selected distance is also in words.
-- **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the day (semi-bold, 14/20) and the speed (bold, 28). Yellow is not used: it is the best result of the sailor, and here every value is a best.
+- **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the club and the day under it (semi-bold, 14/20, one row each) and the speed (bold, 28). Without a club, its row isn't there. Yellow is not used: it is the best result of the sailor, and here every value is a best.
 - **Courses:** « Parcours » replaces « Zone », and starts on the first course. There are no distances. The caption gives the direction: « Sens libre : meilleurs temps ». A line has a time in place of the speed. For a course in any direction, the direction sailed is next to the day.
 - **Own line:** ink, with white texts and « Vous ». When the sailor is beyond the 100 lines, this line stays under the list, with a 4 px white edge above it.
 - **Messages:** a white field for the boat type to choose, the loading, an empty ranking, and a failure with « Réessayer ».
 - **Without login, and on web:** a white field with a message.
+
+### Clubs (`ClubsScreen`, `ClubScreen`)
+
+Two pages above the tabs: they cover the tab bar, and appear without a movement. « Retour » (`TextButton`) is at the right of the title, as « Annuler » in a choice (`ScreenHeader`).
+
+- **Search:** a white field with « Nom ou commune », then a white row for each club, at least 56 px high and 4 px apart: the name (bold, 20/28) and the town (Signal). The list follows the text at each letter.
+- **Club:** a white block with the logo (96 px high, aligned on the left), the name (Action), the town and « Membres : 36 » (Signal), then « Rejoindre » or « Quitter le club » (`FieldButton`). A club without a logo starts with its name: nothing takes the place of the logo.
+- **Change of club:** a sentence with the names of the two clubs replaces « Rejoindre », with « Changer de club » and « Annuler ».
+- **Rankings:** those of the Records screen under the block, with the same choices. The lines don't repeat the club. Everything scrolls together.
+- **Messages:** a white field for the loading, a failure with « Réessayer », and a search without a result.
 
 ## Do's and Don'ts
 

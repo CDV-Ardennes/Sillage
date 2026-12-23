@@ -45,6 +45,8 @@ Key ADRs:
   `0026-admins-by-email.md`: who can open it.
 - `0025-courses.md`: the courses, the definition of a run (`src/Course`), and the command
   `app:course-times:compute`.
+- `0029-clubs.md`: the clubs, the membership (`/api/me/club`), the filter `club` of the rankings, and the
+  public address of the logos (`/logos/{id}`).
 - `0028-import-from-garmin.md`: the connection to Garmin and its notifications (`src/Garmin`), and
   the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
@@ -131,7 +133,8 @@ default.
 - A sailor only reads their own data: `App\Doctrine\OwnSpeedSessionsExtension` filters the
   queries of Doctrine, so the session of another one is a `404` (ADR 0021). The
   rankings are the exception: they give the nickname, the speed or the time, and the day
-  of the others (ADR 0023), with the direction sailed on a course (ADR 0025).
+  of the others (ADR 0023), with the direction sailed on a course (ADR 0025),
+  and the name of the club (ADR 0029).
 - Validate input with Validator constraints on the resource. A DTO only
   has the fields of its operation: serialization groups aren't needed.
 - The mobile app consumes this API. A change to a resource, a field or an
@@ -149,8 +152,8 @@ under `admin.`.
   `setPermission()`. `displayIf()` only hides a button.
 - The JavaScript is in `assets/`, delivered by AssetMapper. `importmap.php` pins the
   packages: `bin/console importmap:require`, and `--no-esm` for MapLibre. There is no
-  Node. Try a change of the map in a browser: no test runs the JavaScript. The zones
-  and the courses share `assets/admin/map-editor.js`.
+  Node. Try a change of the map in a browser: no test runs the JavaScript. The zones,
+  the courses and the clubs share `assets/admin/map-editor.js`.
 - An entry of AssetMapper goes in `configureAssets()` of the CRUD controller: the forms
   of EasyAdmin don't load the entry of a field.
 

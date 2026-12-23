@@ -1,6 +1,6 @@
 # 0006. Mobile visual identity
 
-- Status: Accepted
+- Status: Accepted, amended by 0029
 - Date: 2026-12-22
 
 ## Context

@@ -13,8 +13,8 @@ use App\State\CourseRankingProvider;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The best time of each sailor on one course, for one boat type (ADR 0025). 404 for an unknown course, or when the
- * person has no profile.
+ * The best time of each sailor on one course, for one boat type (ADR 0025), among all the sailors or the members of one
+ * club (ADR 0029). 404 for an unknown course or club, or when the person has no profile.
  */
 #[ApiResource(shortName: 'CourseRanking', operations: [
     new Get(
@@ -30,6 +30,11 @@ use Symfony\Component\Validator\Constraints as Assert;
                 description: 'Boat type. "other" has no ranking.',
                 required: true,
                 schema: ['type' => 'string', 'enum' => BoatType::RANKED],
+            ),
+            'club' => new QueryParameter(
+                description: 'Identifier of a club: only its members are ranked, from rank 1.',
+                schema: ['type' => 'string', 'format' => 'uuid'],
+                constraints: [new Assert\NotBlank(allowNull: true), new Assert\Uuid()],
             ),
         ],
         normalizationContext: ['skip_null_values' => false],

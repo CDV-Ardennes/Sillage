@@ -8,6 +8,8 @@ export type RankingQuery = {
   distance: BestDistance;
   /** Null: everywhere. */
   areaId: string | null;
+  /** Null: all the sailors. Otherwise the members of this club, from rank 1. */
+  clubId: string | null;
 };
 
 export type RankingEntry = {
@@ -17,6 +19,8 @@ export type RankingEntry = {
   speedKn: number;
   /** The day of the session: `2026-12-22`. */
   date: string;
+  /** The name of the club. */
+  club: string | null;
 };
 
 export type Ranking = {
@@ -26,12 +30,20 @@ export type Ranking = {
   me: RankingEntry | null;
 };
 
-type EntryPayload = { rank: number; nickname: string; speed: number; date: string };
+type EntryPayload = {
+  rank: number;
+  nickname: string;
+  speed: number;
+  date: string;
+  /** A former API doesn't send it. */
+  club?: string | null;
+};
 
-export function rankingPath({ boatType, distance, areaId }: RankingQuery): string {
+export function rankingPath({ boatType, distance, areaId, clubId }: RankingQuery): string {
   const area = areaId === null ? '' : `&area=${encodeURIComponent(areaId)}`;
+  const club = clubId === null ? '' : `&club=${encodeURIComponent(clubId)}`;
 
-  return `/api/rankings?boatType=${boatType}&distance=${distance}${area}`;
+  return `/api/rankings?boatType=${boatType}&distance=${distance}${area}${club}`;
 }
 
 /** `path` comes from `rankingPath`. */
@@ -48,8 +60,8 @@ export async function fetchRanking(path: string, signal?: AbortSignal): Promise<
   };
 }
 
-function toEntry({ rank, nickname, speed, date }: EntryPayload): RankingEntry {
-  return { rank, nickname, speedKn: speed, date };
+function toEntry({ rank, nickname, speed, date, club = null }: EntryPayload): RankingEntry {
+  return { rank, nickname, speedKn: speed, date, club };
 }
 
 function isRanking(value: unknown): value is { entries: EntryPayload[]; me: EntryPayload | null } {
@@ -76,6 +88,7 @@ function isEntry(value: unknown): value is EntryPayload {
     typeof value.speed === 'number' &&
     'date' in value &&
     typeof value.date === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(value.date)
+    /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+    (!('club' in value) || value.club === null || typeof value.club === 'string')
   );
 }

@@ -38,6 +38,7 @@ final class DashboardController extends AbstractDashboardController
     {
         yield MenuItem::linkTo(RecordAreaCrudController::class, 'admin.area.plural', 'fa fa-draw-polygon');
         yield MenuItem::linkTo(CourseCrudController::class, 'admin.course.plural', 'fa fa-flag-checkered');
+        yield MenuItem::linkTo(ClubCrudController::class, 'admin.club.plural', 'fa fa-sailboat');
         yield MenuItem::linkTo(SailorCrudController::class, 'admin.sailor.plural', 'fa fa-users');
         yield MenuItem::linkTo(AdminCrudController::class, 'admin.admin.plural', 'fa fa-key');
     }

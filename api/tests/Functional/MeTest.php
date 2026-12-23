@@ -45,7 +45,7 @@ final class MeTest extends ProfileTestCase
 
             static::assertResponseIsSuccessful();
             static::assertEqualsCanonicalizing(
-                ['@context', '@id', '@type', 'id', 'nickname'],
+                ['@context', '@id', '@type', 'id', 'nickname', 'club'],
                 array_keys($response->toArray()),
             );
             static::assertStringNotContainsString(self::CAMILLE, $response->getContent());

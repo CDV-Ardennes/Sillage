@@ -9,6 +9,7 @@ use ApiPlatform\State\ParameterNotFound;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Ranking;
 use App\Entity\BoatType;
+use App\Repository\ClubRepository;
 use App\Repository\RankingRepository;
 use App\Repository\RecordAreaRepository;
 use App\Speed\ReferenceDistance;
@@ -21,6 +22,7 @@ final readonly class RankingProvider implements ProviderInterface
     public function __construct(
         private CurrentUser $currentUser,
         private RecordAreaRepository $areas,
+        private ClubRepository $clubs,
         private RankingRepository $rankings,
     ) {}
 
@@ -40,10 +42,18 @@ final readonly class RankingProvider implements ProviderInterface
             throw new NotFoundHttpException('Not Found');
         }
 
+        /** @var string|ParameterNotFound|null $club */
+        $club = $parameters?->get('club')?->getValue();
+        $clubId = \is_string($club) ? Uuid::fromString($club) : null;
+        if (null !== $clubId && null === $this->clubs->find($clubId)) {
+            throw new NotFoundHttpException('Not Found');
+        }
+
         return $this->rankings->read(
             BoatType::from($boatType),
             ReferenceDistance::from($distance),
             $areaId,
+            $clubId,
             $this->currentUser->get()->id,
         );
     }

@@ -26,7 +26,7 @@ final class AdminSailorListTest extends AdminTestCase
 
         $crawler = $this->client->request('GET', '/admin/marins');
 
-        static::assertStringStartsWith('Pseudo Créé le Sessions', $crawler->filter('thead')->text());
+        static::assertStringStartsWith('Pseudo Club Créé le Sessions', $crawler->filter('thead')->text());
         // Camille, who has no profile, isn't in the list.
         static::assertCount(1, $crawler->filter('tbody tr[data-id]'));
         static::assertSame('2', trim($crawler->filter('td[data-column="id"]')->text()));

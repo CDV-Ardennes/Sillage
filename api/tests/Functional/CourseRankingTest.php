@@ -29,7 +29,7 @@ final class CourseRankingTest extends CourseTestCase
         static::assertSame([['Camille', 40_000], ['Dominique', 45_000]], $this->times());
     }
 
-    public function testALineOnlyHasTheRankTheNicknameTheTimeTheDayAndTheDirection(): void
+    public function testALineOnlyHasTheRankTheNicknameTheTimeTheDayTheDirectionAndTheClub(): void
     {
         // 23:30 UTC is the next day in France.
         $this->upload([
@@ -51,6 +51,7 @@ final class CourseRankingTest extends CourseTestCase
                         'time' => 40_000,
                         'date' => '2025-12-22',
                         'direction' => 'finish_to_start',
+                        'club' => null,
                     ],
                 ],
                 'me' => null,

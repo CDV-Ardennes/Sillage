@@ -1,7 +1,7 @@
 /** What the app keeps between two launches, next to the refresh token (ADR 0014). */
 import * as SecureStore from 'expo-secure-store';
 
-import { isProfile, type Profile } from '@/profile/profile';
+import { toProfile, type Profile } from '@/profile/profile';
 
 const PROFILE_KEY = 'profile';
 const ASK_CREDENTIALS_KEY = 'ask-credentials';
@@ -9,9 +9,7 @@ const ASK_CREDENTIALS_KEY = 'ask-credentials';
 /** The last known profile, shown without network. */
 export async function loadProfile(): Promise<Profile | null> {
   try {
-    const stored: unknown = JSON.parse((await SecureStore.getItemAsync(PROFILE_KEY)) ?? 'null');
-
-    return isProfile(stored) ? stored : null;
+    return toProfile(JSON.parse((await SecureStore.getItemAsync(PROFILE_KEY)) ?? 'null'));
   } catch {
     return null;
   }
