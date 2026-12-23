@@ -7,6 +7,7 @@ import type { SavedSession, SavedSessions, TrackPoint } from '@/sessions/types';
 export const isStorageSupported = false;
 
 const noSessions: SavedSessions = { status: 'ready', sessions: [] };
+const noIds: ReadonlySet<string> = new Set();
 
 export function subscribeToSavedSessions(): () => void {
   return () => {};
@@ -14,6 +15,10 @@ export function subscribeToSavedSessions(): () => void {
 
 export function getSavedSessions(): SavedSessions {
   return noSessions;
+}
+
+export function getDeletedIds(): ReadonlySet<string> {
+  return noIds;
 }
 
 export function saveSession(): void {}
@@ -33,6 +38,10 @@ export function markUploaded(): void {}
 export function markRanked(): void {}
 
 export function adoptSessions(): void {}
+
+export function deleteSession(): void {}
+
+export function forgetDeletion(): void {}
 
 export function deleteSessionsOf(): void {}
 

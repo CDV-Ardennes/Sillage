@@ -33,6 +33,7 @@ final class AuthenticationTest extends ApiTestCase
         yield 'speed sessions' => ['GET', '/api/speed_sessions'];
         yield 'speed session' => ['GET', '/api/speed_sessions/019b4622-6a00-7000-8000-000000000001'];
         yield 'speed session upload' => ['PUT', '/api/speed_sessions/019b4622-6a00-7000-8000-000000000001'];
+        yield 'speed session deletion' => ['DELETE', '/api/speed_sessions/019b4622-6a00-7000-8000-000000000001'];
     }
 
     #[DataProvider('publicPaths')]

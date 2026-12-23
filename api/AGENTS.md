@@ -49,6 +49,7 @@ Key ADRs:
   public address of the logos (`/logos/{id}`).
 - `0028-import-from-garmin.md`: the connection to Garmin and its notifications (`src/Garmin`), and
   the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
+- `0031-deletion-of-a-session.md`: `DELETE /api/speed_sessions/{id}`, which also ignores the activity of Garmin.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
   There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -125,6 +126,8 @@ default.
 - One DTO serves a single operation. Two operations need two classes, with the
   same `shortName`, even when their fields are the same. A `GetCollection` sets
   `itemUriTemplate`, so that its members get the `@id` of the `Get` operation.
+  When another class has the same URI and comes before in alphabetical order, give the name
+  of the `Get` operation instead of the URI (`SpeedSessionListItem`).
   Example: `RecordAreaListItem` and `RecordAreaDetail`.
 - Entities go in `src/Entity`, repositories in `src/Repository`, migrations in
   `src/Migrations`.

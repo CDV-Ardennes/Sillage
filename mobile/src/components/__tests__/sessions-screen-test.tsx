@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { SessionsScreen, SessionsView } from '@/components/sessions-screen';
 import { collection, mockApi } from '@/record-areas/__tests__/api-mock';
+import { failSqlite } from '@/sessions/__tests__/sqlite-mock';
 import { getDatabase } from '@/sessions/database';
 import { getSavedSessions, markUploaded, saveSession } from '@/sessions/storage';
 import type { SavedSession } from '@/sessions/types';
@@ -117,7 +118,7 @@ describe('the rankings', () => {
       />,
     );
 
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: button })).toBeNull();
   });
 
   it('lose a session, then get it back', async () => {
@@ -170,6 +171,77 @@ describe('the rankings', () => {
     expect(screen.getByText('Envoyée, retirée des records')).toBeOnTheScreen();
     expect(screen.getByText('Remettre dans les records')).toBeOnTheScreen();
   });
+});
+
+describe('the deletion', () => {
+  const ask = /^Supprimer la session du 22 décembre 2026/;
+  const confirm = /^Supprimer définitivement la session du 22 décembre 2026/;
+  const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+  const count = () => {
+    const saved = getSavedSessions(null);
+    return saved.status === 'ready' ? saved.sessions.length : null;
+  };
+
+  beforeEach(async () => {
+    getDatabase().runSync('DELETE FROM speed_session');
+    saveSession(session, [
+      { timestamp: startedAt, latitude: 49.77, longitude: 4.72, speed: 5, accuracy: 4 },
+    ]);
+    await render(<SessionsScreen />);
+  });
+
+  afterEach(() => failSqlite(null));
+
+  it('asks for a confirmation, then removes the session at once', async () => {
+    await press(ask);
+    expect(
+      screen.getByText('Cette session, son tracé et ses temps seront supprimés définitivement.'),
+    ).toBeOnTheScreen();
+    expect(count()).toBe(1);
+
+    await press(confirm);
+    expect(count()).toBe(0);
+    expect(screen.getByText('Aucune session enregistrée')).toBeOnTheScreen();
+  });
+
+  it('changes nothing when the sailor cancels', async () => {
+    await press(ask);
+    await press('Annuler');
+
+    expect(count()).toBe(1);
+    expect(screen.queryByText(/seront supprimés/)).toBeNull();
+    expect(screen.getByRole('button', { name: ask })).toBeOnTheScreen();
+  });
+
+  it('says when the phone cannot delete the session', async () => {
+    failSqlite('DELETE FROM speed_session');
+    await press(ask);
+    await press(confirm);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'La session n’a pas pu être supprimée. Réessayez.',
+    );
+    expect(count()).toBe(1);
+
+    failSqlite(null);
+    await press(confirm);
+    expect(count()).toBe(0);
+  });
+});
+
+it.each([
+  { source: 'phone', isUploaded: false },
+  { source: 'file', isUploaded: true },
+  { source: 'garmin', isUploaded: true },
+] as const)('a session can be deleted: $source, sent: $isUploaded', async (changes) => {
+  await render(
+    <SessionsView
+      saved={{ status: 'ready', sessions: [{ ...session, profileId: 'camille', ...changes }] }}
+      isSupported
+    />,
+  );
+
+  expect(screen.getByText('Supprimer')).toBeOnTheScreen();
 });
 
 describe('the times on the courses', () => {

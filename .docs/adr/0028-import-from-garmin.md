@@ -1,6 +1,6 @@
 # 0028. Import from Garmin
 
-- Status: Accepted (amends 0016, 0021 and 0027)
+- Status: Accepted (amends 0016, 0021 and 0027), amended by 0031
 - Date: 2026-12-23
 
 ## Context

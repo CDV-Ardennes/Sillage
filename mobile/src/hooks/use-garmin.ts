@@ -14,12 +14,18 @@ export function useGarmin(): GarminState {
   return useSyncExternalStore(subscribeToGarmin, getGarminSnapshot, getServerGarminSnapshot);
 }
 
-/** The activities that the sailor can import: not those already on the phone, even from another source. */
+/**
+ * The activities that the sailor can import: not those already on the phone, even from another source, nor those of a
+ * session that they have just deleted, which the API is about to ignore (ADR 0031).
+ */
 export function importableActivities(
   activities: readonly GarminActivity[],
   saved: readonly SavedSession[],
+  deletedIds: ReadonlySet<string>,
 ): { offered: GarminActivity[]; ignored: GarminActivity[] } {
-  const importable = activities.filter((activity) => findBlock(activity, saved) === null);
+  const importable = activities.filter(
+    (activity) => !deletedIds.has(activity.id) && findBlock(activity, saved) === null,
+  );
 
   return {
     offered: importable.filter(({ isIgnored }) => !isIgnored),

@@ -81,6 +81,25 @@ final class GarminActivityRepository extends ServiceEntityRepository
         return $this->findOneBy(['id' => $id, 'user' => $user]);
     }
 
+    /** @return bool false when the sailor has no such activity */
+    public function ignore(User $user, Uuid $id): bool
+    {
+        /** @var int $count */
+        $count = $this
+            ->createQueryBuilder('activity')
+            ->update()
+            ->set('activity.ignored', ':ignored')
+            ->where('activity.id = :id')
+            ->andWhere('activity.user = :user')
+            ->setParameter('ignored', true, Types::BOOLEAN)
+            ->setParameter('id', $id, 'uuid')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->execute();
+
+        return $count > 0;
+    }
+
     public function deleteOf(User $user): void
     {
         $this

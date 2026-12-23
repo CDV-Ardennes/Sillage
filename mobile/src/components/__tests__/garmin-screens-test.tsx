@@ -1,16 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
-import { mockWebBrowser, rememberLogin, resetServers } from '@/auth/__tests__/coupee-mock';
+import { mockWebBrowser, rememberLogin, resetServers, servers } from '@/auth/__tests__/coupee-mock';
 import { logOut, restoreAuth } from '@/auth/session';
 import { ProfileScreen } from '@/components/profile-screen';
 import { SessionsScreen } from '@/components/sessions-screen';
 import { garmin, mockGarmin, type FakeActivity } from '@/garmin/__tests__/garmin-mock';
-import { getGarminSnapshot, startGarminSync } from '@/garmin/sync';
+import { getGarminSnapshot, startGarminSync, syncGarmin } from '@/garmin/sync';
 import { cruise } from '@/imports/__tests__/files-mock';
 import { resetNetwork, setOnline } from '@/sessions/__tests__/network-mock';
 import { query, setKeyValue } from '@/sessions/__tests__/sqlite-mock';
 import { deleteSessionsOf, saveSession } from '@/sessions/storage';
+import { startUploads } from '@/sessions/upload';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
 import { startSession, stopSession } from '@/speed/session';
 
@@ -290,6 +291,83 @@ describe('the activities of Garmin', () => {
 
     expect(screen.queryByRole('button', { name: /Garmin/ })).toBeNull();
     expect(garmin.requests).not.toContain('GET activities');
+  });
+});
+
+describe('the deletion of a session', () => {
+  let stopUploads = () => {};
+  const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  const deleteOnlySession = async () => {
+    await press(/^Supprimer la session/);
+    await press(/^Supprimer définitivement/);
+  };
+  const importOne = async () => {
+    await press(/^Activités Garmin/);
+    await press('Importer (1)');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Terminé' }));
+  };
+
+  afterEach(() => stopUploads());
+
+  it('offers the activity of the same trip', async () => {
+    const [during] = activity(1).points;
+    saveSession(
+      {
+        profileId: '019b',
+        boatType: 'windfoil',
+        startedAt: during.timestamp - 1000,
+        endedAt: during.timestamp + 1000,
+        bests: { 100: null, 500: null, 1000: null, 1852: null },
+      },
+      [during],
+    );
+    await openSessions(activity(1));
+    expect(screen.queryByRole('button', { name: /^Activités Garmin/ })).toBeNull();
+
+    await deleteOnlySession();
+
+    expect(button(/^Activités Garmin à importer\s: 1$/)).toBeOnTheScreen();
+  });
+
+  it('does not offer its own activity again, which comes back only on demand', async () => {
+    // Without the sending of the sessions: the API still has the activity.
+    await openSessions(activity(1));
+    await importOne();
+    await deleteOnlySession();
+    expect(savedRows()).toEqual([]);
+    expect(screen.queryByRole('button', { name: /^Activités Garmin/ })).toBeNull();
+    // The API doesn't know it yet, so nothing can bring it back.
+    expect(screen.queryByText('Afficher les activités ignorées')).toBeNull();
+    await act(syncGarmin);
+    expect(screen.queryByRole('button', { name: /^Activités Garmin/ })).toBeNull();
+
+    // As the API does when it receives the deletion.
+    servers.deletionAnswers = [{ status: 204 }];
+    garmin.activities[0].ignored = true;
+    await act(async () => {
+      stopUploads = startUploads();
+    });
+    await settle();
+    expect(screen.queryByRole('button', { name: /^Activités Garmin/ })).toBeNull();
+
+    await press('Afficher les activités ignorées');
+    expect(await screen.findAllByRole('checkbox', { checked: false })).toHaveLength(1);
+  });
+
+  it('never offers the activity between the deletion on the API and the next reading', async () => {
+    await openSessions(activity(1));
+    await importOne();
+    await deleteOnlySession();
+    garmin.failures.set('GET', 500);
+    servers.deletionAnswers = [{ status: 204 }];
+    await act(async () => {
+      stopUploads = startUploads();
+    });
+    await settle();
+
+    expect(query('SELECT * FROM deleted_session')).toEqual([]);
+    expect(getGarminSnapshot().status).toBe('failed');
+    expect(screen.queryByRole('button', { name: /^Activités Garmin/ })).toBeNull();
   });
 });
 

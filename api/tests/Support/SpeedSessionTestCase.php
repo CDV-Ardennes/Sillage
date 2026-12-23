@@ -60,6 +60,13 @@ abstract class SpeedSessionTestCase extends ProfileTestCase
         ]);
     }
 
+    protected function delete(string $id = self::FIRST, string $subject = self::CAMILLE): ResponseInterface
+    {
+        return static::createClient()->request('DELETE', '/api/speed_sessions/' . $id, [
+            'auth_bearer' => FakeOidcProvider::accessToken($subject),
+        ]);
+    }
+
     protected function read(string $path = '', string $subject = self::CAMILLE): ResponseInterface
     {
         return static::createClient()->request('GET', '/api/speed_sessions' . $path, [

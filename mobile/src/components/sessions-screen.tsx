@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AccountError } from '@/components/account-text';
+import { AccountError, AccountText } from '@/components/account-text';
 import { BestSpeeds } from '@/components/best-speeds';
+import { FieldButton } from '@/components/field-button';
 import { Figure } from '@/components/figure';
 import { GarminLine, type GarminLineProps } from '@/components/garmin-line';
 import { ImportView } from '@/components/import-screen';
@@ -19,10 +20,10 @@ import { useCollection } from '@/hooks/use-collection';
 import { importableActivities, useGarmin } from '@/hooks/use-garmin';
 import { useGarminImport } from '@/hooks/use-garmin-import';
 import { useIsMeasuring } from '@/hooks/use-is-measuring';
-import { useSavedSessions } from '@/hooks/use-saved-sessions';
+import { useDeletedIds, useSavedSessions } from '@/hooks/use-saved-sessions';
 import { useSessionImport } from '@/hooks/use-session-import';
 import { canBeRanked, setSessionRanked } from '@/sessions/ranked';
-import { isStorageSupported } from '@/sessions/storage';
+import { deleteSession, isStorageSupported } from '@/sessions/storage';
 import type { SavedSession, SavedSessions } from '@/sessions/types';
 import { formatDateTime, formatDuration } from '@/speed/format';
 
@@ -71,7 +72,10 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
         {courseTimes.map(({ courseId, courseName, time }) => (
           <CourseTimeRow key={courseId} course={courseName} time={formatDuration(time)} />
         ))}
-        {canBeRanked(session, courseTimes.length > 0) && <RankedButton session={session} />}
+        <View style={styles.actions}>
+          {canBeRanked(session, courseTimes.length > 0) && <RankedButton session={session} />}
+          <DeleteButton session={session} />
+        </View>
       </View>
       <BestSpeeds bests={session.bests} size="small" />
     </View>
@@ -111,6 +115,48 @@ function RankedButton({ session: { id, startedAt, isRanked } }: { session: Saved
         onPress={() => void run('rank', () => setSessionRanked(id, !isRanked))}
       />
       {error !== null && <AccountError>{error}</AccountError>}
+    </View>
+  );
+}
+
+/** Deletes the session, after a confirmation in place: it can't be undone (ADR 0031). */
+function DeleteButton({ session: { id, startedAt } }: { session: SavedSession }) {
+  const { t } = useTranslation();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const { running, error, clearError, run } = useAction(t('sessions.screen.deleteError'));
+  const date = formatDateTime(startedAt);
+
+  if (!isConfirming) {
+    return (
+      <TextButton
+        label={t('sessions.screen.delete')}
+        // The list has the same button for each session.
+        accessibilityLabel={t('sessions.screen.deleteLabel', { date })}
+        tone="ink"
+        onPress={() => {
+          clearError();
+          setIsConfirming(true);
+        }}
+      />
+    );
+  }
+
+  return (
+    <View style={styles.confirmation}>
+      {/* At the place of the button: a double tap deletes nothing. */}
+      <AccountText isAnnounced>{t('sessions.screen.deleteWarning')}</AccountText>
+      {error !== null && <AccountError>{error}</AccountError>}
+      <FieldButton
+        label={t('sessions.screen.confirmDelete')}
+        accessibilityLabel={t('sessions.screen.confirmDeleteLabel', { date })}
+        disabled={running !== null}
+        onPress={() => void run('delete', async () => deleteSession(id))}
+      />
+      <FieldButton
+        label={t('sessions.screen.cancelDelete')}
+        disabled={running !== null}
+        onPress={() => setIsConfirming(false)}
+      />
     </View>
   );
 }
@@ -215,6 +261,7 @@ export function SessionsView({
 
 export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   const saved = useSavedSessions();
+  const deletedIds = useDeletedIds();
   const profileId = useProfileId();
   const isMeasuring = useIsMeasuring();
   const { state, open, change, save, close } = useSessionImport(profileId);
@@ -222,7 +269,7 @@ export function SessionsScreen({ isFocused = true }: { isFocused?: boolean }) {
   const garminImport = useGarminImport(profileId);
   const [isSyncAsked, setIsSyncAsked] = useState(false);
   const sessions = saved.status === 'ready' ? saved.sessions : [];
-  const { offered, ignored } = importableActivities(garmin.activities, sessions);
+  const { offered, ignored } = importableActivities(garmin.activities, sessions, deletedIds);
   // Only the API computes the times. Each session that it receives can bring new ones.
   const uploadedCount = sessions.filter(({ isUploaded }) => isUploaded).length;
   const courseTimes = useCollection(
@@ -374,10 +421,23 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 26,
   },
-  ranked: {
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'flex-start',
+    justifyContent: 'space-between',
     gap: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  ranked: {
+    flexShrink: 1,
+    alignItems: 'flex-start',
+    gap: Spacing.three,
+  },
+  // Under « Retirer des records », over the whole width.
+  confirmation: {
+    width: '100%',
+    gap: Spacing.three,
   },
   message: {
     flexGrow: 1,

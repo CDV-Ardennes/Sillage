@@ -53,6 +53,13 @@ const MIGRATIONS: readonly string[] = [
   `,
   // Model of the watch, for the sessions of Garmin (ADR 0028).
   'ALTER TABLE speed_session ADD COLUMN device TEXT',
+  // The deletions that the API doesn't know yet (ADR 0031).
+  `
+  CREATE TABLE deleted_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    profile_id TEXT NOT NULL
+  );
+  `,
 ];
 
 let database: SQLiteDatabase | null = null;

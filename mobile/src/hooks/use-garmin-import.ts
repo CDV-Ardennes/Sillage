@@ -7,7 +7,12 @@ import type { ImportChoice, ImportState } from '@/hooks/use-session-import';
 import { saveSessions } from '@/imports/import';
 import { measureTrack } from '@/imports/measure';
 import { tickSailing } from '@/imports/selection';
-import { getLastBoatType, getSavedSessions, setLastBoatType } from '@/sessions/storage';
+import {
+  getDeletedIds,
+  getLastBoatType,
+  getSavedSessions,
+  setLastBoatType,
+} from '@/sessions/storage';
 
 const none: ImportState<GarminActivity> = { step: 'none', hasFailed: false };
 
@@ -17,6 +22,7 @@ function readActivities(profileId: string) {
   return importableActivities(
     getGarminSnapshot().activities,
     saved.status === 'ready' ? saved.sessions : [],
+    getDeletedIds(profileId),
   );
 }
 

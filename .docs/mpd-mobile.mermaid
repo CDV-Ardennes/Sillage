@@ -1,4 +1,4 @@
-%% Sillage — physical data model of the database on the phone (SQLite, ADR 0020, 0021, 0023, 0027, 0028)
+%% Sillage — physical data model of the database on the phone (SQLite, ADR 0020, 0021, 0023, 0027, 0028, 0031)
 %% Keep in sync with the migrations of mobile/src/sessions/database.ts.
 %% Times are in milliseconds since epoch. Best speeds are in knots, the speed of a fix is in m/s.
 erDiagram
@@ -24,5 +24,9 @@ erDiagram
         real longitude
         real speed
         real accuracy "nullable, unknown in some files"
+    }
+    deleted_session {
+        text id PK "a session deleted on the phone, until the API has deleted it"
+        text profile_id "id of the profile on the API"
     }
     speed_session ||--|{ fix : "track, deleted with the session"

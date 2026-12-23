@@ -39,8 +39,15 @@ type SessionRow = {
   device: string | null;
 };
 
-/** The last list that was read, until the next write. */
-let cache: { profileId: string | null; saved: SavedSessions } | null = null;
+type Snapshot = {
+  profileId: string | null;
+  saved: SavedSessions;
+  /** The deletions that the API doesn't know yet. */
+  deletedIds: ReadonlySet<string>;
+};
+
+/** What was read last, until the next write. */
+let cache: Snapshot | null = null;
 const listeners = new Set<() => void>();
 
 function publish(): void {
@@ -75,27 +82,45 @@ function toSession(row: SessionRow): SavedSession {
   };
 }
 
-function readSessions(profileId: string | null): SavedSessions {
+function readSnapshot(profileId: string | null): Snapshot {
   try {
-    const rows = getDatabase().getAllSync<SessionRow>(
+    const db = getDatabase();
+    const rows = db.getAllSync<SessionRow>(
       // `IS` also finds the sessions without a sailor.
       'SELECT * FROM speed_session WHERE profile_id IS ? ORDER BY started_at DESC, id DESC',
       [profileId],
     );
+    const deleted = db.getAllSync<{ id: string }>(
+      'SELECT id FROM deleted_session WHERE profile_id = ?',
+      [profileId],
+    );
 
-    return { status: 'ready', sessions: rows.map(toSession) };
+    return {
+      profileId,
+      saved: { status: 'ready', sessions: rows.map(toSession) },
+      deletedIds: new Set(deleted.map(({ id }) => id)),
+    };
   } catch {
-    return { status: 'error' };
+    return { profileId, saved: { status: 'error' }, deletedIds: new Set() };
   }
+}
+
+function getSnapshot(profileId: string | null): Snapshot {
+  if (cache === null || cache.profileId !== profileId) {
+    cache = readSnapshot(profileId);
+  }
+
+  return cache;
 }
 
 /** The sessions of a sailor, the newest first. Null: those recorded without login. */
 export function getSavedSessions(profileId: string | null): SavedSessions {
-  if (cache === null || cache.profileId !== profileId) {
-    cache = { profileId, saved: readSessions(profileId) };
-  }
+  return getSnapshot(profileId).saved;
+}
 
-  return cache.saved;
+/** The ids of the sessions deleted by a sailor, that the API can still have (ADR 0031). */
+export function getDeletedIds(profileId: string | null): ReadonlySet<string> {
+  return getSnapshot(profileId).deletedIds;
 }
 
 /** Writes a measurement with its whole track, or nothing. Throws when it fails. */
@@ -162,11 +187,15 @@ function insert(
   publish();
 }
 
-/** The sessions of a sailor that the API doesn't have, the oldest first. Throws when it fails. */
+/**
+ * The sessions of a sailor to send to the API, the oldest first. A file can be imported again before the API has deleted
+ * the former session, which has the same id: it isn't here yet. Throws when it fails.
+ */
 export function getUnsentSessions(profileId: string): SavedSession[] {
   return getDatabase()
     .getAllSync<SessionRow>(
       `SELECT * FROM speed_session WHERE profile_id = ? AND uploaded_at IS NULL
+        AND id NOT IN (SELECT id FROM deleted_session)
         ORDER BY started_at, id`,
       [profileId],
     )
@@ -194,7 +223,8 @@ export function getTrack(sessionId: string): TrackPoint[] {
 
 /**
  * The API has the session. `known` is what it has: another phone can have sent the same import before, and the first
- * version wins (ADR 0027). Throws when it fails.
+ * version wins (ADR 0027). Nothing changes when the session was deleted meanwhile: a new import of the same file must be
+ * sent after the deletion. Throws when it fails.
  */
 export function markUploaded(
   sessionId: string,
@@ -203,7 +233,7 @@ export function markUploaded(
   getDatabase().runSync(
     `UPDATE speed_session
       SET uploaded_at = ?, boat_type = coalesce(?, boat_type), ranked = coalesce(?, ranked)
-      WHERE id = ?`,
+      WHERE id = ? AND id NOT IN (SELECT id FROM deleted_session)`,
     [
       Date.now(),
       known?.boatType ?? null,
@@ -234,9 +264,36 @@ export function adoptSessions(profileId: string): void {
   }
 }
 
-/** Deletes the sessions of a sailor and their tracks. Throws when it fails. */
+/**
+ * Deletes a session and its track, and remembers to tell the API (ADR 0031), or does nothing. A session that looks unsent
+ * can be on the API: the answer can be lost. One without a sailor was never sent. Throws when it fails.
+ */
+export function deleteSession(sessionId: string): void {
+  const db = getDatabase();
+  db.withTransactionSync(() => {
+    db.runSync(
+      `INSERT OR IGNORE INTO deleted_session (id, profile_id)
+        SELECT id, profile_id FROM speed_session WHERE id = ? AND profile_id IS NOT NULL`,
+      [sessionId],
+    );
+    db.runSync('DELETE FROM speed_session WHERE id = ?', [sessionId]);
+  });
+  publish();
+}
+
+/** The API doesn't have the deleted session any more. Throws when it fails. */
+export function forgetDeletion(sessionId: string): void {
+  getDatabase().runSync('DELETE FROM deleted_session WHERE id = ?', [sessionId]);
+  publish();
+}
+
+/** Deletes the sessions of a sailor and their tracks, with the deletions to send. Throws when it fails. */
 export function deleteSessionsOf(profileId: string): void {
-  getDatabase().runSync('DELETE FROM speed_session WHERE profile_id = ?', [profileId]);
+  const db = getDatabase();
+  db.withTransactionSync(() => {
+    db.runSync('DELETE FROM speed_session WHERE profile_id = ?', [profileId]);
+    db.runSync('DELETE FROM deleted_session WHERE profile_id = ?', [profileId]);
+  });
   publish();
 }
 
