@@ -1,17 +1,20 @@
 /**
- * Sends the sessions of the sailor to the API (ADR 0021), without any action from them: after the stop, at launch,
- * after a login, when the network comes back, and when the app comes back to the screen.
+ * Sends the sessions of the sailor to the API (ADR 0021), and their deletions (ADR 0031), without any action from them:
+ * after the stop, at launch, after a login, when the network comes back, and when the app comes back to the screen.
  *
- * The API knows a session by the UUID made on the phone, so sending it again is always safe.
+ * The API knows a session by the UUID made on the phone, so sending it again is always safe. So is deleting it again.
  */
 import { addNetworkStateListener, getNetworkStateAsync, NetworkStateType } from 'expo-network';
 import { AppState } from 'react-native';
 
 import { ApiError, request } from '@/api/client';
 import { getAuthSnapshot, subscribeToAuth } from '@/auth/session';
+import { forgetActivity, syncGarmin } from '@/garmin/sync';
 import { isBoatType } from '@/sessions/boat-types';
 import {
   adoptSessions,
+  forgetDeletion,
+  getDeletedIds,
   getTrack,
   getUnsentSessions,
   markUploaded,
@@ -23,6 +26,8 @@ import type { SavedSession } from '@/sessions/types';
 const RETRY_DELAY_MS = 60_000;
 /** Long: a day on the water is about 3 MB, and the signal of a lake is often weak. */
 const TIMEOUT_MS = 5 * 60_000;
+/** Nothing to send: a deletion must not hold the sessions for long. */
+const DELETION_TIMEOUT_MS = 30_000;
 
 let isRunning = false;
 let isAskedAgain = false;
@@ -86,40 +91,115 @@ async function readKnownSession(response: Response): Promise<KnownSession | null
     : null;
 }
 
-async function send(session: SavedSession, profileId: string): Promise<KnownSession | null> {
+/** Stops the request at the timeout, and when the sailor logs out. */
+async function sendFor<Result>(
+  profileId: string,
+  timeoutMs: number,
+  run: (signal: AbortSignal) => Promise<Result>,
+): Promise<Result> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   sending = { profileId, controller };
   try {
-    const response = await request('PUT', `/api/speed_sessions/${session.id}`, {
-      body: toBody(session),
-      signal: controller.signal,
-    });
-
-    return await readKnownSession(response);
+    return await run(controller.signal);
   } finally {
     clearTimeout(timeout);
     sending = null;
   }
 }
 
-/** Throws at the first failure: the sessions left wait for the next call. */
+function send(session: SavedSession, profileId: string): Promise<KnownSession | null> {
+  return sendFor(profileId, TIMEOUT_MS, async (signal) =>
+    readKnownSession(
+      await request('PUT', `/api/speed_sessions/${session.id}`, { body: toBody(session), signal }),
+    ),
+  );
+}
+
+async function sendDeletion(id: string, profileId: string): Promise<void> {
+  try {
+    await sendFor(profileId, DELETION_TIMEOUT_MS, (signal) =>
+      request('DELETE', `/api/speed_sessions/${id}`, { signal }),
+    );
+  } catch (error) {
+    // The API has nothing to delete: the session was never sent, or the answer of a former request was lost.
+    if (!(error instanceof ApiError) || error.status !== 404) {
+      throw error;
+    }
+  }
+}
+
+/**
+ * Returns the first error of the API, null without any: the other deletions are sent all the same, and so are the
+ * sessions. Throws when the API can't be reached.
+ */
+async function sendDeletions(profileId: string): Promise<ApiError | null> {
+  let failure: ApiError | null = null;
+  let isGarminOld = false;
+  try {
+    for (const id of getDeletedIds(profileId)) {
+      if (currentProfileId() !== profileId) {
+        break;
+      }
+      try {
+        await sendDeletion(id, profileId);
+      } catch (error) {
+        if (!(error instanceof ApiError)) {
+          throw error;
+        }
+        failure ??= error;
+        continue;
+      }
+      // The API doesn't know the session of another sailor: its answer says nothing of this one.
+      if (currentProfileId() !== profileId) {
+        break;
+      }
+      refused.delete(id);
+      // First: the activity of the session would be offered again until the next reading.
+      forgetActivity(id);
+      isGarminOld = true;
+      forgetDeletion(id);
+    }
+  } finally {
+    if (isGarminOld) {
+      void syncGarmin();
+    }
+  }
+
+  return failure;
+}
+
+function getSessionsToSend(profileId: string): SavedSession[] {
+  return getUnsentSessions(profileId).filter(({ id }) => !refused.has(id));
+}
+
+/** Throws at the first failure of a session: those left wait for the next call. */
 async function sendAll(): Promise<void> {
   const profileId = currentProfileId();
   if (profileId === null) {
     return;
   }
   adoptSessions(profileId);
-  const unsent = getUnsentSessions(profileId).filter(({ id }) => !refused.has(id));
-  // The listener of the network calls again.
-  if (unsent.length === 0 || (await getNetworkStateAsync()).type === NetworkStateType.NONE) {
+  if (
+    (getDeletedIds(profileId).size === 0 && getSessionsToSend(profileId).length === 0) ||
+    // The listener of the network calls again.
+    (await getNetworkStateAsync()).type === NetworkStateType.NONE
+  ) {
     return;
   }
 
-  for (const session of unsent) {
+  // First, and never during the sending of a session: the API could save the session after its deletion. A file imported
+  // again also has the same id as the deleted session.
+  const failure = await sendDeletions(profileId);
+
+  for (const session of getSessionsToSend(profileId)) {
     // Logged out meanwhile: the token could be the one of another sailor.
     if (currentProfileId() !== profileId) {
       return;
+    }
+    // Deleted since the list was read.
+    if (!getSessionsToSend(profileId).some(({ id }) => id === session.id)) {
+      continue;
     }
     let known: KnownSession | null;
     try {
@@ -132,6 +212,9 @@ async function sendAll(): Promise<void> {
       continue;
     }
     markUploaded(session.id, known);
+  }
+  if (failure !== null) {
+    throw failure;
   }
 }
 

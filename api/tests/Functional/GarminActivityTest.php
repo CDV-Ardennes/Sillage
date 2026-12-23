@@ -114,6 +114,46 @@ final class GarminActivityTest extends GarminTestCase
         static::assertNotSame($id, self::activities()[0]->id->toRfc4122());
     }
 
+    public function testDeletingASessionThatIsNotSentYetIgnoresItsActivity(): void
+    {
+        $activity = self::activity();
+        $this->notify(['activityDetails' => [$activity, self::activity(2, start: time() - 3_600)]]);
+        $id = $this->idOf($activity);
+
+        $this->delete($id, self::DOMINIQUE);
+        static::assertResponseStatusCodeSame(404);
+        static::assertFalse(self::activities()[0]->ignored);
+
+        $this->delete($id);
+        static::assertResponseStatusCodeSame(204);
+        static::assertSame([true, false], array_column(self::activities(), 'ignored'));
+        // The phone didn't get the answer, and asks again.
+        $this->delete($id);
+        static::assertResponseStatusCodeSame(204);
+
+        $this->notify(['activityDetails' => [$activity]]);
+        static::assertTrue(self::activities()[0]->ignored);
+
+        $this->ignore(false);
+        static::assertJsonContains(['ignored' => false]);
+        $this->upload(['source' => 'garmin'], $id);
+        static::assertCount(1, $this->savedSessions());
+    }
+
+    public function testDeletingASessionAlreadySentLeavesNoActivity(): void
+    {
+        $activity = self::activity();
+        $this->notify(['activityDetails' => [$activity]]);
+        $id = $this->idOf($activity);
+        $this->upload(['source' => 'garmin'], $id);
+
+        $this->delete($id);
+
+        static::assertResponseStatusCodeSame(204);
+        static::assertSame([], self::activities());
+        static::assertSame([], $this->savedSessions());
+    }
+
     private function ignore(bool $ignored): void
     {
         $this->garmin('PATCH', 'activities/' . self::activities()[0]->id->toRfc4122(), ['ignored' => $ignored]);

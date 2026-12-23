@@ -3,9 +3,30 @@ import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
 
 import { Colors, Lexend } from '@/constants/theme';
 
+/** iOS has no live regions: the text is read when it appears. */
+function useAnnouncement(text: string | null): void {
+  useEffect(() => {
+    if (Platform.OS === 'ios' && text !== null) {
+      AccessibilityInfo.announceForAccessibility(text);
+    }
+  }, [text]);
+}
+
+type AccountTextProps = {
+  /** The text appears after an action: the screen readers read it at once. */
+  isAnnounced?: boolean;
+  children: string;
+};
+
 /** A text of the white field. */
-export function AccountText({ children }: { children: string }) {
-  return <Text style={styles.text}>{children}</Text>;
+export function AccountText({ isAnnounced = false, children }: AccountTextProps) {
+  useAnnouncement(isAnnounced ? children : null);
+
+  return (
+    <Text style={styles.text} accessibilityLiveRegion={isAnnounced ? 'polite' : 'none'}>
+      {children}
+    </Text>
+  );
 }
 
 type AccountErrorProps = {
@@ -16,12 +37,7 @@ type AccountErrorProps = {
 
 /** An error, most often in the white field. It is never red: red is for stopping (ADR 0006). */
 export function AccountError({ tone = 'ink', children }: AccountErrorProps) {
-  // iOS has no live regions.
-  useEffect(() => {
-    if (Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibility(children);
-    }
-  }, [children]);
+  useAnnouncement(children);
 
   return (
     <Text

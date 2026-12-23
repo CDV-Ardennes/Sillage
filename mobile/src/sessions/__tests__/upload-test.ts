@@ -90,6 +90,56 @@ function uploads(): string[] {
   return servers.requests.filter((sent) => sent.startsWith('PUT '));
 }
 
+/** `METHOD id` of each request about a session, in order. */
+function sessionRequests(): string[] {
+  return servers.requests.flatMap((sent) => {
+    const [method, path] = sent.split(' ');
+    return path?.startsWith('/api/speed_sessions/') ? [`${method} ${path.split('/').pop()}`] : [];
+  });
+}
+
+function savedIds(): unknown[] {
+  return query('SELECT id FROM speed_session ORDER BY started_at').map(({ id }) => id);
+}
+
+function waitingDeletions(): unknown[] {
+  return query('SELECT id FROM deleted_session').map(({ id }) => id);
+}
+
+const FILE_ID = 'from-a-file';
+
+function importFile(): void {
+  storage.saveImportedSession(
+    FILE_ID,
+    {
+      profileId: '019b',
+      boatType: 'windsurf',
+      startedAt: T0,
+      endedAt: T0 + 60_000,
+      bests: { 100: null, 500: null, 1000: null, 1852: null },
+    },
+    track,
+  );
+}
+
+/** Holds the answers to the requests of this method, after the API has handled them. Returns the function that ends it. */
+function holdAnswers(method: string): () => void {
+  const answer = jest.mocked(fetch).getMockImplementation()!;
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  jest.mocked(fetch).mockImplementation(async (input, init) => {
+    const response = await answer(input, init);
+    if (init?.method === method) {
+      await released;
+    }
+    return response;
+  });
+
+  return release;
+}
+
 function unsent(): number {
   return query('SELECT id FROM speed_session WHERE uploaded_at IS NULL').length;
 }
@@ -351,5 +401,262 @@ describe('uploads', () => {
     save();
     await settle();
     expect(uploads()).toEqual([]);
+  });
+});
+
+describe('deletions', () => {
+  it('are sent as soon as the session is deleted', async () => {
+    await start();
+    save();
+    await settle();
+    const [id] = savedIds();
+
+    storage.deleteSession(String(id));
+    await settle();
+
+    expect(sessionRequests()).toEqual([`PUT ${id}`, `DELETE ${id}`]);
+    expect(servers.speedSessions.size).toBe(0);
+    expect(waitingDeletions()).toEqual([]);
+  });
+
+  it('wait for the network, even after a restart', async () => {
+    await start();
+    save();
+    await settle();
+    const [id] = savedIds();
+    servers.isOnline = false;
+    setOnline(false);
+    storage.deleteSession(String(id));
+    await settle();
+    launch();
+    await start();
+    expect(savedIds()).toEqual([]);
+    expect(waitingDeletions()).toEqual([id]);
+    expect(servers.speedSessions.size).toBe(1);
+
+    servers.isOnline = true;
+    setOnline(true);
+    await settle();
+    expect(servers.speedSessions.size).toBe(0);
+    expect(waitingDeletions()).toEqual([]);
+  });
+
+  it('of a session that was never sent do not hold the others', async () => {
+    save();
+    save({ startedAt: T0 + 100_000, endedAt: T0 + 200_000 });
+    const [first, second] = savedIds();
+    storage.deleteSession(String(first));
+    await start();
+
+    // The API answers 404 to the deletion.
+    expect(sessionRequests()).toEqual([`DELETE ${first}`, `PUT ${second}`]);
+    expect(waitingDeletions()).toEqual([]);
+    expect(unsent()).toBe(0);
+  });
+
+  it('wait for the end of the sending of the session', async () => {
+    await start();
+    const release = holdAnswers('PUT');
+    save();
+    await settle();
+    const [id] = savedIds();
+    storage.deleteSession(String(id));
+    await settle();
+    expect(sessionRequests()).toEqual([`PUT ${id}`]);
+
+    release();
+    await settle();
+    expect(sessionRequests()).toEqual([`PUT ${id}`, `DELETE ${id}`]);
+    expect(servers.speedSessions.size).toBe(0);
+  });
+
+  it('are sent for a session that looks unsent, because its answer was lost', async () => {
+    await start();
+    servers.uploadAnswers = [null];
+    save();
+    await settle();
+    expect([unsent(), servers.speedSessions.size]).toEqual([1, 1]);
+
+    storage.deleteSession(String(savedIds()[0]));
+    await settle();
+    expect(servers.speedSessions.size).toBe(0);
+    expect(waitingDeletions()).toEqual([]);
+  });
+
+  it('keep a session out of the sending in progress', async () => {
+    save();
+    save({ startedAt: T0 + 100_000, endedAt: T0 + 200_000 });
+    const [first, second] = savedIds();
+    const release = holdAnswers('PUT');
+    await start();
+    storage.deleteSession(String(second));
+    release();
+    await settle();
+
+    expect(sessionRequests()).toEqual([`PUT ${first}`, `DELETE ${second}`]);
+  });
+
+  it('come before the new import of the same file, once there is network', async () => {
+    await start();
+    importFile();
+    await settle();
+    servers.isOnline = false;
+    setOnline(false);
+    storage.deleteSession(FILE_ID);
+    importFile();
+    await settle();
+    expect(unsent()).toBe(1);
+
+    servers.isOnline = true;
+    setOnline(true);
+    await settle();
+    expect(sessionRequests()).toEqual([`PUT ${FILE_ID}`, `DELETE ${FILE_ID}`, `PUT ${FILE_ID}`]);
+    expect([...servers.speedSessions.keys()]).toEqual([FILE_ID]);
+    expect([unsent(), waitingDeletions()]).toEqual([0, []]);
+  });
+
+  it('do not lose a file imported again while its former session was being sent', async () => {
+    await start();
+    const release = holdAnswers('PUT');
+    importFile();
+    await settle();
+    storage.deleteSession(FILE_ID);
+    importFile();
+    release();
+    await settle();
+
+    expect(sessionRequests()).toEqual([`PUT ${FILE_ID}`, `DELETE ${FILE_ID}`, `PUT ${FILE_ID}`]);
+    expect([...servers.speedSessions.keys()]).toEqual([FILE_ID]);
+    expect([unsent(), waitingDeletions()]).toEqual([0, []]);
+  });
+
+  it('let a refused session be sent again after a new import', async () => {
+    servers.uploadAnswers = [{ status: 422, body: {} }];
+    await start();
+    importFile();
+    await settle();
+    storage.deleteSession(FILE_ID);
+    await settle();
+    importFile();
+    await settle();
+
+    expect(unsent()).toBe(0);
+  });
+
+  it('are tried again one minute later after an error, without holding the sessions', async () => {
+    await start();
+    save();
+    await settle();
+    const [id] = savedIds();
+    // The session sent after the first one starts the sending again.
+    servers.deletionAnswers = [{ status: 500 }, { status: 500 }];
+    servers.isOnline = false;
+    setOnline(false);
+    storage.deleteSession(String(id));
+    save({ startedAt: T0 + 100_000, endedAt: T0 + 200_000 });
+    await settle();
+    servers.isOnline = true;
+    setOnline(true);
+    await settle();
+    expect(unsent()).toBe(0);
+    expect(waitingDeletions()).toEqual([id]);
+
+    jest.advanceTimersByTime(60_000);
+    await settle();
+    expect(waitingDeletions()).toEqual([]);
+    expect([...servers.speedSessions.keys()]).toEqual(savedIds());
+  });
+
+  it('are sent again when their answer is lost', async () => {
+    await start();
+    save();
+    await settle();
+    servers.deletionAnswers = [null];
+    storage.deleteSession(String(savedIds()[0]));
+    await settle();
+    expect(waitingDeletions()).toHaveLength(1);
+
+    jest.advanceTimersByTime(60_000);
+    await settle();
+    expect(waitingDeletions()).toEqual([]);
+  });
+
+  it('give up a request without an answer after 30 seconds', async () => {
+    await start();
+    save();
+    await settle();
+    jest.mocked(fetch).mockImplementationOnce(
+      (_, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('Aborted')));
+        }),
+    );
+    storage.deleteSession(String(savedIds()[0]));
+    await settle();
+    jest.advanceTimersByTime(30_000);
+    await settle();
+    expect(waitingDeletions()).toHaveLength(1);
+
+    jest.advanceTimersByTime(60_000);
+    await settle();
+    expect(waitingDeletions()).toEqual([]);
+  });
+
+  it('wait for the next login of the same sailor', async () => {
+    await start();
+    save();
+    await settle();
+    const [id] = savedIds();
+    servers.isOnline = false;
+    setOnline(false);
+    storage.deleteSession(String(id));
+    await auth.logOut();
+    await settle();
+    servers.isOnline = true;
+    setOnline(true);
+    await settle();
+    expect(waitingDeletions()).toEqual([id]);
+
+    // Another sailor uses the phone.
+    servers.apiAnswers = [
+      { status: 200, body: { '@id': '/api/me', id: '019c', nickname: 'Dominique', club: null } },
+    ];
+    await auth.logIn();
+    await settle();
+    expect(auth.getAuthSnapshot()).toMatchObject({ profile: { id: '019c' } });
+    expect(waitingDeletions()).toEqual([id]);
+    await auth.logOut();
+
+    await auth.logIn();
+    await settle();
+    expect(waitingDeletions()).toEqual([]);
+    expect(sessionRequests()).toEqual([`PUT ${id}`, `DELETE ${id}`]);
+  });
+
+  it('stay when the sailor logs out before the answer', async () => {
+    await start();
+    save();
+    await settle();
+    const release = holdAnswers('DELETE');
+    storage.deleteSession(String(savedIds()[0]));
+    await settle();
+    await auth.logOut();
+    release();
+    await settle();
+
+    expect(waitingDeletions()).toHaveLength(1);
+  });
+
+  it('are forgotten with the account', async () => {
+    await start();
+    save();
+    await settle();
+    servers.deletionAnswers = [{ status: 500 }];
+    storage.deleteSession(String(savedIds()[0]));
+    await settle();
+    expect(waitingDeletions()).toHaveLength(1);
+
+    await auth.deleteAccount();
+    expect(waitingDeletions()).toEqual([]);
   });
 });

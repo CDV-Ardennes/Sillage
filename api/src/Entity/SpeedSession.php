@@ -12,7 +12,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * A speed session sent by the phone of a sailor (ADR 0021), measured by it or imported from a file (ADR 0027). Once it is
- * saved, only its place in the rankings can change (ADR 0023).
+ * saved, only its place in the rankings can change (ADR 0023), until the sailor deletes it (ADR 0031).
  */
 #[ORM\Entity(repositoryClass: SpeedSessionRepository::class)]
 class SpeedSession

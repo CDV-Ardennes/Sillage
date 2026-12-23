@@ -63,7 +63,7 @@ beforeEach(() => {
 describe('sessions', () => {
   it('has none on a new phone', () => {
     expect(storage.getSavedSessions('camille')).toEqual({ status: 'ready', sessions: [] });
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
   });
 
   it('are still there after a restart, with their track', () => {
@@ -187,6 +187,7 @@ describe('sessions', () => {
 
   it('of the first version of the database stay, and wait for the API', () => {
     storage.saveSession(session(), track);
+    execute('DROP TABLE deleted_session');
     execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
@@ -195,13 +196,14 @@ describe('sessions', () => {
     launch();
 
     expect(saved('camille')).toEqual([expect.objectContaining({ isUploaded: false })]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
   });
 
   it('of the second version of the database are in the rankings', () => {
     storage.saveSession(session(), track);
     storage.markUploaded(saved('camille')[0].id);
+    execute('DROP TABLE deleted_session');
     execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE speed_session DROP COLUMN ranked');
@@ -211,12 +213,13 @@ describe('sessions', () => {
     expect(saved('camille')).toEqual([
       expect.objectContaining({ isUploaded: true, isRanked: true }),
     ]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
   });
 
   it('of the third version of the database keep their points, and come from the phone', () => {
     storage.saveSession(session(), track);
     storage.saveSession(session({ profileId: 'dominique' }), track);
+    execute('DROP TABLE deleted_session');
     execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('ALTER TABLE speed_session DROP COLUMN source');
     execute('ALTER TABLE fix RENAME TO former_fix');
@@ -231,7 +234,7 @@ describe('sessions', () => {
     const [found] = saved('camille');
     expect(found.source).toBe('phone');
     expect(storage.getTrack(found.id)).toEqual(track);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
 
     storage.deleteSessionsOf('camille');
     expect(query('SELECT * FROM fix')).toHaveLength(track.length);
@@ -259,12 +262,13 @@ describe('sessions', () => {
 
   it('of the fourth version of the database keep their source, without a watch', () => {
     storage.saveImportedSession('from-a-file', session(), track);
+    execute('DROP TABLE deleted_session');
     execute('ALTER TABLE speed_session DROP COLUMN device');
     execute('PRAGMA user_version = 4');
     launch();
 
     expect(saved('camille')).toEqual([expect.objectContaining({ source: 'file', device: null })]);
-    expect(query('PRAGMA user_version')).toEqual([{ user_version: 5 }]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
   });
 
   it('can come from Garmin, with the model of the watch', () => {
@@ -276,6 +280,18 @@ describe('sessions', () => {
     expect(saved('camille')).toEqual([
       expect.objectContaining({ id: 'from-garmin', source: 'garmin', device: 'fenix 8' }),
     ]);
+  });
+
+  it('of the fifth version of the database can be deleted', () => {
+    storage.saveSession(session(), track);
+    execute('DROP TABLE deleted_session');
+    execute('PRAGMA user_version = 5');
+    launch();
+
+    const [{ id }] = saved('camille');
+    storage.deleteSession(id);
+    expect(saved('camille')).toEqual([]);
+    expect(query('PRAGMA user_version')).toEqual([{ user_version: 6 }]);
   });
 
   it('take what the API already has', () => {
@@ -302,6 +318,75 @@ describe('sessions', () => {
 
     storage.markRanked(id, true);
     expect(saved('camille')[0].isRanked).toBe(true);
+  });
+
+  it('are deleted with their track, and the API is told later', () => {
+    storage.saveSession(session(), track);
+    storage.saveSession(session({ startedAt: T0 + 5000 }), track);
+    const [other, { id }] = saved('camille');
+    const listener = jest.fn();
+    storage.subscribeToSavedSessions(listener);
+
+    storage.deleteSession(id);
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    launch();
+    expect(saved('camille')).toEqual([other]);
+    expect(query('SELECT DISTINCT session_id FROM fix')).toEqual([{ session_id: other.id }]);
+    expect([...storage.getDeletedIds('camille')]).toEqual([id]);
+    expect([...storage.getDeletedIds('dominique')]).toEqual([]);
+
+    storage.forgetDeletion(id);
+    expect([...storage.getDeletedIds('camille')]).toEqual([]);
+  });
+
+  it('without a sailor are only deleted from the phone', () => {
+    storage.saveSession(session({ profileId: null }), track);
+
+    storage.deleteSession(saved(null)[0].id);
+
+    expect(saved(null)).toEqual([]);
+    expect(query('SELECT * FROM fix')).toEqual([]);
+    expect(query('SELECT * FROM deleted_session')).toEqual([]);
+  });
+
+  it('stay when they cannot be deleted', () => {
+    storage.saveSession(session(), track);
+    const [{ id }] = saved('camille');
+
+    failSqlite('DELETE FROM speed_session');
+    expect(() => storage.deleteSession(id)).toThrow('disk full');
+    failSqlite(null);
+
+    launch();
+    expect(saved('camille')).toHaveLength(1);
+    expect(storage.getDeletedIds('camille').size).toBe(0);
+  });
+
+  it('imported again wait until the API has deleted the former one', () => {
+    storage.saveImportedSession('from-a-file', session(), track);
+    storage.deleteSession('from-a-file');
+    storage.saveImportedSession('from-a-file', session(), track);
+    expect(storage.getUnsentSessions('camille')).toEqual([]);
+
+    // The end of a sending that started before the deletion.
+    storage.markUploaded('from-a-file');
+    expect(saved('camille')[0].isUploaded).toBe(false);
+
+    storage.forgetDeletion('from-a-file');
+    expect(storage.getUnsentSessions('camille')).toHaveLength(1);
+  });
+
+  it('of one sailor are deleted with the deletions to send', () => {
+    for (const profileId of ['camille', 'dominique']) {
+      storage.saveSession(session({ profileId }), track);
+      storage.deleteSession(saved(profileId)[0].id);
+    }
+
+    storage.deleteSessionsOf('camille');
+
+    expect(storage.getDeletedIds('camille').size).toBe(0);
+    expect(storage.getDeletedIds('dominique').size).toBe(1);
   });
 
   it('report a database that cannot be opened, and work once it can', () => {

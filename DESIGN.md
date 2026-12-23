@@ -383,7 +383,9 @@ A list on the blue ground, the newest session first, 16 px apart. Each session i
 
 A session already sent has a line for each course that it completed: the name (semi-bold, 18/26) and the time (bold, 20), in ink. When the times can't be loaded, a sentence under the title says it, and the rest of the list doesn't change.
 
-A session that is sent and has a best speed or a time on a course has one action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it has no action.
+A session that is sent and has a best speed or a time on a course has an action (`TextButton`), above the yellow row: « Retirer des records » or « Remettre dans les records ». It asks for no confirmation, because it can be undone. An error is under it. « Autre » has no ranking, so it doesn't have this action.
+
+Every session has « Supprimer » (`TextButton`), at the right of the action on the records, or under it when there is no room. Alone, it is at the left. A tap replaces it with the warning (Signal, ink), over the whole width, then « Supprimer définitivement » and « Annuler » (`FieldButton`), 16 px apart. The warning is at the place of the button, so a double tap deletes nothing. Nothing is red, because red only means stopping. An error is under the warning, in the Error style.
 
 « Importer » (`TextButton`) is at the right of the title. It is absent without a login, during a measurement and on web. An imported session has « Importée » under its date, or « Garmin, fenix 8 » when it comes from Garmin.
 

@@ -118,6 +118,18 @@ export async function setIgnored(id: string, isIgnored: boolean): Promise<void> 
   });
 }
 
+/**
+ * The API has just deleted the session with this id (ADR 0031). What the app knows of its activity is too old, and so is
+ * the reading in progress: read Garmin again after it.
+ */
+export function forgetActivity(id: string): void {
+  version += 1;
+  setState({
+    activities: state.activities.filter((activity) => activity.id !== id),
+    status: state.status === 'syncing' ? 'ready' : state.status,
+  });
+}
+
 /** Reads Garmin from now on. Returns the function that stops it. */
 export function startGarminSync(): () => void {
   const appState = AppState.addEventListener('change', (next) => {

@@ -46,6 +46,8 @@ export const servers = {
   apiAnswers: [] as Answer[],
   /** Replaces the next answers of `/api/speed_sessions`, in order. Null: the answer is lost, after the session is saved. */
   uploadAnswers: [] as (Answer | null)[],
+  /** Replaces the next answers to the deletions of a session, in order. Null: the answer is lost, after the deletion. */
+  deletionAnswers: [] as (Answer | null)[],
   /** The body of each session that the API has, by id. */
   speedSessions: new Map<string, Record<string, unknown>>(),
   /** The refresh tokens that Coupée accepts. */
@@ -134,9 +136,25 @@ function answerUpload(id: string, body: string | null): Answer {
   return { status: 200, body: { id } };
 }
 
+function answerDeletion(id: string): Answer {
+  const next = servers.deletionAnswers.shift();
+  if (next) {
+    return next;
+  }
+  const isFound = servers.speedSessions.delete(id);
+  if (next === null) {
+    throw new TypeError('Network request failed');
+  }
+
+  return { status: isFound ? 204 : 404 };
+}
+
 function answerApi(method: string, path: string, body: string | null): Answer {
   if (method === 'PUT' && path.startsWith('/api/speed_sessions/')) {
     return answerUpload(path.slice('/api/speed_sessions/'.length), body);
+  }
+  if (method === 'DELETE' && path.startsWith('/api/speed_sessions/')) {
+    return answerDeletion(path.slice('/api/speed_sessions/'.length));
   }
   const next = servers.apiAnswers.shift();
   if (next !== undefined) {
@@ -183,6 +201,7 @@ export function resetServers(): void {
     tokenAnswer: null,
     apiAnswers: [],
     uploadAnswers: [],
+    deletionAnswers: [],
     speedSessions: new Map(),
     sessions: new Set<string>(),
     issued: 0,

@@ -19,7 +19,9 @@ use Symfony\Component\Uid\Uuid;
     operations: [
         new GetCollection(
             uriTemplate: '/speed_sessions',
-            itemUriTemplate: '/speed_sessions/{id}',
+            // The name of the Get operation. With its URI, API Platform takes the first class in alphabetical order that has
+            // it: SpeedSessionDeletion.
+            itemUriTemplate: '_api_/speed_sessions/{id}_get',
             order: ['startedAt' => 'DESC'],
             // OwnSpeedSessionsExtension reads the DTO from the database, without the entity.
             map: false,

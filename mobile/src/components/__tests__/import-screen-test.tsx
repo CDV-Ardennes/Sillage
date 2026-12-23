@@ -172,6 +172,23 @@ describe('the import', () => {
     expect(button('Importer (0)')).toBeDisabled();
   });
 
+  it('imports a file again once its session is deleted', async () => {
+    pick(at(0));
+    await openImport();
+    await press('Importer (1)');
+    await screen.findByText('Import terminé');
+    await press('Terminé');
+    await press(/^Supprimer la session/);
+    await press(/^Supprimer définitivement/);
+    expect(savedTypes()).toEqual([]);
+
+    await press('Importer');
+    await screen.findByText('Sessions trouvées');
+    await press('Importer (1)');
+    await screen.findByText('Import terminé');
+    expect(savedTypes()).toEqual(['dinghy_single']);
+  });
+
   it('refuses two ticked sessions at the same time', async () => {
     pick(at(0), { name: 'b.fit', bytes: makeFit(cruise(T0), { serialNumber: 42 }) });
     await openImport();
