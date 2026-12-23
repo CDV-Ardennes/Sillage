@@ -14,7 +14,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 use function Symfony\Component\String\u;
@@ -23,10 +22,10 @@ use function Symfony\Component\Translation\t;
 /**
  * The clubs that the sailors can join (ADR 0029).
  *
- * @extends AbstractCrudController<Club>
+ * @extends BatchDeletionCrudController<Club>
  */
 #[AdminRoute(path: '/clubs', name: 'club')]
-final class ClubCrudController extends AbstractCrudController
+final class ClubCrudController extends BatchDeletionCrudController
 {
     public function __construct(
         private readonly UserRepository $users,
@@ -47,7 +46,8 @@ final class ClubCrudController extends AbstractCrudController
             ->setPageTitle(Crud::PAGE_NEW, 'admin.club.new')
             ->setPageTitle(Crud::PAGE_EDIT, static fn(Club $club): string => $club->name)
             ->setSearchFields(['name', 'town'])
-            ->setDefaultSort(['name' => 'ASC']);
+            ->setDefaultSort(['name' => 'ASC'])
+            ->askConfirmationOnBatchActions('admin.club.batch_delete_confirmation');
     }
 
     #[\Override]
@@ -60,7 +60,7 @@ final class ClubCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         return $actions
-            ->disable(Action::DETAIL, Action::BATCH_DELETE)
+            ->disable(Action::DETAIL)
             ->update(Crud::PAGE_INDEX, Action::NEW, static fn(Action $action): Action => $action->setLabel(
                 'admin.club.new',
             ))

@@ -14,15 +14,14 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Asset;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 use function Symfony\Component\String\u;
 use function Symfony\Component\Translation\t;
 
-/** @extends AbstractCrudController<RecordArea> */
+/** @extends BatchDeletionCrudController<RecordArea> */
 #[AdminRoute(path: '/zones', name: 'area')]
-final class RecordAreaCrudController extends AbstractCrudController
+final class RecordAreaCrudController extends BatchDeletionCrudController
 {
     public function __construct(
         private readonly RecordAreaWriter $writer,
@@ -43,7 +42,8 @@ final class RecordAreaCrudController extends AbstractCrudController
             ->setPageTitle(Crud::PAGE_NEW, 'admin.area.new')
             ->setPageTitle(Crud::PAGE_EDIT, static fn(RecordArea $area): string => $area->name)
             ->setSearchFields(['name'])
-            ->setDefaultSort(['name' => 'ASC']);
+            ->setDefaultSort(['name' => 'ASC'])
+            ->askConfirmationOnBatchActions('admin.area.batch_delete_confirmation');
     }
 
     #[\Override]
@@ -56,7 +56,7 @@ final class RecordAreaCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         return $actions
-            ->disable(Action::DETAIL, Action::BATCH_DELETE)
+            ->disable(Action::DETAIL)
             ->update(Crud::PAGE_INDEX, Action::NEW, static fn(Action $action): Action => $action->setLabel(
                 'admin.area.new',
             ))

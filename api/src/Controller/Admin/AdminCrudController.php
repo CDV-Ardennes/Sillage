@@ -10,7 +10,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminRoute;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
-use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 
@@ -19,10 +18,10 @@ use function Symfony\Component\Translation\t;
 /**
  * The emails that open the admin (ADR 0026). Another email is another person: it is added, not changed.
  *
- * @extends AbstractCrudController<Admin>
+ * @extends BatchDeletionCrudController<Admin>
  */
 #[AdminRoute(path: '/administrateurs', name: 'admin')]
-final class AdminCrudController extends AbstractCrudController
+final class AdminCrudController extends BatchDeletionCrudController
 {
     #[\Override]
     public static function getEntityFqcn(): string
@@ -38,14 +37,17 @@ final class AdminCrudController extends AbstractCrudController
             ->setEntityLabelInPlural('admin.admin.plural')
             ->setPageTitle(Crud::PAGE_NEW, 'admin.admin.new')
             ->setSearchFields(['email'])
-            ->setDefaultSort(['email' => 'ASC']);
+            ->setDefaultSort(['email' => 'ASC'])
+            ->askConfirmationOnBatchActions('admin.admin.batch_delete_confirmation')
+            // Admins can't select their own row.
+            ->overrideTemplate('crud/index', 'admin/admin_index.html.twig');
     }
 
     #[\Override]
     public function configureActions(Actions $actions): Actions
     {
         return $actions
-            ->disable(Action::EDIT, Action::DETAIL, Action::BATCH_DELETE)
+            ->disable(Action::EDIT, Action::DETAIL)
             ->setPermission(Action::DELETE, AdminVoter::DELETE)
             ->update(Crud::PAGE_INDEX, Action::NEW, static fn(Action $action): Action => $action->setLabel(
                 'admin.admin.new',

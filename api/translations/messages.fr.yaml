@@ -1,6 +1,8 @@
 # The texts that the API sends to the mobile app, and those of the admin, with dotted keys grouped by feature
 # (ADR 0004).
 admin:
+    batch:
+        deleted: '{1}1 élément supprimé.|]1,Inf[%count% éléments supprimés.'
     area:
         singular: Zone
         plural: Zones
@@ -8,6 +10,7 @@ admin:
         name: Nom
         outline: Contour
         delete_confirmation: 'Supprimer la zone « %name% » ? Ses records sont supprimés aussi. Les sessions restent.'
+        batch_delete_confirmation: 'Supprimer les zones sélectionnées (%num_items%) ? Leurs records sont supprimés aussi. Les sessions restent.'
     sailor:
         singular: Marin
         plural: Marins
@@ -17,7 +20,9 @@ admin:
         no_club: Aucun club
         sessions: Sessions
         delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
+        batch_delete_confirmation: 'Supprimer les profils sélectionnés (%num_items%) et toutes leurs sessions ? La suppression est définitive.'
         garmin_unavailable: 'Garmin ne répond pas : ce marin n’a pas été supprimé. Réessayez plus tard.'
+        batch_garmin_unavailable: 'Garmin ne répond pas : ces marins n’ont pas été supprimés : %nicknames%. Réessayez plus tard.'
     admin:
         singular: Administrateur
         plural: Administrateurs
@@ -26,6 +31,7 @@ admin:
         email_help: L’adresse du compte Coupée de cette personne. Elle n’a pas besoin de l’application mobile ni d’un pseudo.
         created_at: Ajouté le
         delete_confirmation: 'Retirer l’accès de « %email% » à l’administration ?'
+        batch_delete_confirmation: 'Retirer l’accès des adresses sélectionnées (%num_items%) à l’administration ?'
     outline:
         help: 'Touchez la carte pour poser les points, puis touchez le premier point pour fermer le contour. Ensuite, faites glisser un point pour le déplacer, ou un point intermédiaire pour en ajouter un. Pour supprimer un point : clic droit, ou appui long sur un écran tactile.'
         geojson_help: Vous pouvez aussi coller un contour ici. Il apparaît sur la carte.
@@ -45,6 +51,7 @@ admin:
         direction_help: 'Sens unique : de Départ à Arrivée. Sens libre : d’une ligne à l’autre. Aller-retour : d’une ligne à l’autre, puis retour à la première, dans la même session.'
         lines: Lignes
         delete_confirmation: 'Supprimer le parcours « %name% » ? Ses temps sont supprimés aussi. Les sessions restent.'
+        batch_delete_confirmation: 'Supprimer les parcours sélectionnés (%num_items%) ? Leurs temps sont supprimés aussi. Les sessions restent.'
     course_lines:
         start: Départ
         finish: Arrivée
@@ -67,6 +74,7 @@ admin:
         logo_current: Logo actuel
         logo_remove: Supprimer le logo
         delete_confirmation: '{0}Supprimer le club « %name% » ? Il n’a aucun membre.|{1}Supprimer le club « %name% » ? Son seul membre n’aura plus de club. Ses sessions restent.|]1,Inf[Supprimer le club « %name% » ? Ses %count% membres n’auront plus de club. Leurs sessions restent.'
+        batch_delete_confirmation: 'Supprimer les clubs sélectionnés (%num_items%) ? Leurs membres n’auront plus de club. Leurs sessions restent.'
     club_point:
         help: 'Touchez la carte pour placer le club. Ensuite, faites glisser le point pour le déplacer.'
         geojson_help: Vous pouvez aussi coller un point ici. Il apparaît sur la carte.
