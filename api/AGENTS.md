@@ -20,9 +20,7 @@ The ADRs in `../.docs/adr/` are the reference for how this project is built.
 apply before you change the structure or add infrastructure. Don't copy their
 content into this file.
 
-- When a task makes or changes an architecture decision, write a new ADR and
-  add it to the index.
-- When the code and an ADR disagree, say so. Don't silently follow either one.
+- `../AGENTS.md` says when to edit an ADR and when to write a new one.
 - Bosco (`../../bosco`) uses the same environment. When an ADR leaves a detail
   open, look at how Bosco does it before you invent a new pattern.
 
