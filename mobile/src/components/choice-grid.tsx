@@ -1,16 +1,19 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 
 type ChoiceGridProps<T> = {
   /** What is chosen, for the screen readers. */
   label: string;
-  options: readonly { value: T; label: string }[];
+  /** `spokenLabel` is for the screen readers, when the label has a symbol. */
+  options: readonly { value: T; label: string; spokenLabel?: string }[];
   /** `undefined` before the first choice. */
   selected: T | undefined;
   /** The rows share the height that is left. */
   isStretched?: boolean;
+  /** In a white field: the cells have an ink edge. The field is narrow, so they go in one column with a large text. */
+  isOnWhite?: boolean;
   onSelect: (value: T) => void;
 };
 
@@ -20,8 +23,11 @@ export function ChoiceGrid<T extends string | null>({
   options,
   selected,
   isStretched = false,
+  isOnWhite = false,
   onSelect,
 }: ChoiceGridProps<T>) {
+  const { fontScale } = useWindowDimensions();
+
   return (
     <View
       role="radiogroup"
@@ -35,9 +41,12 @@ export function ChoiceGrid<T extends string | null>({
             key={option.value}
             role="radio"
             aria-checked={isSelected}
+            aria-label={option.spokenLabel}
             onPress={() => onSelect(option.value)}
             style={({ pressed }) => [
               styles.cell,
+              isOnWhite && styles.cellOnWhite,
+              isOnWhite && fontScale > 1.2 && styles.cellWide,
               pressed && styles.cellPressed,
               isSelected && styles.cellSelected,
             ]}>
@@ -83,6 +92,12 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: Colors.white,
     backgroundColor: Colors.white,
+  },
+  cellOnWhite: {
+    borderColor: Colors.ink,
+  },
+  cellWide: {
+    flexBasis: '100%',
   },
   cellPressed: {
     backgroundColor: Colors.whitePressed,

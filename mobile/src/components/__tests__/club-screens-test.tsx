@@ -7,6 +7,7 @@ import { ClubsScreen } from '@/components/clubs-screen';
 import { bairon, collection, goulet, vieuxMoulin } from '@/record-areas/__tests__/api-mock';
 import { setKeyValue } from '@/sessions/__tests__/sqlite-mock';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
+import { setUnits } from '@/units/units';
 
 jest.mock(
   'expo-secure-store',
@@ -170,6 +171,9 @@ describe('ClubScreen', () => {
     expect(await screen.findByText(/^Membres\s: 13$/)).toBeOnTheScreen();
     // The page doesn't repeat its club on the lines.
     expect(await screen.findByLabelText(/^Vous, 1, Camille\s: 21,4 nœuds/)).toBeOnTheScreen();
+    await act(() => setUnits('metric'));
+    expect(screen.getByLabelText(/^Vous, 1, Camille\s: 39,7 kilomètres/)).toBeOnTheScreen();
+    await act(() => setUnits('nautical'));
     expect(screen.getAllByText('Voile du Vieux Moulin')).toHaveLength(1);
 
     await press('Quitter le club');

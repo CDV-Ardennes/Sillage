@@ -5,7 +5,7 @@ import { FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountError, AccountText } from '@/components/account-text';
-import { BestSpeeds } from '@/components/best-speeds';
+import { BestSpeeds, BestSpeedsCaption } from '@/components/best-speeds';
 import { FieldButton } from '@/components/field-button';
 import { Figure } from '@/components/figure';
 import { GarminLine, type GarminLineProps } from '@/components/garmin-line';
@@ -239,7 +239,7 @@ export function SessionsView({
               </Text>
             )}
             {garmin !== undefined && <GarminLine {...garmin} />}
-            {sessions.length > 0 && <Text style={styles.caption}>{t('speed.bests.caption')}</Text>}
+            {sessions.length > 0 && <BestSpeedsCaption style={styles.caption} />}
             {hasCourseTimesError && (
               <Text style={styles.caption}>{t('sessions.screen.courseTimesError')}</Text>
             )}

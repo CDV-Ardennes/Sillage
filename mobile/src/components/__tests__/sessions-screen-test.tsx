@@ -6,6 +6,7 @@ import { failSqlite } from '@/sessions/__tests__/sqlite-mock';
 import { getDatabase } from '@/sessions/database';
 import { getSavedSessions, markUploaded, saveSession } from '@/sessions/storage';
 import type { SavedSession } from '@/sessions/types';
+import { setUnits } from '@/units/units';
 
 jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
 jest.mock(
@@ -58,6 +59,20 @@ describe('SessionsView', () => {
     expect(screen.getAllByLabelText(/sur 100\s?m\s?: 12,3 nœuds/)[0]).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/sur 1\s?000\s?m\s?: 10,0 nœuds/)[0]).toBeOnTheScreen();
     expect(screen.getAllByLabelText(/mille\s?: distance non atteinte/)[0]).toBeOnTheScreen();
+  });
+
+  it('shows the bests in km/h', async () => {
+    await act(() => setUnits('metric'));
+    await render(<SessionsView saved={{ status: 'ready', sessions: [session] }} isSupported />);
+
+    expect(screen.getByText('Meilleures vitesses, en km/h')).toHaveAccessibleName(
+      'Meilleures vitesses, en kilomètres par heure',
+    );
+    expect(
+      screen.getAllByLabelText(/sur 100\s?m\s?: 22,9 kilomètres par heure$/)[0],
+    ).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/nœuds/)).toBeNull();
+    await act(() => setUnits('nautical'));
   });
 
   it('says if the API has each session of a sailor', async () => {

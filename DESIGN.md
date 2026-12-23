@@ -207,10 +207,10 @@ Lexend is the only typeface, in these two weights only. It comes from `@expo-goo
 
 ### Hierarchy
 
-- **Speed** (bold, line height 1.25): the live speed. The size is computed: it is the largest at which `70,0` fits in the field, with a limit of 17% of the window height. `70,0` is the widest value, so every speed has the same size. The value of the front matter is the size on a 390 × 844 screen.
+- **Speed** (bold, line height 1.25): the live speed. The size is computed: it is the largest at which `99,9` fits in the field, with a limit of 17% of the window height. Every speed in knots has the same size, and in km/h too up to `99,9`. From 100 km/h, which is very rare, the size is the one at which `129,6` fits. The value of the front matter is the size on a 390 × 844 screen.
 - **Ready** (bold, 44/54): the message before a session.
 - **Action** (bold, 28/36): the label of the main action.
-- **Unit** (semi-bold, 28/36): « nœuds », under the speed.
+- **Unit** (semi-bold, 28/36): « nœuds » or « km/h », under the speed.
 - **Message** (semi-bold, 24/34): a refusal, an error, or the message of the web build.
 - **Best** (bold, 36, line height 1.25): the best speed over 100 m. Its label and its unit are semi-bold, 18/26.
 - **Duration** (bold, 22, line height 1.25): the time since the start.
@@ -287,7 +287,7 @@ The large block of the screen. It always has the same place, and its content dep
 
 ### Best speed (`BestSpeed`)
 
-A yellow block without edge under the field, during a session only: « Meilleure sur 100 m », the value and « nœuds », in ink. The value is `—` until 100 m are covered. It keeps the width of `70,0`, so that the label doesn't move. With a large text size, the value goes under the label. Screen readers read one sentence, and are not told about each new best.
+A yellow block without edge under the field, during a session only: « Meilleure sur 100 m », the value and its unit, in ink. The value is `—` until 100 m are covered. It keeps the width of the widest speed, `70,0` in knots and `129,6` in km/h, so that the label doesn't move. A change of unit doesn't make it flash. With a large text size, the value goes under the label. Screen readers read one sentence, and are not told about each new best.
 
 ### Button in the field (`FieldButton`)
 
@@ -330,6 +330,7 @@ Login, nickname, missing profile and Profil use the column of the Vitesse screen
 - **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
 - **Club:** a part of the Profil field, « Mon club » (bold, 28/36). Without a club: a sentence and « Choisir un club » (`FieldButton`). With one: its name (bold, 20/28), « Voir mon club » (`FieldButton`) and « Chercher un autre club » (`TextButton`).
 - **Garmin:** a part of the Profil field, with its title (bold, 28/36), « Connecté » (bold, 20/28) or a sentence, and « Connecter Garmin » or « Déconnecter Garmin » (`FieldButton`).
+- **Units:** a part of the Profil field, « Unités » (bold, 28/36), with two choice cells: « Nœuds et milles » and « km/h et km ». It is also under the message of a build without login.
 - **Legal pages:** the last part of the Profil field, « Informations légales » (bold, 28/36), with three links (`TextButton`), one per row. They open in the browser. An error is under them, in the Error style. At the login, it is white on the blue ground.
 - **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
 - **Error:** ink text in the Secondary action style.
@@ -353,10 +354,11 @@ The CDV Voile Ardennes logo (`mobile/assets/images/cdv-voile-ardennes.png`) is 1
 
 ### Choice cells (`ChoiceGrid`)
 
-Cells in two columns, at least 64 px high, 8 px apart. The boat types and the areas use it.
+Cells in two columns, at least 64 px high, 8 px apart. The boat types, the areas and the units use it.
 
 - **Cell:** white, 4 px white edge, ink label (semi-bold, 18/24). Pressed: `whitePressed`.
 - **Selected:** ink, with a white label and a check mark.
+- **In a white field:** the edge is ink, as for a text field. The cells go in one column when the text is large.
 
 ### Boat choice (`BoatTypeChoice`)
 
@@ -375,7 +377,7 @@ A white field in place of the live speed: the boat type (bold, 28/36), the durat
 
 ### Best speeds of a session (`BestSpeeds`)
 
-A yellow block with the 4 best speeds, `—` for a distance not reached. The result has them two by two (bold, 44, distance in 18/26). The list has them in one row (bold, 22, distance in 14/20), which wraps when the text is large. The unit is in the sentence above: « Meilleures vitesses, en nœuds ».
+A yellow block with the 4 best speeds, `—` for a distance not reached. The result has them two by two (bold, 44, distance in 18/26). The list has them in one row (bold, 22, distance in 14/20), which wraps when the text is large. The unit is in the sentence above: « Meilleures vitesses, en nœuds » or « en km/h ».
 
 ### Sessions (`SessionsScreen`)
 
@@ -410,8 +412,8 @@ The rankings, on the blue ground. The choices and the list scroll together.
 - **View:** two cells at the top, « Vitesse » and « Parcours », in the style of the distances. They share the boat type.
 - **Choices:** « Support » and « Zone » are white rows, at least 56 px high, with the name (semi-bold, 18/26), the value (bold, 20/28) at the right and a chevron. A tap opens choice cells on the whole screen, with « Annuler » at the right of the title, and a tap on a cell closes them. The boat types don't have « Autre ». The areas start with « Partout ».
 - **Distances:** 4 cells in one row, at least 56 px high, ink when selected. They go two by two when the text is large.
-- **Caption:** « Meilleures vitesses sur 100 m, en nœuds », so that the selected distance is also in words.
-- **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the club and the day under it (semi-bold, 14/20, one row each) and the speed (bold, 28). Without a club, its row isn't there. Yellow is not used: it is the best result of the sailor, and here every value is a best.
+- **Caption:** « Meilleures vitesses sur 100 m, en nœuds » or « en km/h », so that the selected distance is also in words.
+- **Line:** a white block for each sailor, 4 px apart: the rank (bold, 20), the nickname, the club and the day under it (semi-bold, 14/20, one row each) and the speed (bold, 28). Without a club, its row isn't there. When the text is too large for one row, the speed goes under the nickname, at the right. Yellow is not used: it is the best result of the sailor, and here every value is a best.
 - **Courses:** « Parcours » replaces « Zone », and starts on the first course. There are no distances. The caption gives the direction: « Sens libre : meilleurs temps ». A line has a time in place of the speed. For a course in any direction, the direction sailed is next to the day.
 - **Own line:** ink, with white texts and « Vous ». When the sailor is beyond the 100 lines, this line stays under the list, with a 4 px white edge above it.
 - **Messages:** a white field for the boat type to choose, the loading, an empty ranking, and a failure with « Réessayer ».

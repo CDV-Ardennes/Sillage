@@ -42,11 +42,10 @@
       "body": "Mesure de vitesse en cours"
     },
     "screen": {
-      "unit": "nœuds",
-      "speedLabel": "{{speed}} nœuds",
+      "speedLabel": "{{speed}} {{unit}}",
       "unknownSpeed": "Vitesse inconnue",
       "best100": "Meilleure sur 100 m",
-      "best100Label": "Meilleure vitesse sur 100 m : {{speed}} nœuds",
+      "best100Label": "Meilleure vitesse sur 100 m : {{speed}} {{unit}}",
       "unknownBest100": "Meilleure vitesse sur 100 m : pas encore 100 m parcourus",
       "start": "Démarrer",
       "stop": "Arrêter",
@@ -75,8 +74,8 @@
       "1852": "1 mille"
     },
     "bests": {
-      "caption": "Meilleures vitesses, en nœuds",
-      "value": "Meilleure vitesse sur {{distance}} : {{speed}} nœuds",
+      "caption": "Meilleures vitesses, en {{unit}}",
+      "value": "Meilleure vitesse sur {{distance}} : {{speed}} {{unit}}",
       "unknown": "Meilleure vitesse sur {{distance}} : distance non atteinte"
     },
     "result": {
@@ -131,15 +130,15 @@
       "choiceLabel": "{{name}} : {{value}}",
       "distances": "Distance",
       "chooseArea": "Choisissez une zone",
-      "caption": "Meilleures vitesses sur {{distance}}, en nœuds",
+      "caption": "Meilleures vitesses sur {{distance}}, en {{unit}}",
       "chooseBoatType": "Choisissez un support pour voir les records.",
       "loading": "Chargement des records…",
       "empty": "Aucune vitesse pour ces choix.",
       "error": "Les records n’ont pas pu être chargés. Vérifiez votre réseau, puis réessayez.",
       "retry": "Réessayer",
       "you": "Vous",
-      "line": "{{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
-      "ownLine": "Vous, {{rank}}, {{nickname}} : {{speed}} nœuds, le {{date}}",
+      "line": "{{rank}}, {{nickname}} : {{speed}} {{unit}}, le {{date}}",
+      "ownLine": "Vous, {{rank}}, {{nickname}} : {{speed}} {{unit}}, le {{date}}",
       "disabled": "Records disponibles uniquement sur l’application mobile, avec un compte.",
       "views": "Records à afficher",
       "speedView": "Vitesse",
@@ -209,9 +208,27 @@
       "deleteGarminError": "Garmin ne répond pas : votre compte n’a pas été supprimé. Réessayez plus tard."
     }
   },
+  "units": {
+    "profile": {
+      "title": "Unités"
+    },
+    "nautical": {
+      "choice": "Nœuds et milles",
+      "spokenChoice": "Nœuds et milles",
+      "speed": "nœuds",
+      "spokenSpeed": "nœuds"
+    },
+    "metric": {
+      "choice": "km/h et km",
+      "spokenChoice": "Kilomètres par heure et kilomètres",
+      "speed": "km/h",
+      "spokenSpeed": "kilomètres par heure"
+    }
+  },
   "distance": {
     "mile": "{{number}} mille",
-    "miles": "{{number}} milles"
+    "miles": "{{number}} milles",
+    "kilometers": "{{number}} km"
   },
   "imports": {
     "reading": {

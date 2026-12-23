@@ -10,12 +10,13 @@ import { ChoiceRow, ChoiceView } from '@/components/records-choices';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
 import type { ImportChoice, ImportState } from '@/hooks/use-session-import';
+import { useUnits } from '@/hooks/use-units';
 import type { RefusedFile } from '@/imports/import';
 import { findBlock, type Block, type Candidate } from '@/imports/selection';
 import { toSportName } from '@/imports/sports';
 import { BOAT_TYPES, type BoatType } from '@/sessions/boat-types';
 import type { SavedSession } from '@/sessions/types';
-import { formatDateTime, formatDuration, formatMiles } from '@/speed/format';
+import { formatDateTime, formatDistance, formatDuration } from '@/speed/format';
 
 /** What only the import from Garmin has (ADR 0028). */
 export type GarminImport = {
@@ -233,6 +234,7 @@ function SessionRow({
   onChooseBoatType,
 }: SessionRowProps) {
   const { t } = useTranslation();
+  const units = useUnits();
   const date = formatDateTime(startedAt);
   const sportName = t(`imports.sports.${toSportName(sport)}`);
   const duration = t('speed.screen.durationLabel', {
@@ -241,7 +243,7 @@ function SessionRow({
   const details =
     distance === null
       ? duration
-      : t('imports.choosing.details', { duration, distance: formatMiles(distance) });
+      : t('imports.choosing.details', { duration, distance: formatDistance(distance, units) });
   const texts = (
     <View style={styles.texts}>
       <Text style={styles.date}>{date}</Text>

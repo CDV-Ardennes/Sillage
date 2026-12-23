@@ -13,6 +13,7 @@ import { changeClub, getAuthSnapshot, logOut } from '@/auth/session';
 import { AuthGate } from '@/components/auth-gate';
 import { ProfileScreen } from '@/components/profile-screen';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
+import { getUnits, setUnits } from '@/units/units';
 
 jest.mock(
   'expo-secure-store',
@@ -44,6 +45,7 @@ jest.mock(
 const onOpenClub = jest.fn();
 const onChooseClub = jest.fn();
 
+const KMH = 'Kilomètres par heure et kilomètres';
 const ALREADY_USED = 'Ce pseudo est déjà utilisé.';
 
 /** The app, with the profile as its only tab. */
@@ -77,6 +79,7 @@ beforeEach(() => {
 afterEach(async () => {
   servers.isOnline = true;
   await act(() => logOut());
+  await act(() => setUnits('nautical'));
   jest.restoreAllMocks();
   delete process.env.EXPO_PUBLIC_API_URL;
 });
@@ -109,6 +112,10 @@ describe('AuthGate', () => {
     ).toBeOnTheScreen();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
+
+    // The units don't need an account.
+    await fireEvent.press(screen.getByRole('radio', { name: KMH }));
+    expect(getUnits()).toBe('metric');
   });
 
   it('can load the profile again', async () => {
@@ -263,6 +270,19 @@ describe('ProfileScreen', () => {
 
     await follow('Mentions légales');
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('changes the units, and keeps them after a logout', async () => {
+    expect(screen.getByRole('radio', { name: 'Nœuds et milles' })).toBeChecked();
+    expect(screen.getByText('km/h et km')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByRole('radio', { name: KMH }));
+    expect(screen.getByRole('radio', { name: KMH })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Nœuds et milles' })).not.toBeChecked();
+
+    await press('Se déconnecter');
+    await screen.findByRole('button', { name: 'Se connecter avec Coupée' });
+    expect(getUnits()).toBe('metric');
   });
 
   it('logs out', async () => {

@@ -51,7 +51,7 @@ location for anything else, nor ask for the "Always" permission.
   above 5 s, an implied acceleration above 3 m/s² against the last kept fix, or a speed above
   70 kn.
 - **Display**: the median of the last 5 kept fixes, and no speed when the last kept fix is
-  older than 5 s.
+  older than 5 s. It is in the units chosen by the sailor (ADR 0032).
 - The thresholds are starting values in `src/constants/speed-filter.ts`, to be tuned with
   real data.
 

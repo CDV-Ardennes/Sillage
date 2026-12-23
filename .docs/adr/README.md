@@ -27,9 +27,10 @@ the history. `AGENTS.md`, at the root, has the rules.
 | 0028 | [Import from Garmin](0028-import-from-garmin.md) |
 | 0029 | [Clubs](0029-clubs.md) |
 | 0030 | [Public legal pages](0030-legal-pages.md) |
+| 0032 | [Display units](0032-display-units.md) |
 
 The missing numbers, up to 0031, are records merged into the others. The next new one
-is 0032.
+is 0033.
 
 ## Format
 

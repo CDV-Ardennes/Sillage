@@ -1,14 +1,15 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { useKeepAwake } from 'expo-keep-awake';
-import { AccessibilityInfo, Linking } from 'react-native';
+import { AccessibilityInfo, Linking, StyleSheet } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { SessionsScreen } from '@/components/sessions-screen';
 import { SpeedScreen, SpeedView } from '@/components/speed-screen';
 import { setKeyValue } from '@/sessions/__tests__/sqlite-mock';
-import { setLastBoatType } from '@/sessions/storage';
+import { getSavedSessions, setLastBoatType } from '@/sessions/storage';
 import { location, resetLocationMock, taskExecutor } from '@/speed/__tests__/location-mock';
 import { dismissResult, getSessionSnapshot, stopSession } from '@/speed/session';
+import { setUnits } from '@/units/units';
 
 jest.mock(
   'expo-location',
@@ -83,6 +84,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(() => stopSession());
   await act(() => dismissResult());
+  await act(() => setUnits('nautical'));
   jest.useRealTimers();
 });
 
@@ -234,6 +236,94 @@ describe('SpeedScreen', () => {
     expect(screen.getByText(/Meilleure sur/)).toBeOnTheScreen();
     expect(screen.queryByTestId('best-flash', { includeHiddenElements: true })).toBeNull();
     jest.mocked(useReducedMotion).mockReturnValue(false);
+  });
+
+  it('follows a change of unit, without any effect on the session', async () => {
+    const flash = () => screen.getByTestId('best-flash', { includeHiddenElements: true });
+    await render(<SpeedScreen />);
+    await start();
+    // 600 m at 5 m/s.
+    await receive(...Array.from({ length: 121 }, () => 5));
+    const { bests } = getSessionSnapshot();
+    const lastFlash = flash();
+
+    await act(() => setUnits('metric'));
+    expect(screen.getByLabelText('18,0 kilomètres par heure')).toBeOnTheScreen();
+    expect(
+      screen.getAllByLabelText(/^Meilleure vitesse sur 100.m.: 18,0 kilomètres par heure$/)[0],
+    ).toBeOnTheScreen();
+    expect(screen.getAllByText('km/h').length).toBeGreaterThan(0);
+    expect(screen.queryByText('nœuds', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByLabelText(/nœuds/)).toBeNull();
+    // The same element: the block doesn't flash again.
+    expect(flash()).toBe(lastFlash);
+    expect(getSessionSnapshot().status).toBe('tracking');
+    expect(getSessionSnapshot().bests).toBe(bests);
+
+    await press('Arrêter');
+    await press('Arrêter la session');
+    const caption = await screen.findByText('Meilleures vitesses, en km/h');
+    expect(caption).toHaveAccessibleName('Meilleures vitesses, en kilomètres par heure');
+    expect(screen.getAllByLabelText(/sur 500.m.: 18,0 kilomètres par heure$/)[0]).toBeOnTheScreen();
+    const saved = getSavedSessions(null);
+    expect(saved.status === 'ready' && saved.sessions[0].bests).toEqual(bests);
+  });
+
+  it('flashes for a better value on the screen, not for another unit', async () => {
+    const speedView = (best100Kn: number) => (
+      <SpeedView
+        status="tracking"
+        speedKn={9.7}
+        best100Kn={best100Kn}
+        elapsedMs={0}
+        isSupported
+        {...view}
+      />
+    );
+    const flash = () => screen.getByTestId('best-flash', { includeHiddenElements: true });
+    await render(speedView(10));
+    let last = flash();
+
+    await act(() => setUnits('metric'));
+    expect(flash()).toBe(last);
+
+    // Still 18,5 km/h.
+    await screen.rerender(speedView(10.001));
+    expect(flash()).toBe(last);
+
+    // 18,6 km/h, although it is still 10,0 knots.
+    await screen.rerender(speedView(10.04));
+    expect(flash()).not.toBe(last);
+    last = flash();
+
+    await act(() => setUnits('nautical'));
+    expect(flash()).toBe(last);
+  });
+
+  it('keeps the size of the live speed up to 100 km/h', async () => {
+    const sizeOf = async (speedKn: number, label: string) => {
+      await render(
+        <SpeedView
+          status="tracking"
+          speedKn={speedKn}
+          best100Kn={null}
+          elapsedMs={0}
+          isSupported
+          {...view}
+        />,
+      );
+      const digit = within(screen.getByLabelText(label)).getAllByText(/\d/)[0];
+      const { fontSize } = StyleSheet.flatten(digit.props.style);
+      await screen.unmount();
+
+      return fontSize;
+    };
+    const inKnots = await sizeOf(70, '70,0 nœuds');
+
+    await act(() => setUnits('metric'));
+    expect(await sizeOf(5, '9,3 kilomètres par heure')).toBe(inKnots);
+    expect(await sizeOf(99.9 / 1.852, '99,9 kilomètres par heure')).toBe(inKnots);
+    expect(await sizeOf(70, '129,6 kilomètres par heure')).toBeLessThan(inKnots);
   });
 
   it('hides a speed older than 5 s', async () => {

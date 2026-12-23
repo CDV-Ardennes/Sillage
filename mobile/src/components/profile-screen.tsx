@@ -12,6 +12,7 @@ import { FieldButton } from '@/components/field-button';
 import { GarminSection } from '@/components/garmin-section';
 import { LegalSection } from '@/components/legal-links';
 import { NicknameField } from '@/components/nickname-field';
+import { UnitsSection } from '@/components/units-section';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useAuth } from '@/hooks/use-auth';
@@ -32,6 +33,7 @@ export function ProfileScreen({ isFocused = true, ...navigation }: ProfileScreen
     return (
       <AccountView title={t('profile.screen.title')} field="white" hasTabBar isFocused={isFocused}>
         <AccountText>{t('profile.screen.disabled')}</AccountText>
+        <UnitsSection />
       </AccountView>
     );
   }
@@ -161,6 +163,7 @@ function ProfileView({
         onChooseClub={onChooseClub}
       />
       <GarminSection disabled={isBusy} />
+      <UnitsSection />
       <LegalSection />
       <View style={styles.space} />
       <FieldButton

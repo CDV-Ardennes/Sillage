@@ -16,8 +16,8 @@ saved the session. Several sailors can log in on the same phone (ADR 0014).
 ### On the phone
 
 - **SQLite with `expo-sqlite`**, in the file `sillage.db` (`src/sessions/database.ts`). The tables are in
-  `.docs/mpd-mobile.mermaid`. The last boat type is a preference of the phone: it is in
-  `expo-sqlite/kv-store`.
+  `.docs/mpd-mobile.mermaid`. The last boat type and the units (ADR 0032) are preferences of
+  the phone: they are in `expo-sqlite/kv-store`.
 - **Migrations**: a list of SQL steps. `PRAGMA user_version` holds the number of steps already done, and each
   step runs in a transaction with its new version. A published step never changes.
 - **Points**: those kept by the filter, before the median. This is the input of the best speeds (ADR 0007),
