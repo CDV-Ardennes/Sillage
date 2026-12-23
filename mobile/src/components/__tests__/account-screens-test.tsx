@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import {
+  mockWebBrowser,
   rememberLogin,
   resetServers,
   servers,
@@ -59,6 +60,10 @@ async function press(name: string): Promise<void> {
   await fireEvent.press(await screen.findByRole('button', { name }));
 }
 
+async function follow(name: string): Promise<void> {
+  await fireEvent.press(await screen.findByRole('link', { name }));
+}
+
 async function type(nickname: string): Promise<void> {
   await fireEvent.changeText(await screen.findByLabelText('Votre pseudo'), nickname);
 }
@@ -66,6 +71,7 @@ async function type(nickname: string): Promise<void> {
 beforeEach(() => {
   resetLocationMock();
   resetServers();
+  mockWebBrowser.openBrowserAsync.mockClear();
 });
 
 afterEach(async () => {
@@ -102,6 +108,7 @@ describe('AuthGate', () => {
       screen.getByText('Le profil n’est pas disponible dans cette version de l’application.'),
     ).toBeOnTheScreen();
     expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('can load the profile again', async () => {
@@ -137,6 +144,34 @@ describe('LoginScreen', () => {
     servers.tokenAnswer = null;
     await press('Se connecter avec Coupée');
     expect(await screen.findByText('Choisissez votre pseudo')).toBeOnTheScreen();
+  });
+});
+
+describe('LoginScreen, legal pages', () => {
+  it('opens the terms and the privacy policy before the login', async () => {
+    await launch();
+    expect(
+      await screen.findByText('En vous connectant, vous acceptez les conditions d’utilisation.'),
+    ).toBeOnTheScreen();
+
+    await follow('Conditions d’utilisation');
+    expect(mockWebBrowser.openBrowserAsync).toHaveBeenLastCalledWith(
+      'https://api.example.com/conditions-utilisation',
+    );
+    await follow('Politique de confidentialité');
+    expect(mockWebBrowser.openBrowserAsync).toHaveBeenLastCalledWith(
+      'https://api.example.com/confidentialite',
+    );
+  });
+
+  it('keeps the links after a failed login', async () => {
+    await launch();
+    await screen.findByRole('button', { name: 'Se connecter avec Coupée' });
+    servers.tokenAnswer = { status: 500, body: {} };
+    await press('Se connecter avec Coupée');
+    await screen.findByRole('alert');
+
+    expect(screen.getAllByRole('link')).toHaveLength(2);
   });
 });
 
@@ -207,6 +242,27 @@ describe('ProfileScreen', () => {
     expect(onOpenClub).toHaveBeenCalledWith('019c');
     await press('Chercher un autre club');
     expect(onChooseClub).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens the three legal pages', async () => {
+    await follow('Mentions légales');
+    await follow('Conditions d’utilisation');
+    await follow('Politique de confidentialité');
+
+    expect(mockWebBrowser.openBrowserAsync.mock.calls).toEqual([
+      ['https://api.example.com/mentions-legales'],
+      ['https://api.example.com/conditions-utilisation'],
+      ['https://api.example.com/confidentialite'],
+    ]);
+  });
+
+  it('says when a legal page can’t open', async () => {
+    mockWebBrowser.openBrowserAsync.mockRejectedValueOnce(new Error('No browser'));
+    await follow('Mentions légales');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/La page n’a pas pu s’ouvrir/);
+
+    await follow('Mentions légales');
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('logs out', async () => {

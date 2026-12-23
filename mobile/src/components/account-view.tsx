@@ -10,6 +10,8 @@ type AccountViewProps = {
   title: ReactNode;
   /** `hollow` holds no message and no input. */
   field: 'white' | 'hollow';
+  /** On the blue ground under the field. It scrolls with it. */
+  note?: ReactNode;
   /** The main action, always in reach under the field. */
   action?: ReactNode;
   /** The tab bar is under the screen: it already keeps the bottom inset. */
@@ -23,6 +25,7 @@ type AccountViewProps = {
 export function AccountView({
   title,
   field,
+  note,
   action,
   hasTabBar = false,
   isFocused = true,
@@ -49,6 +52,7 @@ export function AccountView({
           <View style={[styles.field, field === 'white' ? styles.white : styles.hollow]}>
             {children}
           </View>
+          {note}
         </ScrollView>
         {action}
       </KeyboardAvoidingView>

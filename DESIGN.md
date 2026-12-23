@@ -295,7 +295,7 @@ A yellow block without edge under the field, during a session only: « Meilleure
 
 ### Text action (`TextButton`)
 
-An underlined label (bold), for an action that must not compete with the content: « Annuler » on the blue ground (white, 20/28, pressed: ink), « Retirer des records » on a white block (ink, 18/26, pressed: `whitePressed`). Its target is 48 px high.
+An underlined label (bold), for an action that must not compete with the content: « Annuler » on the blue ground (white, 20/28, pressed: ink), « Retirer des records » on a white block (ink, 18/26, pressed: `whitePressed`). Its target is 48 px high. A link to a page outside the app uses it too, and screen readers announce a link.
 
 ### Value (`Figure`)
 
@@ -326,10 +326,11 @@ The Carte screen: a pale map up to the edges, and a white band under it. The ban
 
 Login, nickname, missing profile and Profil use the column of the Vitesse screen: a title, one field, and the main action under it.
 
-- **Login:** the logo and the name in place of the title, then a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message.
+- **Login:** the logo and the name in place of the title, then a hollow field with a sentence in white (bold, 36/45) and the logo of the publisher. « Se connecter avec Coupée » is the main action. After a failure, the field is white with the message. Under the field, on the blue ground: « En vous connectant, vous acceptez les conditions d’utilisation. » (Signal, white), then the links to the terms and to the privacy policy (`TextButton`).
 - **Nickname, missing profile and Profil:** a white field with ink texts in the Signal style. The nickname is bold, 36/45. The other actions are `FieldButton`.
 - **Club:** a part of the Profil field, « Mon club » (bold, 28/36). Without a club: a sentence and « Choisir un club » (`FieldButton`). With one: its name (bold, 20/28), « Voir mon club » (`FieldButton`) and « Chercher un autre club » (`TextButton`).
 - **Garmin:** a part of the Profil field, with its title (bold, 28/36), « Connecté » (bold, 20/28) or a sentence, and « Connecter Garmin » or « Déconnecter Garmin » (`FieldButton`).
+- **Legal pages:** the last part of the Profil field, « Informations légales » (bold, 28/36), with three links (`TextButton`), one per row. They open in the browser. An error is under them, in the Error style. At the login, it is white on the blue ground.
 - **Deletion:** the warning replaces the content of the field, with « Supprimer définitivement ». « Annuler » is the main action. Nothing is red, because red only means stopping.
 - **Error:** ink text in the Secondary action style.
 

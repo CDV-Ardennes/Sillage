@@ -1,0 +1,218 @@
+{#
+  The privacy policy (GDPR, articles 13 and 14). Each item of personal data of .docs/mpd.mermaid is here: update this
+  page with the data model, the recipients and the retention.
+#}
+{% extends 'legal/_layout.html.twig' %}
+
+{% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
+
+{% block content %}
+    <p>
+        Cette page explique quelles données Sillage utilise, pourquoi, qui les voit, et comment les supprimer. En bref :
+        les autres marins voient votre pseudo, votre club et vos résultats, jamais votre trace GPS. Il n’y a ni publicité,
+        ni revente de données, ni mesure d’audience.
+    </p>
+
+    <h2>Qui est responsable de vos données</h2>
+    <p>
+        Le Comité Départemental de Voile des Ardennes (CDV Voile Ardennes), association loi 1901, SIRET
+        391 246 097 00011, est responsable du traitement des données de Sillage.
+    </p>
+    <address>
+        Comité Départemental de Voile des Ardennes<br>
+        Maison des Associations, 5 rue Jean Moulin<br>
+        08000 Charleville-Mézières
+    </address>
+    <p>
+        Pour toute question sur vos données :
+        <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a>.
+    </p>
+
+    <h2>Les données utilisées</h2>
+
+    <h3>Votre profil</h3>
+    <p>
+        L’identifiant de votre compte Coupée, votre pseudo, la date de création de votre profil et votre club, si vous en
+        choisissez un. Sillage n’enregistre ni votre nom, ni votre adresse e-mail : ils restent dans Coupée, le compte
+        unique du CDV Voile Ardennes.
+    </p>
+
+    <h3>Vos sessions</h3>
+    <ul>
+        <li>le support, l’heure de début et l’heure de fin ;</li>
+        <li>les points GPS : l’heure, la position, la vitesse et la précision de chacun ;</li>
+        <li>
+            les résultats calculés à partir de ces points : vos meilleures vitesses, y compris dans chaque zone de record,
+            et vos temps sur les parcours, avec le sens ;
+        </li>
+        <li>l’origine de la session (mesure du téléphone, fichier ou Garmin) ;</li>
+        <li>votre choix de la retirer des records.</li>
+    </ul>
+    <p>
+        Quand vous importez un fichier de votre montre, le fichier reste sur votre téléphone. Seules les données de cette
+        liste sont envoyées.
+    </p>
+
+    <h3>Votre position</h3>
+    <p>
+        L’application lit votre position seulement pendant une session, même si l’écran est verrouillé, et quand l’onglet
+        Carte est ouvert. Dans l’onglet Carte, votre position reste sur votre téléphone.
+    </p>
+
+    <h3>Garmin, seulement si vous connectez votre compte</h3>
+    <ul>
+        <li>
+            votre identifiant Garmin, les jetons d’accès à votre compte (chiffrés) et leurs dates d’expiration, la date de
+            connexion, et si vous partagez ou non vos activités ;
+        </li>
+        <li>
+            pour chaque nouvelle activité nautique : le sport, le modèle de la montre, la distance, les heures de début et
+            de fin, les points GPS (heure, position et vitesse), et si vous l’avez ignorée.
+        </li>
+    </ul>
+    <p>
+        Garmin peut envoyer d’autres mesures avec une activité, comme la fréquence cardiaque. Sillage ne les conserve
+        jamais.
+    </p>
+
+    <h3>Les journaux techniques</h3>
+    <p>
+        Le serveur note chaque demande qu’il reçoit : l’adresse IP, la date et l’heure, l’adresse demandée, et le type
+        d’application ou de navigateur.
+    </p>
+
+    <h3>Les administrateurs</h3>
+    <p>
+        Pour les bénévoles qui administrent Sillage, et pour eux seuls : leur adresse e-mail et la date à laquelle ils ont
+        reçu l’accès.
+    </p>
+
+    <h2>Pourquoi, et sur quelle base</h2>
+    <ul>
+        <li>
+            Vous fournir le service décrit dans les
+            <a href="{{ path('legal_terms') }}">conditions d’utilisation</a> : votre profil, vos sessions, les records et
+            l’import depuis Garmin. Ces données sont nécessaires au service (article 6.1.b du RGPD).
+        </li>
+        <li>
+            Protéger et administrer le service : les journaux techniques et l’accès des administrateurs. C’est l’intérêt
+            légitime du CDV à garder un service sûr (article 6.1.f du RGPD).
+        </li>
+    </ul>
+    <p>Sans ces données, Sillage ne peut pas fonctionner. Le club et Garmin sont facultatifs.</p>
+
+    <h2>Ce que les autres marins voient</h2>
+    <p>Les marins connectés à Sillage voient dans les records :</p>
+    <ul>
+        <li>votre pseudo et votre club ;</li>
+        <li>vos meilleures vitesses, par support et par zone de record ;</li>
+        <li>vos temps sur les parcours, avec le sens ;</li>
+        <li>le jour de chaque résultat, sans l’heure.</li>
+    </ul>
+    <p>
+        Ils ne voient jamais vos points GPS, votre nom ni votre adresse e-mail. Vous pouvez retirer une session des records
+        depuis l’onglet Sessions.
+    </p>
+
+    <h2>Qui reçoit vos données</h2>
+    <ul>
+        <li>Les bénévoles du CDV qui administrent Sillage.</li>
+        <li>Oracle Cloud Infrastructure, qui héberge Sillage dans sa région de Paris (France).</li>
+        <li>
+            Expo (650 Industries, Inc., États-Unis), qui distribue les mises à jour de l’application : votre adresse IP et
+            le système de votre téléphone.
+        </li>
+        <li>
+            OpenFreeMap (Hyperknot Software Kft., Hongrie), qui fournit le fond de carte quand vous ouvrez l’onglet Carte :
+            votre adresse IP et la partie de la carte affichée. Ses serveurs sont en Allemagne et en Finlande, et son
+            réseau de diffusion est celui de Cloudflare.
+        </li>
+        <li>
+            Garmin, seulement si vous connectez votre compte : Garmin sait que vous utilisez Sillage, mais ne reçoit pas
+            vos sessions.
+        </li>
+    </ul>
+
+    <h3>Hors de l’Union européenne</h3>
+    <p>
+        Votre profil et vos sessions sont conservés en France. Les données reçues par Expo sont traitées aux États-Unis :
+        Expo adhère au cadre de protection des données entre l’Union européenne et les États-Unis (Data Privacy
+        Framework). Celles qui passent par Cloudflare peuvent sortir de l’Union européenne, avec les clauses
+        contractuelles types de la Commission européenne.
+    </p>
+
+    <h2>Combien de temps</h2>
+    <ul>
+        <li>Votre profil et vos sessions : jusqu’à la suppression de votre compte.</li>
+        <li>Votre club : jusqu’à ce que vous le quittiez.</li>
+        <li>La connexion à Garmin : jusqu’à ce que vous la coupiez, ou jusqu’à la suppression de votre compte.</li>
+        <li>
+            Les activités Garmin que vous n’importez pas : 90 jours après l’activité, ou jusqu’à ce que vous déconnectiez
+            Garmin.
+        </li>
+        <li>Les journaux techniques, adresses IP comprises : 12 mois au plus.</li>
+        <li>L’adresse e-mail d’un administrateur : jusqu’à la fin de son accès.</li>
+    </ul>
+
+    <h3>Sur votre téléphone</h3>
+    <p>
+        Vos sessions sont aussi enregistrées sur votre téléphone, pour rester lisibles sans réseau. Elles y restent quand
+        vous vous déconnectez. La suppression du compte depuis l’application les efface de ce téléphone. La
+        désinstallation de l’application aussi. Selon vos réglages, la sauvegarde de votre téléphone (Google ou Apple) peut
+        en garder une copie.
+    </p>
+
+    <h2 id="supprimer-votre-compte">Supprimer votre compte</h2>
+    <h3>Dans l’application</h3>
+    <ol>
+        <li>Ouvrez l’onglet Profil.</li>
+        <li>Touchez « Supprimer mon compte ».</li>
+        <li>Touchez « Supprimer définitivement ».</li>
+    </ol>
+    <h3>Sans l’application</h3>
+    <p>
+        Écrivez à <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a> depuis l’adresse e-mail de votre
+        compte Coupée, en indiquant votre pseudo. Le CDV supprime votre compte dans un délai d’un mois. Les sessions
+        enregistrées sur votre téléphone y restent : désinstallez l’application pour les effacer.
+    </p>
+    <h3>Ce qui est supprimé</h3>
+    <p>
+        Votre profil, vos sessions, vos résultats dans les records, la connexion à Garmin et les activités reçues sont
+        supprimés définitivement. Seuls les journaux techniques restent, jusqu’à la fin de leur durée. Votre compte Coupée
+        ne change pas, car il sert à d’autres applications : pour le supprimer aussi, écrivez à
+        <a href="mailto:coupee@cdv-ardennes.fr">coupee@cdv-ardennes.fr</a>.
+    </p>
+
+    <h2>Cookies</h2>
+    <p>
+        Ces pages et l’application n’utilisent aucun cookie. Seule l’administration de Sillage, réservée aux bénévoles du
+        CDV, en utilise pour leur connexion. Ils sont nécessaires à son fonctionnement et ne demandent pas de consentement.
+    </p>
+
+    <h2>Vos droits</h2>
+    <p>
+        Vous pouvez accéder à vos données, les rectifier, les effacer, en limiter l’usage, vous opposer à leur traitement
+        et les recevoir dans un format courant (portabilité). Vous pouvez aussi donner des directives sur leur sort après
+        votre décès.
+    </p>
+    <p>
+        Votre pseudo et votre club se changent dans l’onglet Profil. Pour exercer un autre droit, écrivez à
+        <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a> depuis l’adresse e-mail de votre compte
+        Coupée, en indiquant votre pseudo. Le CDV vous répond dans un délai d’un mois.
+    </p>
+    <p>
+        Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL :
+        <a href="https://www.cnil.fr">www.cnil.fr</a>.
+    </p>
+
+    <h2>Sécurité</h2>
+    <p>
+        Les échanges avec Sillage sont chiffrés (HTTPS), et les jetons de Garmin sont chiffrés dans la base de données.
+        L’administration est réservée à quelques bénévoles du CDV.
+    </p>
+
+    <h2>Modifications</h2>
+    <p>
+        Cette politique peut évoluer avec le service. La date de la dernière mise à jour figure en haut de la page.
+    </p>
+{% endblock %}

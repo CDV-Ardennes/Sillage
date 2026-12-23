@@ -1,0 +1,78 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
+
+{% block content %}
+    <h2>Le service</h2>
+    <p>
+        Sillage mesure votre vitesse sur l’eau avec le GPS de votre téléphone, ou à partir des sessions de votre montre,
+        et classe les meilleurs résultats des marins. L’application est proposée par le CDV Voile Ardennes. Elle est
+        gratuite et sans publicité.
+    </p>
+    <p>En vous connectant à Sillage, vous acceptez ces conditions.</p>
+
+    <h2>Votre sécurité</h2>
+    <p>
+        <strong>Sillage n’est ni un instrument de navigation, ni un équipement de sécurité.</strong> Ne comptez pas sur
+        l’application pour vous diriger, éviter un danger ou demander de l’aide.
+    </p>
+    <ul>
+        <li>
+            Vous restez responsable de votre sécurité et de celle des autres : la météo, le matériel, les règles de
+            navigation et celles de la zone où vous naviguez.
+        </li>
+        <li>Sur l’eau, regardez d’abord autour de vous, pas votre écran.</li>
+        <li>
+            Les vitesses, les temps et les positions sont donnés à titre indicatif. Ils dépendent de la qualité du signal
+            GPS.
+        </li>
+    </ul>
+
+    <h2>Votre compte</h2>
+    <ul>
+        <li>Vous vous connectez avec Coupée, le compte unique du CDV Voile Ardennes, qui a ses propres conditions.</li>
+        <li>Si vous avez moins de 15 ans, demandez l’accord d’un parent avant d’utiliser Sillage.</li>
+    </ul>
+
+    <h2>Bon usage</h2>
+    <ul>
+        <li>Choisissez un pseudo correct : ni insulte, ni propos haineux, ni usurpation d’identité.</li>
+        <li>N’enregistrez et n’importez que vos propres sessions.</li>
+        <li>
+            Ne falsifiez pas vos résultats : pas de trace modifiée, ni de session faite avec un autre support que celui
+            indiqué. Si une session n’a pas sa place dans les records, retirez-la depuis l’onglet Sessions.
+        </li>
+        <li>N’essayez pas d’accéder aux données d’un autre marin, ni de contourner la sécurité du service.</li>
+    </ul>
+    <p>Le CDV peut supprimer un profil qui ne respecte pas ces règles, avec ses sessions.</p>
+
+    <h2>Disponibilité</h2>
+    <p>
+        Sillage est maintenu par des bénévoles. Le CDV fait de son mieux pour que le service fonctionne, sans garantir
+        qu’il soit toujours disponible, ni que vos sessions soient conservées sans perte. Le service peut être interrompu
+        pour maintenance ou en cas de problème. Le CDV n’est pas responsable des dommages indirects liés à une
+        indisponibilité.
+    </p>
+
+    <h2>Suppression de votre compte</h2>
+    <p>
+        Vous pouvez supprimer votre compte Sillage à tout moment :
+        <a href="{{ path('legal_privacy') }}#supprimer-votre-compte">voir comment faire</a>.
+    </p>
+
+    <h2>Vos données</h2>
+    <p>
+        La <a href="{{ path('legal_privacy') }}">politique de confidentialité</a> explique quelles données Sillage
+        utilise, et ce que les autres marins voient.
+    </p>
+
+    <h2>Modifications et droit applicable</h2>
+    <p>
+        Ces conditions peuvent évoluer avec le service. La date de la dernière mise à jour figure en haut de la page.
+    </p>
+    <p>
+        Elles sont soumises au droit français. En cas de désaccord, cherchons d’abord une solution amiable : écrivez à
+        <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a>. À défaut, les tribunaux français sont
+        compétents.
+    </p>
+{% endblock %}

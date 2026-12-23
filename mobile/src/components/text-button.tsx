@@ -6,6 +6,8 @@ type TextButtonProps = {
   label: string;
   /** `white` on the blue ground, `ink` on a white block. */
   tone?: 'white' | 'ink';
+  /** `link` opens a page outside the app. */
+  role?: 'button' | 'link';
   /** Replaces the label for the screen readers, when the label alone is ambiguous. */
   accessibilityLabel?: string;
   disabled?: boolean;
@@ -16,13 +18,14 @@ type TextButtonProps = {
 export function TextButton({
   label,
   tone = 'white',
+  role = 'button',
   accessibilityLabel,
   disabled = false,
   onPress,
 }: TextButtonProps) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}

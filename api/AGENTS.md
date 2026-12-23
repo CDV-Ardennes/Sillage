@@ -53,6 +53,7 @@ Key ADRs:
   There is no database backup for now (`0017-no-database-backup-for-now.md`).
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
+- `0030-legal-pages.md`: the public legal pages (`templates/legal`), with their texts in the templates.
 
 ## Running the app
 
@@ -184,6 +185,17 @@ creates, alters or drops a table, a column or a foreign key.
 - Write each relation with its cardinality and the foreign key column as label.
 - Leave out the technical tables (`doctrine_migration_versions`, the PostGIS
   tables).
+
+## Legal pages
+
+`templates/legal/privacy.html.twig` tells the sailors what Sillage does with their data
+(ADR 0030). Everything in it must stay true:
+
+- Update it in the same change as what it describes: the personal data that is stored, what the
+  other sailors see, a service that receives data (the app included), a retention, a cookie.
+- Change the date at the top of a legal page with its text.
+- The pages set no cookie, run no script and load nothing from another site. Their addresses
+  don't change.
 
 ## Quality tools
 

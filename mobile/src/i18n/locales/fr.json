@@ -334,5 +334,19 @@
       "cancel": "Annuler",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
     }
+  },
+  "legal": {
+    "pages": {
+      "notice": "Mentions légales",
+      "terms": "Conditions d’utilisation",
+      "privacy": "Politique de confidentialité"
+    },
+    "login": {
+      "acceptance": "En vous connectant, vous acceptez les conditions d’utilisation."
+    },
+    "profile": {
+      "title": "Informations légales"
+    },
+    "error": "La page n’a pas pu s’ouvrir. Réessayez."
   }
 }
