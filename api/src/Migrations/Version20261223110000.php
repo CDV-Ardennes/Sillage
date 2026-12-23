@@ -7,7 +7,7 @@ namespace App\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** The release before this one still reads the column: an exception to ADR 0016, because Sillage isn't live yet. */
+/** The release before this one still reads the column. This is accepted, because Sillage isn't live yet (ADR 0016). */
 final class Version20261223110000 extends AbstractMigration
 {
     public function getDescription(): string
