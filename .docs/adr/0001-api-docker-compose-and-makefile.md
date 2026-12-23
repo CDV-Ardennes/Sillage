@@ -1,6 +1,5 @@
 # 0001. API environment: Docker Compose and Makefile
 
-- Status: Accepted
 - Date: 2026-12-21
 
 ## Context
@@ -30,10 +29,9 @@ The API (`api/`) uses the setup of Bosco:
   through `docker compose exec`. Ports are Make variables
   (`make up HTTP_PORT=8080`). `make help` lists the targets.
 - `composer reset` and `composer reset-test` rebuild a database: drop the
-  schema, forget the executed migrations, migrate.
+  schema, forget the executed migrations, migrate, load the fixtures.
 
-Not included: a Mercure hub. It will be added with its own ADR when a real-time
-feature needs it.
+There is no Mercure hub: no feature is in real time.
 
 ## Consequences
 
@@ -44,4 +42,4 @@ feature needs it.
   data.
 - The CI builds both images (`api-docker` job). It runs the quality checks and
   the tests with `setup-php` and a PostGIS service, not with Compose.
-- The production deployment (migrations, secrets, hosting) is not decided yet.
+- Production runs the `app_prod` image on Kubernetes (ADR 0016).

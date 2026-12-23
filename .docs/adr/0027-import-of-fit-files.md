@@ -1,6 +1,5 @@
 # 0027. Import of FIT files
 
-- Status: Accepted (amends 0020 and 0021), amended by 0028
 - Date: 2026-12-22
 
 ## Context
@@ -25,7 +24,7 @@ the sessions of the phone: best speeds, sending, rankings.
   file that isn't an activity, such as a planned route, has no session.
 - **One file at a time, with a pause between two**, so that the app still answers.
 - At most 50 MB for a file, and 100,000 points for a session, the limit of the API
-  (ADR 0022).
+  (ADR 0020).
 
 ### The points and the best speeds
 
@@ -56,14 +55,14 @@ the sessions of the phone: best speeds, sending, rankings.
 - **`source`**, `phone` or `file`, in the upload and in the column of the same name. It
   is `phone` by default, so the apps already installed still work. The sailor reads it
   in their own sessions. The rankings don't give it.
-- **The first version wins** (ADR 0021). After sending, the phone takes the boat type and
+- **The first version wins** (ADR 0020). After sending, the phone takes the boat type and
   the place in the rankings from the answer: another phone can have sent the same file
   before.
 
 ### Trust
 
 - **An import counts in the rankings at once**, like a measurement. The API already
-  trusts the best speeds of the app (ADR 0021).
+  trusts the best speeds of the app (ADR 0020).
 
 ## Alternatives
 
@@ -84,7 +83,6 @@ the sessions of the phone: best speeds, sending, rankings.
   take the session out.
 - An old session can take the first place on the day of its import.
 - The boat type can't be corrected after the import.
-- The history doesn't come back from the API to a new phone (ADR 0021). A file that
+- The history doesn't come back from the API to a new phone (ADR 0020). A file that
   overlaps a session of the former phone can then be imported, and the API has both.
 - The full archive of a Garmin account isn't read: its FIT files are in other archives.
-- The import from Garmin (#9) can reuse the filter, the calculation and `source`.

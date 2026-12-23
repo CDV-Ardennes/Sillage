@@ -16,7 +16,7 @@ use Symfony\Component\ObjectMapper\ObjectMapperInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Saves a session once, whatever the number of times that the phone sends it (ADR 0021).
+ * Saves a session once, whatever the number of times that the phone sends it (ADR 0020).
  *
  * @implements ProcessorInterface<SpeedSessionUpload, SpeedSessionListItem>
  */

@@ -10,7 +10,7 @@ use Doctrine\DBAL\Types\Exception\InvalidType;
 use Jsor\Doctrine\PostGIS\Types\GeographyType;
 
 /**
- * A `geography` column of one geometry type, read and written as a GeoJSON geometry (ADR 0010).
+ * A `geography` column of one geometry type, read and written as a GeoJSON geometry (ADR 0003).
  */
 abstract class GeoJsonType extends GeographyType
 {

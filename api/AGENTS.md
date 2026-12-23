@@ -28,28 +28,26 @@ Key ADRs:
 
 - `0001-api-docker-compose-and-makefile.md`: the Docker and Makefile
   environment.
-- `0002-api-platform-and-doctrine-orm.md`: resources, entities, migrations and
-  where each one goes.
-- `0003-postgresql-with-postgis.md`: the database, the PostGIS extension and
-  the Doctrine schema filter.
-- `0013-api-resources-as-dtos.md`: one DTO per operation, never an entity.
+- `0002-api-platform-and-doctrine-orm.md`: resources (one DTO per operation, never
+  an entity), entities, migrations and where each one goes.
+- `0003-postgresql-with-postgis.md`: the database, the PostGIS columns in Doctrine,
+  GeoJSON in the resources, and the record areas.
 - `0014-authentication-with-coupee.md`: the access tokens of Coupée, and the
   profile of the sailor (`/api/me`).
-- `0010-record-areas-geojson.md`: PostGIS columns in Doctrine, and GeoJSON in
-  the resources.
+- `0020-life-of-a-session.md`: the sessions, from the phone to the API, the storage of
+  their points, and their deletion.
 - `0023-rankings.md`: the rankings, the best speeds in each area (`src/Speed`), and
   the command `app:area-bests:compute`.
 - `0024-admin.md`: the admin (EasyAdmin), its login, and the map of the outlines.
-  `0026-admins-by-email.md`: who can open it.
+  It also says who can open it.
 - `0025-courses.md`: the courses, the definition of a run (`src/Course`), and the command
   `app:course-times:compute`.
 - `0029-clubs.md`: the clubs, the membership (`/api/me/club`), the filter `club` of the rankings, and the
   public address of the logos (`/logos/{id}`).
 - `0028-import-from-garmin.md`: the connection to Garmin and its notifications (`src/Garmin`), and
   the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
-- `0031-deletion-of-a-session.md`: `DELETE /api/speed_sessions/{id}`, which also ignores the activity of Garmin.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
-  There is no database backup for now (`0017-no-database-backup-for-now.md`).
+  There is no database backup for now.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 - `0030-legal-pages.md`: the public legal pages (`templates/legal`), with their texts in the templates.
@@ -118,7 +116,7 @@ default.
 
 - Expose resources with API Platform attributes (`#[ApiResource]`, operations,
   filters, state providers and processors), not with controllers (ADR 0002).
-- Never expose an entity on API Platform (ADR 0013). A resource is a DTO in
+- Never expose an entity on API Platform (ADR 0002). A resource is a DTO in
   `src/ApiResource`, mapped with ObjectMapper: `stateOptions: new
   Options(entityClass: ...)` and `#[Map(source: ...)]`.
 - One DTO serves a single operation. Two operations need two classes, with the
@@ -133,7 +131,7 @@ default.
   gives the profile of the person who sends the request. A response never
   contains the `sub`, the name or the email of a sailor.
 - A sailor only reads their own data: `App\Doctrine\OwnSpeedSessionsExtension` filters the
-  queries of Doctrine, so the session of another one is a `404` (ADR 0021). The
+  queries of Doctrine, so the session of another one is a `404` (ADR 0020). The
   rankings are the exception: they give the nickname, the speed or the time, and the day
   of the others (ADR 0023), with the direction sailed on a course (ADR 0025),
   and the name of the club (ADR 0029).

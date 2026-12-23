@@ -1,5 +1,5 @@
 /**
- * Sends the sessions of the sailor to the API (ADR 0021), and their deletions (ADR 0031), without any action from them:
+ * Sends the sessions of the sailor to the API, and their deletions (ADR 0020), without any action from them:
  * after the stop, at launch, after a login, when the network comes back, and when the app comes back to the screen.
  *
  * The API knows a session by the UUID made on the phone, so sending it again is always safe. So is deleting it again.

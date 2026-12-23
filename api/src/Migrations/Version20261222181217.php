@@ -11,7 +11,7 @@ final class Version20261222181217 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create the speed sessions (ADR 0021, 0022)';
+        return 'Create the speed sessions (ADR 0020)';
     }
 
     public function up(Schema $schema): void

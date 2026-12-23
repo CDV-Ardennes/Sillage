@@ -22,7 +22,7 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
-    # PostGIS columns in Doctrine (ADR 0010).
+    # PostGIS columns in Doctrine (ADR 0003).
     Jsor\Doctrine\PostGIS\Driver\Middleware:
         tags: [doctrine.middleware]
 

@@ -42,7 +42,7 @@ security:
                 client_id: '%env(OIDC_CLIENT_ID)%'
                 client_authentication:
                     client_secret_basic: '%env(OIDC_CLIENT_SECRET)%'
-                # The email gives the access (ADR 0026). AdminUserProvider checks that Coupée has verified it.
+                # The email gives the access (ADR 0024). AdminUserProvider checks that Coupée has verified it.
                 scope: [openid, email]
                 user_identifier_claim: email
                 check_path: /oidc/check

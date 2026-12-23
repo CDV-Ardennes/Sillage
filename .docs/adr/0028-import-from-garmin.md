@@ -1,6 +1,5 @@
 # 0028. Import from Garmin
 
-- Status: Accepted (amends 0016, 0021 and 0027), amended by 0031
 - Date: 2026-12-23
 
 ## Context
@@ -64,8 +63,8 @@ Everything here comes from public sources:
 - They wait in `garmin_activity`, until the sailor imports them or for 90 days after their
   start. An older activity isn't saved on arrival, so a deleted one doesn't come back.
 - **The API makes the id of the session**: a UUID v5 of the sailor and of the id of the
-  activity. The phone saves the session under this id, then sends it as in ADR 0021. The
-  API then deletes the activity, and never offers it again. The phone has nothing to
+  activity. The phone saves the session under this id, then sends it as in ADR 0020. The
+  API then deletes the activity, and doesn't offer it again. The phone has nothing to
   confirm. The namespace in `App\Garmin\NotificationHandler` never changes.
 - **The phone computes** the filter and the best speeds, as for a file (ADR 0027). It also
   hides the activities that overlap one of its sessions.
@@ -107,9 +106,9 @@ them.
   deleted by hand.
 - Whoever has the secret of the URL can send false activities. To change it: the secret of
   GitHub, a deployment, then the portal of Garmin.
-- The API trusts the points of Garmin, as it trusts those of the app (ADR 0021).
+- The API trusts the points of Garmin, as it trusts those of the app (ADR 0020).
 - Disconnecting deletes the activities that aren't imported. The sessions stay.
 - An activity that overlaps a session of a former phone is offered on the new one, because
-  the history doesn't come back from the API (ADR 0021).
+  the history doesn't come back from the API (ADR 0020).
 - The redirect URL and the URL of the notifications are set by hand in the portal.
 - No new native code: the testers keep their APK.

@@ -11,7 +11,7 @@ use App\State\DeleteSpeedSessionProcessor;
 
 /**
  * Deletes a session of the sailor with its points and its results, and ignores the activity of Garmin with the same id
- * (ADR 0031). 404 when there is neither, and for those of another sailor.
+ * (ADR 0020). 404 when there is neither, and for those of another sailor.
  */
 #[ApiResource(shortName: 'SpeedSession', operations: [
     new Delete(

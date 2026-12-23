@@ -40,15 +40,15 @@ Built today:
 - Speed over ground during a session, in knots with one decimal (#1, ADR 0005).
 - Best average speed over 100 m, 500 m, 1000 m and 1 NM, with the 100 m one shown during the session (#2, ADR 0007). The result and the history show the four.
 - Boat type asked at each start, stop confirmation, result of the session, and history kept on the phone (#5, ADR 0020).
-- Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0021).
+- Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0020).
 - Past sessions of a watch imported from FIT files or from the ZIP of Garmin Connect, without network, then sent and ranked like the others (#31, ADR 0027). The file stays on the phone, and the heart rate is never kept.
 - New sessions of a Garmin watch, once the sailor has connected their Garmin account: they pick the ones to import, with a boat type for each (#9, ADR 0028). The API keeps the time, the position and the speed only, and deletes what isn't imported after 90 days.
 - Rankings per boat type and distance, everywhere or in one record area, with the best speed of each sailor (#6, ADR 0023). A sailor can take a session out of them.
-- A session deleted by the sailor, after a confirmation and even without network (#40, ADR 0031). It leaves the phone at once, then the API and the rankings.
-- Record areas on a map, with the position of the user (#3, ADR 0010 to 0012). The areas come from fixtures, and no production API serves them yet.
+- A session deleted by the sailor, after a confirmation and even without network (#40, ADR 0020). It leaves the phone at once, then the API and the rankings.
+- Record areas on a map, with the position of the user (#3, ADR 0003, 0005, 0011). The admins manage the areas (ADR 0024).
 - Courses between two lines, such as the « Classique du Lac »: a session that crosses them is timed, and each course has a ranking per boat type (#27, ADR 0025). The club draws the courses in the admin.
 - Clubs, made by the admins with their place on the map and a logo (#28, ADR 0029). A sailor joins one club at most, without approval, and its page ranks its members only. The club is next to the nickname in the rankings.
-- Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API, such as the current test app.
+- Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API.
 - Public legal pages in French: legal notice, terms of use and privacy policy, with the deletion of the account (#42, ADR 0030). The login and the Profil tab have links to them.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
@@ -59,7 +59,7 @@ Constraints:
 - The interface is in French only, through translation keys, and addresses the user with *vous* (ADR 0004). Code and technical docs are in English.
 - The nickname is the only public identity: the name and the email of a sailor are never shown. The other sailors see it in the rankings, with the club, a speed or a time on a course, and its day. There is no list of the members of a club.
 - The rankings need a login.
-- The location is used only during a session and while the Carte tab is on the screen (ADR 0012), with the "While in use" permission.
+- The location is used only during a session and while the Carte tab is on the screen (ADR 0005), with the "While in use" permission.
 - Boat types and their French labels are listed in #5. Speeds are in knots (`nds`).
 
 Undecided: the role of the web build beyond a secondary target, and how a record area is created and by whom.

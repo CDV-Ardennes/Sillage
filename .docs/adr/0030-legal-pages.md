@@ -1,6 +1,5 @@
 # 0030. Public legal pages
 
-- Status: Accepted (amends 0004)
 - Date: 2026-12-23
 
 ## Context

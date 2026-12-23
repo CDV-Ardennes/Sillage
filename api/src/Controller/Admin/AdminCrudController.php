@@ -16,7 +16,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use function Symfony\Component\Translation\t;
 
 /**
- * The emails that open the admin (ADR 0026). Another email is another person: it is added, not changed.
+ * The emails that open the admin (ADR 0024). Another email is another person: it is added, not changed.
  *
  * @extends BatchDeletionCrudController<Admin>
  */

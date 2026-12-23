@@ -394,7 +394,7 @@ jobs:
       - name: Jest
         run: npm run test:ci
 
-  # Runs the EAS workflow that builds or updates the Android test app (ADR 0009, 0015).
+  # Runs the EAS workflow that builds or updates the Android test app (ADR 0008).
   mobile-publish:
     name: Mobile / Publish on Expo
     if: needs.changes.outputs.mobile == 'true'
@@ -414,7 +414,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [ -z "$EXPO_TOKEN" ]; then
-            echo "::error::The EXPO_TOKEN secret is missing: see .docs/adr/0009-start-publishing-from-github-actions.md"
+            echo "::error::The EXPO_TOKEN secret is missing: see .docs/adr/0008-publish-test-app-with-eas.md"
             exit 1
           fi
 
@@ -427,7 +427,7 @@ jobs:
       - run: npm ci
 
       # Without --ref, the CLI uploads the project: Expo doesn't read the repository.
-      # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0015).
+      # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0008).
       # --wait makes the job fail when the build or the update fails on Expo.
       - name: Run the EAS workflow
         timeout-minutes: 90
@@ -451,7 +451,7 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
           echo "apk-url=$url" >> "$GITHUB_OUTPUT"
 
-  # Expo deletes its APKs after 14 days: the release "preview" keeps the current one (ADR 0018). A separate job, because
+  # Expo deletes its APKs after 14 days: the release "preview" keeps the current one (ADR 0008). A separate job, because
   # its token can write to the repository: it runs no npm package.
   mobile-release:
     name: Mobile / Release the APK on GitHub

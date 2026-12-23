@@ -16,7 +16,7 @@ use function Symfony\Component\Clock\now;
 use function Symfony\Component\String\u;
 
 /**
- * The email of a Coupée account that opens the admin (ADR 0026). The person needs no profile of sailor, and may not have
+ * The email of a Coupée account that opens the admin (ADR 0024). The person needs no profile of sailor, and may not have
  * logged in yet.
  */
 #[ORM\Entity(repositoryClass: AdminRepository::class)]

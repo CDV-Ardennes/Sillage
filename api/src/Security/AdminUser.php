@@ -7,7 +7,7 @@ namespace App\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * A person who logged in to the admin with Coupée (ADR 0026). Without the access, they see the refusal page. When the
+ * A person who logged in to the admin with Coupée (ADR 0024). Without the access, they see the refusal page. When the
  * access changes, the roles change too, and Symfony ends the session.
  */
 final readonly class AdminUser implements UserInterface

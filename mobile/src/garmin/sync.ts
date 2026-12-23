@@ -119,7 +119,7 @@ export async function setIgnored(id: string, isIgnored: boolean): Promise<void> 
 }
 
 /**
- * The API has just deleted the session with this id (ADR 0031). What the app knows of its activity is too old, and so is
+ * The API has just deleted the session with this id (ADR 0020). What the app knows of its activity is too old, and so is
  * the reading in progress: read Garmin again after it.
  */
 export function forgetActivity(id: string): void {

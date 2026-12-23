@@ -9,7 +9,7 @@ use App\Tests\Support\AdminTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/** The section of the admin that gives the access (ADR 0026). */
+/** The section of the admin that gives the access (ADR 0024). */
 #[CoversNothing]
 final class AdminAdminTest extends AdminTestCase
 {

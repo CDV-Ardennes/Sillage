@@ -31,7 +31,7 @@ const MIGRATIONS: readonly string[] = [
     PRIMARY KEY (session_id, timestamp)
   ) WITHOUT ROWID;
   `,
-  // Null: the API doesn't have the session yet (ADR 0021).
+  // Null: the API doesn't have the session yet (ADR 0020).
   'ALTER TABLE speed_session ADD COLUMN uploaded_at INTEGER',
   // 0: the sailor took the session out of the rankings (ADR 0023).
   'ALTER TABLE speed_session ADD COLUMN ranked INTEGER NOT NULL DEFAULT 1',
@@ -53,7 +53,7 @@ const MIGRATIONS: readonly string[] = [
   `,
   // Model of the watch, for the sessions of Garmin (ADR 0028).
   'ALTER TABLE speed_session ADD COLUMN device TEXT',
-  // The deletions that the API doesn't know yet (ADR 0031).
+  // The deletions that the API doesn't know yet (ADR 0020).
   `
   CREATE TABLE deleted_session (
     id TEXT NOT NULL PRIMARY KEY,

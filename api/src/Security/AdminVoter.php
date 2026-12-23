@@ -10,7 +10,7 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * Admins can't remove their own access, so that there is always an admin left (ADR 0026).
+ * Admins can't remove their own access, so that there is always an admin left (ADR 0024).
  *
  * @extends Voter<string, Admin>
  */

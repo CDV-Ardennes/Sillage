@@ -13,7 +13,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-/** The first admin gets the access with this command. The admins then give it to the others in the admin (ADR 0026). */
+/** The first admin gets the access with this command. The admins then give it to the others in the admin (ADR 0024). */
 #[AsCommand('app:admin:grant', 'Give an email the access to the admin')]
 final readonly class GrantAdminCommand
 {

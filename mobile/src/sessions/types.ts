@@ -30,7 +30,7 @@ export type SavedSession = NewSession &
   SessionOrigin & {
     /** UUID made on the phone: v7 for a measurement, v5 for an import. It becomes the id on the API. */
     id: string;
-    /** The API has the session (ADR 0021). */
+    /** The API has the session (ADR 0020). */
     isUploaded: boolean;
     /** False: the sailor took it out of the rankings (ADR 0023). */
     isRanked: boolean;
