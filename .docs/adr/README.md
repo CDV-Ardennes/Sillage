@@ -1,9 +1,8 @@
 # Architecture Decision Records
 
-Each file records one decision: its context, the decision, and its consequences.
-An accepted ADR is not edited. To change a decision, write a new ADR that
-supersedes the old one, and set the status of the old one to
-`Superseded by NNNN`.
+Each file is a snapshot of one choice as it stands today: its context, the
+decision, and its consequences. When the choice changes, edit its file: git has
+the history. `AGENTS.md`, at the root, has the rules.
 
 ## Index
 
@@ -43,14 +42,14 @@ supersedes the old one, and set the status of the old one to
 
 ## Format
 
-File name: `NNNN-kebab-case-title.md`, numbered in sequence. Add the new ADR to
-the index above.
+File name: `NNNN-kebab-case-title.md`, numbered in sequence. A number is never
+reused. Add the new ADR to the index above.
 
 ```markdown
 # NNNN. Title
 
-- Status: Proposed | Accepted | Deprecated | Superseded by NNNN
-- Date: YYYY-MM-DD
+- Status: Accepted
+- Date: YYYY-MM-DD, of the last change of the decision
 
 ## Context
 

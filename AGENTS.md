@@ -29,10 +29,14 @@ CI: `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests, wi
 
 ### Architecture Decision Records: `.docs/adr/`
 
-- Read existing ADRs before making architectural choices; follow accepted decisions, don't silently contradict them.
-- Record any significant decision (new dependency, data model shape, auth, sync strategy, API contract, infra…) as a new ADR.
-- `.docs/adr/README.md` indexes the ADRs and gives their format. Add every new ADR to the index.
-- Never rewrite an accepted ADR's decision. Supersede it with a new one and update the old one's status.
+We are a very small team. An ADR is a snapshot of a choice as it stands today, not a log of how we got there: git has the history. The ADRs are the base of the project, and they can change from time to time.
+
+- Read the ADRs that apply before making an architectural choice, and follow them. When the code or a task disagrees with an ADR, say so: don't silently follow either one.
+- **When a choice changes, edit its ADR** in the same change as the code. Rewrite what is no longer true, and remove what no longer matters. Don't write a second ADR that amends or supersedes the first one.
+- **Only the user changes a choice.** Ask before you change what an ADR decides, and say in the pull request which decision changed and why. A correction that doesn't change the decision (an outdated fact, a clearer sentence) needs no question.
+- Write a new ADR only for a significant choice about a subject that no ADR covers (new dependency, data model shape, auth, sync strategy, API contract, infra…). Otherwise, complete the existing one.
+- Delete an ADR whose subject is gone, and merge two ADRs that cover the same one. Update the index and the references in the code and the docs (`git grep "ADR 00NN"`). Never reuse a number.
+- Keep them short: the choice, why, and what it implies. `.docs/adr/README.md` has the index and the format.
 
 ### Data model: `.docs/mpd.mermaid`
 
