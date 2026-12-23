@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Doctrine\GeoJsonLineStringType;
+use App\Doctrine\GeoJsonMultiLineStringType;
 use App\Repository\CourseRepository;
 use App\Validator\CourseLines;
 use Doctrine\ORM\Mapping as ORM;
@@ -12,7 +12,7 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV7;
 use Symfony\Component\Validator\Constraints as Assert;
 
-/** Two lines on the water, between which the sessions are timed (ADR 0025). */
+/** Lines on the water, which the sessions cross in order and between which they are timed (ADR 0025). */
 #[ORM\Entity(repositoryClass: CourseRepository::class)]
 class Course
 {
@@ -25,37 +25,39 @@ class Course
     #[Assert\Length(max: 255)]
     public private(set) string $name;
 
-    /** @var array{type: 'LineString', coordinates: list<array{float, float}>} GeoJSON line of two points, longitude first */
-    #[ORM\Column(type: GeoJsonLineStringType::NAME)]
-    public private(set) array $startLine;
-
-    /** @var array{type: 'LineString', coordinates: list<array{float, float}>} */
-    #[ORM\Column(type: GeoJsonLineStringType::NAME)]
-    public private(set) array $finishLine;
+    /**
+     * The start line, the intermediate lines in order, then the finish line. Each one has two points, longitude first.
+     *
+     * @var array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>}
+     */
+    #[ORM\Column(type: GeoJsonMultiLineStringType::NAME)]
+    #[CourseLines]
+    public private(set) array $lines;
 
     #[ORM\Column(length: 16)]
     public private(set) CourseDirection $direction;
 
-    /**
-     * The start line, then the finish line. The admin draws them together.
-     *
-     * @var list<array{type: 'LineString', coordinates: list<array{float, float}>}>
-     */
-    #[CourseLines]
-    public array $lines {
-        get => [$this->startLine, $this->finishLine];
+    /** @var array{type: 'LineString', coordinates: list<array{float, float}>} */
+    public array $startLine {
+        get => self::toLine($this->lines['coordinates'][0]);
     }
 
-    /**
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $startLine
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $finishLine
-     */
-    public function __construct(string $name, array $startLine, array $finishLine, CourseDirection $direction)
+    /** @var array{type: 'LineString', coordinates: list<array{float, float}>} */
+    public array $finishLine {
+        get => self::toLine($this->lines['coordinates'][\count($this->lines['coordinates']) - 1]);
+    }
+
+    /** @var list<array{type: 'LineString', coordinates: list<array{float, float}>}> */
+    public array $intermediateLines {
+        get => array_map(self::toLine(...), \array_slice($this->lines['coordinates'], offset: 1, length: -1));
+    }
+
+    /** @param array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} $lines */
+    public function __construct(string $name, array $lines, CourseDirection $direction)
     {
         $this->id = new UuidV7();
         $this->name = $name;
-        $this->startLine = $startLine;
-        $this->finishLine = $finishLine;
+        $this->lines = $lines;
         $this->direction = $direction;
     }
 
@@ -67,18 +69,26 @@ class Course
     /**
      * The times of the sessions must then be computed again (App\Course\CourseWriter).
      *
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $startLine
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $finishLine
+     * @param array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} $lines
      */
-    public function moveLines(array $startLine, array $finishLine): void
+    public function moveLines(array $lines): void
     {
-        $this->startLine = $startLine;
-        $this->finishLine = $finishLine;
+        $this->lines = $lines;
     }
 
     /** The times of the sessions must then be computed again (App\Course\CourseWriter). */
     public function changeDirection(CourseDirection $direction): void
     {
         $this->direction = $direction;
+    }
+
+    /**
+     * @param list<array{float, float}> $points
+     *
+     * @return array{type: 'LineString', coordinates: list<array{float, float}>}
+     */
+    private static function toLine(array $points): array
+    {
+        return ['type' => 'LineString', 'coordinates' => $points];
     }
 }

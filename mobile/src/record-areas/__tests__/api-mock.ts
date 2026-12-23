@@ -52,7 +52,45 @@ export const classique: Course = {
       [4.616961, 49.86522],
     ],
   },
+  intermediateLines: [],
   direction: 'any',
+};
+
+/** A one-way course with two intermediate lines: east, then north, then west. */
+export const island: Course = {
+  id: '019b0000-0000-7000-8000-000000000004',
+  name: 'Tour de l’île',
+  startLine: {
+    type: 'LineString',
+    coordinates: [
+      [4.6, 49.86],
+      [4.6, 49.862],
+    ],
+  },
+  intermediateLines: [
+    {
+      type: 'LineString',
+      coordinates: [
+        [4.61, 49.86],
+        [4.61, 49.862],
+      ],
+    },
+    {
+      type: 'LineString',
+      coordinates: [
+        [4.609, 49.87],
+        [4.611, 49.87],
+      ],
+    },
+  ],
+  finishLine: {
+    type: 'LineString',
+    coordinates: [
+      [4.6, 49.869],
+      [4.6, 49.871],
+    ],
+  },
+  direction: 'one_way',
 };
 
 export const vieuxMoulin: Club = {

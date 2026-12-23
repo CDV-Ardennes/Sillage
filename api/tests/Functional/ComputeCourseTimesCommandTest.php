@@ -36,8 +36,8 @@ final class ComputeCourseTimesCommandTest extends CourseTestCase
         $this->upload(['fixes' => self::sailCourse(40)]);
         self::entityManager()
             ->getConnection()
-            ->executeStatement('UPDATE course SET start_line = ST_GeomFromGeoJSON(:line)::geography WHERE id = :id', [
-                'line' => json_encode(self::line(200), \JSON_THROW_ON_ERROR),
+            ->executeStatement('UPDATE course SET lines = ST_GeomFromGeoJSON(:lines)::geography WHERE id = :id', [
+                'lines' => json_encode(self::courseLines(200, 300), \JSON_THROW_ON_ERROR),
                 'id' => $this->courseId,
             ]);
 

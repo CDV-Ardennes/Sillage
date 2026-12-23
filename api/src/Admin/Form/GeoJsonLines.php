@@ -8,9 +8,9 @@ namespace App\Admin\Form;
 final readonly class GeoJsonLines
 {
     /**
-     * The lines of a collection, with their names. Empty when the text isn't a collection of lines only.
+     * The points of each line of a collection. Empty when the text isn't a collection of lines only.
      *
-     * @return list<array{name: string|null, line: array{type: 'LineString', coordinates: list<array{float, float}>}}>
+     * @return list<list<array{float, float}>>
      */
     public static function read(string $text): array
     {
@@ -24,13 +24,10 @@ final readonly class GeoJsonLines
             return [];
         }
 
-        /** @var list<array{properties?: array{name?: string}|null, geometry: array{coordinates: list<array{float, float}>}}> $features */
+        /** @var list<array{geometry: array{coordinates: list<array{float, float}>}}> $features */
         $features = $collection['features'] ?? [];
 
-        return array_map(static fn(array $feature): array => [
-            'name' => $feature['properties']['name'] ?? null,
-            'line' => ['type' => 'LineString', 'coordinates' => $feature['geometry']['coordinates']],
-        ], $features);
+        return array_map(static fn(array $feature): array => $feature['geometry']['coordinates'], $features);
     }
 
     private static function isLineFeature(mixed $feature): bool

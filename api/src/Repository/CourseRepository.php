@@ -22,7 +22,8 @@ final class CourseRepository extends ServiceEntityRepository
     }
 
     /**
-     * The courses whose two lines are crossed by the track of the session.
+     * The courses whose first and last lines are crossed by the track of the session. App\Course\CourseTimeCalculator checks
+     * the other lines.
      *
      * @return list<Course>
      */
@@ -35,8 +36,11 @@ final class CourseRepository extends ServiceEntityRepository
                 <<<'SQL'
                     SELECT course.id
                     FROM speed_session session
-                    JOIN course ON ST_Intersects(course.start_line::geometry, session.track::geometry)
-                        AND ST_Intersects(course.finish_line::geometry, session.track::geometry)
+                    JOIN course ON ST_Intersects(ST_GeometryN(course.lines::geometry, 1), session.track::geometry)
+                        AND ST_Intersects(
+                            ST_GeometryN(course.lines::geometry, ST_NumGeometries(course.lines::geometry)),
+                            session.track::geometry
+                        )
                     WHERE session.id = :session
                     SQL,
                 ['session' => $sessionId->toRfc4122()],
@@ -46,19 +50,25 @@ final class CourseRepository extends ServiceEntityRepository
     }
 
     /**
-     * Whether the two lines cross or touch each other.
+     * Whether two of these lines cross or touch each other.
      *
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $first
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $second
+     * @param array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} $lines
      */
-    public function areCrossing(array $first, array $second): bool
+    public function areCrossing(array $lines): bool
     {
         return true === $this
             ->getEntityManager()
             ->getConnection()
-            ->fetchOne('SELECT ST_Intersects(ST_GeomFromGeoJSON(:first), ST_GeomFromGeoJSON(:second))', [
-                'first' => json_encode($first, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION),
-                'second' => json_encode($second, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION),
-            ]);
+            ->fetchOne(
+                <<<'SQL'
+                    WITH line AS (SELECT path[1] AS position, geom FROM ST_Dump(ST_GeomFromGeoJSON(:lines)))
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM line
+                        JOIN line other ON other.position > line.position AND ST_Intersects(other.geom, line.geom)
+                    )
+                    SQL,
+                ['lines' => json_encode($lines, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION)],
+            );
     }
 }

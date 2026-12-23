@@ -7,6 +7,7 @@ import { MapScreen } from '@/components/map-screen';
 import {
   bairon,
   classique,
+  island,
   collection,
   goulet,
   mockApi,
@@ -135,11 +136,23 @@ describe('MapScreen', () => {
     expect(screen.queryByText('Lac de Bairon')).toBeNull();
     expect(screen.getByText('Classique du Lac')).toBeOnTheScreen();
     expect(screen.getByText('Sens libre')).toBeOnTheScreen();
+    expect(screen.queryByText('Départ, Arrivée')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Voir les records' }));
     expect(onShowRecords).toHaveBeenCalledWith({ course: classique.id });
 
     await press(bairon.id);
     expect(screen.queryByText('Classique du Lac')).toBeNull();
+  });
+
+  it('gives the order of the lines of a course that has intermediate ones', async () => {
+    mockApi(collection(bairon), 200, { payload: collection(island) });
+    await render(<Screen />);
+    await screen.findByText(HINT);
+
+    await press(island.id, 'courses');
+
+    expect(screen.getByText('Sens unique')).toBeOnTheScreen();
+    expect(screen.getByText('Départ, 1, 2, Arrivée')).toBeOnTheScreen();
   });
 
   it('shows the clubs, and opens the page of the one that is tapped', async () => {

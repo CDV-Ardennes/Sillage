@@ -8,28 +8,25 @@ use App\Course\CourseTime;
 use App\Course\CourseTimeCalculator;
 use App\Course\Crossing;
 use App\Course\Line;
-use App\Entity\Course;
+use App\Course\Route;
+use App\Course\Run;
+use App\Course\RunTracker;
 use App\Entity\CourseDirection;
 use App\Entity\SailedDirection;
+use App\Tests\Support\CourseRunTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
-/**
- * The start line is at x = 0 and the finish line at x = 10, both from y = -1 to y = 1. A point is
- * [seconds, x, y], and y is 0 when it is missing.
- */
+/** The start line is at x = 0 and the finish line at x = 10. */
 #[CoversClass(CourseTimeCalculator::class)]
 #[CoversClass(CourseTime::class)]
 #[CoversClass(Crossing::class)]
 #[CoversClass(Line::class)]
-final class CourseTimeCalculatorTest extends TestCase
+#[CoversClass(Route::class)]
+#[CoversClass(Run::class)]
+#[CoversClass(RunTracker::class)]
+final class CourseTimeCalculatorTest extends CourseRunTestCase
 {
-    private const float LONGITUDE = 4.6;
-    private const float LATITUDE = 49.87;
-    /** In degrees. */
-    private const float UNIT = 0.001;
-
     /**
      * @param list<array{0: float|int, 1: float|int, 2?: float|int}> $points
      * @param array{int, SailedDirection}|null $expected
@@ -43,10 +40,12 @@ final class CourseTimeCalculatorTest extends TestCase
     {
         $time = new CourseTimeCalculator()->calculate(
             array_map(self::fix(...), $points),
-            new Course('Course', self::line(0), self::line(10), $direction),
+            self::course($direction, 0, 10),
         );
 
         static::assertSame($expected, null === $time ? null : [$time->time, $time->direction]);
+        // Without intermediate lines, only the turn of a round trip has a split time.
+        static::assertCount(null !== $time && CourseDirection::RoundTrip === $direction ? 1 : 0, $time->splits ?? []);
     }
 
     /** @return iterable<string, array{CourseDirection, list<array{0: float|int, 1: float|int, 2?: float|int}>, array{int, SailedDirection}|null}> */
@@ -198,36 +197,6 @@ final class CourseTimeCalculatorTest extends TestCase
             CourseDirection::Any,
             [[0, 15], [10, -5]],
             [5_000, SailedDirection::FinishToStart],
-        ];
-    }
-
-    /**
-     * @param array{0: float|int, 1: float|int, 2?: float|int} $point
-     *
-     * @return array{time: int, latitude: float, longitude: float, speed: float, accuracy: float|null}
-     */
-    private static function fix(array $point): array
-    {
-        return [
-            'time' => 1_766_300_000_000 + (int) round($point[0] * 1000),
-            'latitude' => self::LATITUDE + (($point[2] ?? 0) * self::UNIT),
-            'longitude' => self::LONGITUDE + ($point[1] * self::UNIT),
-            'speed' => 5.0,
-            'accuracy' => null,
-        ];
-    }
-
-    /** @return array{type: 'LineString', coordinates: list<array{float, float}>} */
-    private static function line(int $x): array
-    {
-        $longitude = self::LONGITUDE + ($x * self::UNIT);
-
-        return [
-            'type' => 'LineString',
-            'coordinates' => [
-                [$longitude, self::LATITUDE - self::UNIT],
-                [$longitude, self::LATITUDE + self::UNIT],
-            ],
         ];
     }
 }

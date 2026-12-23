@@ -48,7 +48,7 @@ Built today:
 - Rankings per boat type and distance, everywhere or in one record area, with the best speed of each sailor (#6, ADR 0023). A sailor can take a session out of them.
 - A session deleted by the sailor, after a confirmation and even without network (#40, ADR 0020). It leaves the phone at once, then the API and the rankings.
 - Record areas on a map, with the position of the user (#3, ADR 0003, 0005, 0011). The admins manage the areas (ADR 0024).
-- Courses between two lines, such as the « Classique du Lac »: a session that crosses them is timed, and each course has a ranking per boat type (#27, ADR 0025). The club draws the courses in the admin.
+- Courses between a start line and a finish line, such as the « Classique du Lac », with up to 10 numbered lines on the way (#27, #35, ADR 0025). A session that crosses them in order is timed, and each course has a ranking per boat type. The split times are only for the sailor. The club draws the courses in the admin.
 - Clubs, made by the admins with their place on the map and a logo (#28, ADR 0029). A sailor joins one club at most, without approval, and its page ranks its members only. The club is next to the nickname in the rankings.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API.
 - Public legal pages in French: legal notice, terms of use and privacy policy, with the deletion of the account (#42, ADR 0030). The login and the Profil tab have links to them.

@@ -53,10 +53,13 @@ final class AdminBatchDeletionTest extends AdminTestCase
 
     public function testDeletingSeveralCoursesKeepsTheSessions(): void
     {
-        $line = ['type' => 'LineString', 'coordinates' => [[5, 49], [5, 50]]];
+        $lines = [
+            'type' => 'MultiLineString',
+            'coordinates' => [[[5.0, 49.0], [5.0, 50.0]], [[6.0, 49.0], [6.0, 50.0]]],
+        ];
         $courses = [
-            new Course('Tour 1', $line, $line, CourseDirection::Any),
-            new Course('Tour 2', $line, $line, CourseDirection::Any),
+            new Course('Tour 1', $lines, CourseDirection::Any),
+            new Course('Tour 2', $lines, CourseDirection::Any),
         ];
         $this->save(...$courses);
         $list = $this->client->request('GET', '/admin/parcours');

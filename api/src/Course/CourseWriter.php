@@ -20,9 +20,7 @@ final readonly class CourseWriter
         // Empty for a new course.
         $saved = $this->entityManager->getUnitOfWork()->getOriginalEntityData($course);
         $isOnlyRenamed =
-            ($saved['startLine'] ?? null) === $course->startLine
-            && ($saved['finishLine'] ?? null) === $course->finishLine
-            && ($saved['direction'] ?? null) === $course->direction;
+            ($saved['lines'] ?? null) === $course->lines && ($saved['direction'] ?? null) === $course->direction;
 
         $this->entityManager->wrapInTransaction(function () use ($course, $isOnlyRenamed): void {
             $this->entityManager->persist($course);

@@ -101,9 +101,7 @@ final class CourseCrudController extends BatchDeletionCrudController
     #[\Override]
     public function createEntity(string $entityFqcn): Course
     {
-        $empty = ['type' => 'LineString', 'coordinates' => []];
-
-        return new Course('', $empty, $empty, CourseDirection::Any);
+        return new Course('', ['type' => 'MultiLineString', 'coordinates' => []], CourseDirection::Any);
     }
 
     #[\Override]

@@ -8,7 +8,12 @@
 
 {% block course_lines_widget %}
     {% set editor = 'course_lines' %}
-    {% set labels = {start: 'admin.course_lines.start'|trans, finish: 'admin.course_lines.finish'|trans} %}
+    {% set labels = {
+        start: 'admin.course_lines.start'|trans,
+        finish: 'admin.course_lines.finish'|trans,
+        add: 'admin.course_lines.add'|trans,
+        cancel: 'admin.course_lines.cancel'|trans,
+    } %}
     {{ block('map_editor') }}
 {% endblock %}
 
@@ -34,6 +39,10 @@
         <div class="map-editor-tools" data-map-editor-tools hidden>
             <p class="form-help">{{ ('admin.' ~ editor ~ '.help')|trans }}</p>
             <div class="map-editor-map" data-map-editor-map></div>
+            {% if labels.add is defined %}
+                <button class="btn btn-secondary" type="button" data-map-editor-add disabled>{{ labels.add }}</button>
+                <button class="btn btn-secondary" type="button" data-map-editor-remove disabled>{{ ('admin.' ~ editor ~ '.remove')|trans }}</button>
+            {% endif %}
             <button class="btn btn-secondary" type="button" data-map-editor-redraw>{{ 'admin.map.redraw'|trans }}</button>
         </div>
         <p class="map-editor-message" data-map-editor-message role="status"></p>

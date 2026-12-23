@@ -27,22 +27,26 @@ final class CourseLinesValidator extends ConstraintValidator
             throw new UnexpectedValueException($value, 'array');
         }
 
-        /** @var array{array{type: 'LineString', coordinates: list<array{float, float}>}, array{type: 'LineString', coordinates: list<array{float, float}>}} $value App\Entity\Course gives this shape */
-        $error = $this->findError($value[0], $value[1]);
+        /** @var array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} $value App\Entity\Course gives this shape */
+        $error = $this->findError($value);
         if (null !== $error) {
             $this->context->buildViolation($error[0])->setCode($error[1])->addViolation();
         }
     }
 
     /**
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $start
-     * @param array{type: 'LineString', coordinates: list<array{float, float}>} $finish
+     * @param array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} $lines
      *
      * @return array{string, string}|null the message and the code
      */
-    private function findError(array $start, array $finish): ?array
+    private function findError(array $lines): ?array
     {
-        foreach ([$start['coordinates'], $finish['coordinates']] as $points) {
+        // With the start line and the finish line.
+        if (\count($lines['coordinates']) > (CourseLines::MAX_INTERMEDIATE_LINES + 2)) {
+            return [CourseLines::COUNT_MESSAGE, CourseLines::COUNT_ERROR];
+        }
+
+        foreach ($lines['coordinates'] as $points) {
             if (2 !== \count($points) || $points[0] === $points[1]) {
                 return [CourseLines::POINTS_MESSAGE, CourseLines::POINTS_ERROR];
             }
@@ -53,9 +57,7 @@ final class CourseLinesValidator extends ConstraintValidator
         }
 
         return (
-            $this->courses->areCrossing($start, $finish)
-                ? [CourseLines::CROSSING_MESSAGE, CourseLines::CROSSING_ERROR]
-                : null
+            $this->courses->areCrossing($lines) ? [CourseLines::CROSSING_MESSAGE, CourseLines::CROSSING_ERROR] : null
         );
     }
 }

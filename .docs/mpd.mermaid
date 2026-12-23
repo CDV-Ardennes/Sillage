@@ -58,8 +58,7 @@ erDiagram
     course {
         uuid id PK
         varchar(255) name
-        geography(LineString,4326) start_line "two points"
-        geography(LineString,4326) finish_line "two points"
+        geography(MultiLineString,4326) lines "in order: start, up to 10 intermediate lines, finish; two points each"
         varchar(16) direction "one_way, any, round_trip"
     }
     speed_session_course_time {
@@ -67,6 +66,7 @@ erDiagram
         uuid course_id PK, FK
         integer time_ms "nullable, null without a valid run"
         varchar(16) direction "nullable, start_to_finish or finish_to_start"
+        jsonb splits "milliseconds since the start at each line between the first and the last, in the order sailed"
     }
     garmin_connection {
         uuid id PK

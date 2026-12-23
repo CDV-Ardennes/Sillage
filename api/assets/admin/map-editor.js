@@ -57,17 +57,24 @@ function positionsOf(coordinates) {
 /**
  * - createMode: gives the mode of Terra Draw that draws a shape
  * - count: the number of shapes
+ * - maxCount: with the buttons to add and to remove, how many shapes there can be. The new ones go before the last one
  * - midpoints: whether points can be added to a shape, or removed
  * - draggable: whether a shape moves as a whole
  * - read: gives the geometries of a text, or null when they aren't there
  * - write: gives the text of the geometries
  * - onChange: receives the map and the geometries drawn, each time they change
  */
-export function startEditor(root, { createMode, count, midpoints, draggable = false, read, write, onChange = () => {} }) {
+export function startEditor(
+    root,
+    { createMode, count, maxCount = count, midpoints, draggable = false, read, write, onChange = () => {} },
+) {
     const labels = JSON.parse(root.dataset.labels);
     const textarea = root.querySelector('textarea');
     const tools = root.querySelector('[data-map-editor-tools]');
     const message = root.querySelector('[data-map-editor-message]');
+    // Only when the number of shapes can change.
+    const addButton = root.querySelector('[data-map-editor-add]');
+    const removeButton = root.querySelector('[data-map-editor-remove]');
 
     tools.hidden = false;
     let map;
@@ -129,6 +136,9 @@ export function startEditor(root, { createMode, count, midpoints, draggable = fa
 
     // The identifiers of the finished shapes, in the order of the text.
     let ids = [];
+    let selectedId = null;
+    // The user draws one more shape.
+    let isAdding = false;
     // What the map shows, as text, to tell a change of the user from the other events of Terra Draw.
     let shown = '';
     // Terra Draw also sends events for the changes of this script, with the former shapes.
@@ -143,15 +153,45 @@ export function startEditor(root, { createMode, count, midpoints, draggable = fa
         draw.selectFeature(id);
     }
 
+    function updateButtons() {
+        if (addButton === null || removeButton === null) {
+            return;
+        }
+
+        const index = ids.indexOf(selectedId);
+        addButton.textContent = isAdding ? labels.cancel : labels.add;
+        addButton.disabled = !isAdding && (ids.length < count || ids.length >= maxCount);
+        removeButton.disabled = index <= 0 || index === ids.length - 1;
+    }
+
+    /** Draws one more shape, or gives up. */
+    function toggleAddition() {
+        isAdding = !isAdding;
+        // Terra Draw removes a shape that isn't finished when the mode changes.
+        draw.setMode(isAdding ? mode.mode : 'select');
+        updateButtons();
+    }
+
+    function removeSelected() {
+        const id = selectedId;
+        draw.deselectFeature(id);
+        ids = ids.filter((other) => other !== id);
+        draw.removeFeatures([id]);
+        updateButtons();
+    }
+
     function clear() {
         isLoading = true;
         ids = [];
+        selectedId = null;
+        isAdding = false;
         shown = '';
         draw.clear();
         draw.setMode(mode.mode);
         message.textContent = '';
         isLoading = false;
         onChange(map, [], labels);
+        updateButtons();
     }
 
     function showText() {
@@ -200,7 +240,7 @@ export function startEditor(root, { createMode, count, midpoints, draggable = fa
 
         const drawn = geometries();
         onChange(map, drawn, labels);
-        const text = drawn.length === count ? write(drawn) : '';
+        const text = drawn.length >= count ? write(drawn) : '';
         if (draw.getMode() !== 'select' || text === '' || text === shown) {
             return;
         }
@@ -214,14 +254,26 @@ export function startEditor(root, { createMode, count, midpoints, draggable = fa
         draw.start();
         draw.on('finish', (id, { action }) => {
             if (action === 'draw') {
-                ids.push(id);
-                if (ids.length === count) {
+                ids.splice(isAdding ? -1 : ids.length, 0, id);
+                isAdding = false;
+                if (ids.length >= count) {
                     edit(id);
                 }
+                updateButtons();
             }
             writeText();
         });
         draw.on('change', writeText);
+        draw.on('select', (id) => {
+            selectedId = id;
+            updateButtons();
+        });
+        draw.on('deselect', () => {
+            selectedId = null;
+            updateButtons();
+        });
+        addButton?.addEventListener('click', toggleAddition);
+        removeButton?.addEventListener('click', removeSelected);
         showText();
 
         textarea.addEventListener('input', () => {

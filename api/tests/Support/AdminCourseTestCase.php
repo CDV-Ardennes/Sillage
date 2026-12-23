@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Entity\Course;
+use App\Entity\SpeedSessionCourseTime;
+use App\Repository\SpeedSessionCourseTimeRepository;
 
 /** Fills the form of a course. */
 abstract class AdminCourseTestCase extends AdminTestCase
@@ -16,6 +18,18 @@ abstract class AdminCourseTestCase extends AdminTestCase
         return self::entityManager()->getRepository(Course::class)->findOneBy(['name' => $name]);
     }
 
+    /** The time of the only session. */
+    protected function courseTime(string $name): SpeedSessionCourseTime
+    {
+        $course = self::course($name);
+        $courseTimes = static::getContainer()->get(SpeedSessionCourseTimeRepository::class);
+        static::assertInstanceOf(SpeedSessionCourseTimeRepository::class, $courseTimes);
+        $rows = $courseTimes->findBy(['course' => $course]);
+        static::assertCount(1, $rows);
+
+        return $rows[0];
+    }
+
     /** The value of a choice in the form, from its label. */
     protected function choice(string $label): string
     {
@@ -25,7 +39,7 @@ abstract class AdminCourseTestCase extends AdminTestCase
             ->attr('value');
     }
 
-    /** Two lines from the south to the north, at these distances from the west side. */
+    /** Lines from the south to the north, at these distances from the west side. */
     protected static function lines(int ...$meters): string
     {
         return json_encode(

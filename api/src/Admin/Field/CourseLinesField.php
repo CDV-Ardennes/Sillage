@@ -10,7 +10,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\FieldTrait;
 use Symfony\Contracts\Translation\TranslatableInterface;
 
 /**
- * The two lines of a course, drawn on a map or pasted as GeoJSON (ADR 0025). For the forms only.
+ * The lines of a course, drawn on a map or pasted as GeoJSON (ADR 0025). For the forms only.
  *
  * The CRUD controller must add the entry "admin-course-lines" to its assets: the forms of EasyAdmin 5.12 don't render the
  * AssetMapper entries of a field.

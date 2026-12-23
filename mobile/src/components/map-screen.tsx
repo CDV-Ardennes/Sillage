@@ -8,7 +8,7 @@ import { fetchClubs, toClubFeatures } from '@/clubs/clubs';
 import { FieldButton } from '@/components/field-button';
 import { INITIAL_VIEW, MAP_STYLE_URL } from '@/constants/map';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
-import { fetchCourses, toCourseFeatures } from '@/courses/courses';
+import { fetchCourses, lineNamesOf, toCourseFeatures } from '@/courses/courses';
 import { useCollection } from '@/hooks/use-collection';
 import { useIsAppVisible } from '@/hooks/use-is-app-visible';
 import { useLocationPermission } from '@/hooks/use-location-permission';
@@ -23,12 +23,14 @@ type BandProps = {
   /** The name of an area, of a course or of a club, larger than a message. */
   name?: string;
   text?: string;
+  /** Under the text: the lines of a course, in order. */
+  detail?: string;
   action?: { label: string; onPress: () => void };
 };
 
 /** The white block under the map. It is always there, so that the map doesn't move. */
-function Band({ name, text, action }: BandProps) {
-  const announcement = [name, text].filter((part) => part !== undefined).join(', ');
+function Band({ name, text, detail, action }: BandProps) {
+  const announcement = [name, text, detail].filter((part) => part !== undefined).join(', ');
 
   // iOS has no live regions.
   useEffect(() => {
@@ -42,6 +44,7 @@ function Band({ name, text, action }: BandProps) {
       <View accessibilityLiveRegion="polite">
         {name !== undefined && <Text style={styles.name}>{name}</Text>}
         {text !== undefined && <Text style={styles.message}>{text}</Text>}
+        {detail !== undefined && <Text style={styles.message}>{detail}</Text>}
       </View>
       {action !== undefined && <FieldButton {...action} />}
     </View>
@@ -73,6 +76,7 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
     setBounds(boundsOf(areas.items));
   }
 
+  const lineNames = { start: t('courses.start'), finish: t('courses.finish') };
   const areaId = selection?.kind === 'area' ? selection.id : null;
   const courseId = selection?.kind === 'course' ? selection.id : null;
   const clubId = selection?.kind === 'club' ? selection.id : null;
@@ -106,6 +110,10 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
       return {
         name: course.name,
         text: t(`courses.directions.${course.direction}`),
+        // Without intermediate lines, there is no order to know.
+        ...(course.intermediateLines.length > 0 && {
+          detail: lineNamesOf(course, lineNames).join(', '),
+        }),
         action: { label, onPress: () => onShowRecords({ course: course.id }) },
       };
     }
@@ -183,10 +191,7 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
         {/* After the areas: a touch goes to the highest layer, so a line wins over the area under it. */}
         <GeoJSONSource
           id="courses"
-          data={toCourseFeatures(courses.items, {
-            start: t('courses.start'),
-            finish: t('courses.finish'),
-          })}
+          data={toCourseFeatures(courses.items, lineNames)}
           onPress={(event) => {
             event.stopPropagation();
             select('course', event.nativeEvent.features[0]?.properties?.id);
@@ -197,7 +202,12 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
             filter={['==', ['get', 'kind'], 'line']}
             paint={{
               'line-color': Colors.ink,
-              'line-width': ['case', ['==', ['get', 'id'], courseId ?? ''], 8, 4],
+              // The start and the finish stand out: an intermediate line is half as wide.
+              'line-width': [
+                '*',
+                ['case', ['==', ['get', 'id'], courseId ?? ''], 2, 1],
+                ['case', ['get', 'isIntermediate'], 2, 4],
+              ],
             }}
           />
           <Layer
@@ -207,7 +217,7 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
             layout={{
               'text-font': MAP_FONT,
               'text-field': '▲',
-              'text-size': 28,
+              'text-size': ['case', ['get', 'isIntermediate'], 20, 28],
               'text-rotate': ['get', 'bearing'],
               'text-rotation-alignment': 'map',
               'text-anchor': 'bottom',
@@ -223,7 +233,7 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
             layout={{
               'text-font': MAP_FONT,
               'text-field': ['get', 'name'],
-              'text-size': 16,
+              'text-size': ['case', ['get', 'isIntermediate'], 14, 16],
               'text-anchor': 'bottom',
               'text-offset': [0, -0.4],
             }}

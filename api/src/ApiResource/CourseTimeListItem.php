@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\ApiResource;
 
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use App\Entity\SailedDirection;
@@ -24,6 +25,7 @@ use Symfony\Component\Uid\Uuid;
 ])]
 final readonly class CourseTimeListItem
 {
+    // @mago-expect lint:excessive-parameter-list - One parameter per field of the resource.
     public function __construct(
         public Uuid $sessionId,
         public Uuid $courseId,
@@ -31,5 +33,11 @@ final readonly class CourseTimeListItem
         /** In milliseconds. */
         public int $time,
         public SailedDirection $direction,
+        /** @var list<CourseSplit> */
+        #[ApiProperty(
+            description: 'The time at each line between the first one and the last one, in the order sailed.',
+            genId: false,
+        )]
+        public array $splits,
     ) {}
 }

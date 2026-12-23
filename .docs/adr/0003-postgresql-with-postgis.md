@@ -28,7 +28,7 @@ GeoJSON.
   SRID of a column back from the database, so `doctrine:schema:validate` works. Its
   middleware is registered in `config/services.yaml`.
 - **Types**: `App\Doctrine\GeoJsonType`, with one class for each geometry (`Point`,
-  `LineString`, `Polygon`), on top of the `geography` type of the library. PostGIS converts
+  `LineString`, `MultiLineString`, `Polygon`), on top of the `geography` type of the library. PostGIS converts
   the column with `ST_AsGeoJSON` and `ST_GeomFromGeoJSON`. The PHP value is the array of a
   GeoJSON geometry.
 - **No spatial index.** An upload compares one session, found by its key, with a few areas and

@@ -22,7 +22,7 @@ the history. `AGENTS.md`, at the root, has the rules.
 | 0020 | [Life of a session: phone, API, deletion](0020-life-of-a-session.md) |
 | 0023 | [Rankings](0023-rankings.md) |
 | 0024 | [Admin](0024-admin.md) |
-| 0025 | [Courses timed between two lines](0025-courses.md) |
+| 0025 | [Courses timed between lines](0025-courses.md) |
 | 0027 | [Import of FIT files](0027-import-of-fit-files.md) |
 | 0028 | [Import from Garmin](0028-import-from-garmin.md) |
 | 0029 | [Clubs](0029-clubs.md) |
