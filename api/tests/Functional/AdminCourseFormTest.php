@@ -13,6 +13,7 @@ final class AdminCourseFormTest extends AdminCourseTestCase
 {
     private const string NAME = 'Tour de la bouée';
     private const string START = '{"type":"Feature","properties":{"name":"Départ"},"geometry":{"type":"LineString","coordinates":[[4.591939,49.873891],[4.590103,49.870352]]}}';
+    private const string MIDDLE = '{"type":"Feature","properties":{"name":"1"},"geometry":{"type":"LineString","coordinates":[[4.605,49.872],[4.604,49.868]]}}';
     private const string FINISH = '{"type":"Feature","properties":{"name":"Arrivée"},"geometry":{"type":"LineString","coordinates":[[4.618596,49.868369],[4.616961,49.86522]]}}';
 
     #[\Override]
@@ -30,30 +31,55 @@ final class AdminCourseFormTest extends AdminCourseTestCase
         static::assertSelectorTextContains('script[type="module"]', "import 'admin-course-lines'");
     }
 
-    public function testTheLinesAreFoundByTheirNames(): void
+    public function testOnlyTheOrderOfTheLinesCounts(): void
     {
-        $this->create(self::NAME, self::collection(self::FINISH, self::START));
+        // The names and the order don't agree.
+        $this->create(self::NAME, self::collection(self::FINISH, self::MIDDLE, self::START));
 
         static::assertResponseRedirects();
         $course = self::course(self::NAME);
         static::assertSame(
             [
-                [4.591_939, 49.873_891],
-                [4.590_103, 49.870_352],
+                [4.618_596, 49.868_369],
+                [4.616_961, 49.865_22],
             ],
             $course?->startLine['coordinates'],
         );
         static::assertSame(
             [
-                [4.618_596, 49.868_369],
-                [4.616_961, 49.865_22],
+                [
+                    'type' => 'LineString',
+                    'coordinates' => [
+                        [4.605, 49.872],
+                        [4.604, 49.868],
+                    ],
+                ],
+            ],
+            $course->intermediateLines,
+        );
+        static::assertSame(
+            [
+                [4.591_939, 49.873_891],
+                [4.590_103, 49.870_352],
             ],
             $course->finishLine['coordinates'],
         );
 
-        // The form gives back the text, the start line first.
+        // The form gives back the text in the same order, with the right names.
         $this->client->request('GET', \sprintf('/admin/parcours/%s/edit', $course->id->toRfc4122()));
-        static::assertSelectorTextSame('textarea', self::collection(self::START, self::FINISH));
+        static::assertSelectorTextSame('textarea', self::collection(
+            strtr(self::FINISH, ['Arrivée' => 'Départ']),
+            self::MIDDLE,
+            strtr(self::START, ['Départ' => 'Arrivée']),
+        ));
+    }
+
+    public function testACourseHasUpToTenIntermediateLines(): void
+    {
+        $this->create(self::NAME, self::lines(...range(start: 100, end: 1_200, step: 100)));
+
+        static::assertResponseRedirects();
+        static::assertCount(10, self::course(self::NAME)->intermediateLines ?? []);
     }
 
     #[DataProvider('invalidLines')]
@@ -70,7 +96,8 @@ final class AdminCourseFormTest extends AdminCourseTestCase
     /** @return iterable<string, array{string, string}> */
     public static function invalidLines(): iterable
     {
-        $collection = 'Il faut une collection GeoJSON (FeatureCollection) de deux lignes.';
+        $collection = 'Il faut une collection GeoJSON (FeatureCollection) d’au moins deux lignes.';
+        $crossing = 'Les lignes d’un parcours ne doivent ni se croiser ni se toucher.';
         $points = 'Chaque ligne doit avoir deux points différents.';
 
         yield 'empty' => ['', $collection];
@@ -78,7 +105,10 @@ final class AdminCourseFormTest extends AdminCourseTestCase
         yield 'a number' => ['12', $collection];
         yield 'a line alone' => ['{"type":"LineString","coordinates":[[5,50],[6,50]]}', $collection];
         yield 'one line' => [self::collection(self::START), $collection];
-        yield 'three lines' => [self::collection(self::START, self::FINISH, self::FINISH), $collection];
+        yield 'eleven intermediate lines' => [
+            self::lines(...range(start: 100, end: 1_300, step: 100)),
+            'Un parcours a au plus 10 lignes intermédiaires.',
+        ];
         yield 'a point' => [
             self::collection(self::START, '{"type":"Feature","geometry":{"type":"Point","coordinates":[5,50]}}'),
             $collection,
@@ -93,7 +123,15 @@ final class AdminCourseFormTest extends AdminCourseTestCase
         ];
         yield 'crossing lines' => [
             self::collection(self::line('[5,50],[6,51]'), self::line('[5,51],[6,50]')),
-            'Les deux lignes ne doivent ni se croiser ni se toucher.',
+            $crossing,
+        ];
+        yield 'crossing intermediate lines' => [
+            self::collection(self::START, self::line('[5,50],[6,51]'), self::line('[5,51],[6,50]'), self::FINISH),
+            $crossing,
+        ];
+        yield 'an intermediate line that crosses the last one' => [
+            self::collection(self::START, self::line('[5,50],[6,51]'), self::line('[5,51],[6,50]')),
+            $crossing,
         ];
     }
 

@@ -39,10 +39,17 @@ abstract class CourseTestCase extends RankingTestCase
         parent::tearDown();
     }
 
-    /** @param float $start in meters, from the west side of the area */
-    protected function createCourse(CourseDirection $direction = CourseDirection::Any, float $start = 100): string
-    {
-        $course = new Course(self::COURSE_NAME, self::line($start), self::line($start + 200), $direction);
+    /**
+     * @param float $start in meters, from the west side of the area
+     * @param list<float> $intermediateLines in meters, from the start line
+     */
+    protected function createCourse(
+        CourseDirection $direction = CourseDirection::Any,
+        float $start = 100,
+        array $intermediateLines = [],
+    ): string {
+        $lines = array_map(static fn(float $meters): float => $start + $meters, [0, ...$intermediateLines, 200]);
+        $course = new Course(self::COURSE_NAME, self::courseLines(...$lines), $direction);
         $entityManager = self::entityManager();
         $entityManager->persist($course);
         $entityManager->flush();
@@ -50,17 +57,19 @@ abstract class CourseTestCase extends RankingTestCase
         return $course->id->toRfc4122();
     }
 
-    /** @return array{type: 'LineString', coordinates: list<array{float, float}>} */
-    protected static function line(float $meters): array
+    /** @return array{type: 'MultiLineString', coordinates: list<list<array{float, float}>>} */
+    protected static function courseLines(float ...$meters): array
     {
-        $longitude = self::WEST + ($meters / self::METERS_PER_DEGREE);
-
         return [
-            'type' => 'LineString',
-            'coordinates' => [
-                [$longitude, self::LATITUDE - 0.001],
-                [$longitude, self::LATITUDE + 0.001],
-            ],
+            'type' => 'MultiLineString',
+            'coordinates' => array_map(static function (float $x): array {
+                $longitude = self::WEST + ($x / self::METERS_PER_DEGREE);
+
+                return [
+                    [$longitude, self::LATITUDE - 0.001],
+                    [$longitude, self::LATITUDE + 0.001],
+                ];
+            }, array_values($meters)),
         ];
     }
 
@@ -116,5 +125,22 @@ abstract class CourseTestCase extends RankingTestCase
         );
 
         return array_map(static fn(array $entry): array => [$entry['nickname'], $entry['time']], $ranking['entries']);
+    }
+
+    /**
+     * The times of Camille.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function ownTimes(): array
+    {
+        $response = static::createClient()->request('GET', '/api/course_times', [
+            'auth_bearer' => FakeOidcProvider::accessToken(self::CAMILLE),
+        ]);
+        static::assertResponseIsSuccessful();
+        /** @var array{member: list<array<string, mixed>>} $collection */
+        $collection = $response->toArray();
+
+        return $collection['member'];
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Entity\CourseDirection;
-use App\Repository\SpeedSessionCourseTimeRepository;
 use App\Tests\Support\AdminCourseTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
@@ -29,7 +28,7 @@ final class AdminCourseTest extends AdminCourseTestCase
 
         static::assertResponseRedirects();
         static::assertSame(CourseDirection::OneWay, self::course(self::NAME)?->direction);
-        static::assertSame(20_000, $this->time());
+        static::assertSame(20_000, $this->courseTime(self::NAME)->time);
     }
 
     public function testTheListShowsTheNameAndTheDirection(): void
@@ -48,7 +47,31 @@ final class AdminCourseTest extends AdminCourseTestCase
 
         $this->edit(['lines' => self::lines(150, 280)]);
 
-        static::assertSame(26_000, $this->time());
+        static::assertSame(26_000, $this->courseTime(self::NAME)->time);
+    }
+
+    public function testChangingTheIntermediateLinesComputesTheTimesAgain(): void
+    {
+        $this->create();
+
+        $this->edit(['lines' => self::lines(150, 200, 250)]);
+        static::assertSame([20_000, [10_000]], [
+            $this->courseTime(self::NAME)->time,
+            $this->courseTime(self::NAME)->splits,
+        ]);
+
+        $this->edit(['lines' => self::lines(150, 180, 220, 250)]);
+        static::assertSame([20_000, [6_000, 14_000]], [
+            $this->courseTime(self::NAME)->time,
+            $this->courseTime(self::NAME)->splits,
+        ]);
+
+        // The boat doesn't cross them in this order.
+        $this->edit(['lines' => self::lines(150, 220, 180, 250)]);
+        static::assertSame([null, []], [$this->courseTime(self::NAME)->time, $this->courseTime(self::NAME)->splits]);
+
+        $this->edit(['lines' => self::lines(150, 250)]);
+        static::assertSame([20_000, []], [$this->courseTime(self::NAME)->time, $this->courseTime(self::NAME)->splits]);
     }
 
     public function testChangingTheDirectionComputesTheTimesAgain(): void
@@ -58,7 +81,7 @@ final class AdminCourseTest extends AdminCourseTestCase
         $this->edit(['direction' => $this->choice('Aller-retour')]);
 
         static::assertSame(CourseDirection::RoundTrip, self::course(self::NAME)?->direction);
-        static::assertNull($this->time());
+        static::assertNull($this->courseTime(self::NAME)->time);
     }
 
     public function testRenamingACourseKeepsItsTimes(): void
@@ -71,7 +94,7 @@ final class AdminCourseTest extends AdminCourseTestCase
         $this->edit(['name' => 'Tour du lac']);
 
         static::assertSame($lines, self::course('Tour du lac')?->lines);
-        static::assertSame(1, $this->time('Tour du lac'));
+        static::assertSame(1, $this->courseTime('Tour du lac')->time);
     }
 
     public function testDeletingACourseKeepsTheSessions(): void
@@ -109,16 +132,5 @@ final class AdminCourseTest extends AdminCourseTestCase
     {
         $id = self::course(self::NAME)?->id->toRfc4122() ?? '';
         $this->submitForm(\sprintf('/admin/parcours/%s/edit', $id), 'Course', $values);
-    }
-
-    private function time(string $name = self::NAME): ?int
-    {
-        $course = self::course($name);
-        $courseTimes = static::getContainer()->get(SpeedSessionCourseTimeRepository::class);
-        static::assertInstanceOf(SpeedSessionCourseTimeRepository::class, $courseTimes);
-        $rows = $courseTimes->findBy(['course' => $course]);
-        static::assertCount(1, $rows);
-
-        return $rows[0]->time;
     }
 }

@@ -33,12 +33,15 @@ final readonly class CourseListItem
      * @param array{type: 'LineString', coordinates: list<array{float, float}>} $startLine GeoJSON line of two points,
      *                                                                                      longitude first
      * @param array{type: 'LineString', coordinates: list<array{float, float}>} $finishLine
+     * @param list<array{type: 'LineString', coordinates: list<array{float, float}>}> $intermediateLines in order
      */
+    // @mago-expect lint:excessive-parameter-list - One parameter per field of the resource.
     public function __construct(
         public Uuid $id,
         public string $name,
         public array $startLine,
         public array $finishLine,
+        public array $intermediateLines,
         public CourseDirection $direction,
     ) {}
 }

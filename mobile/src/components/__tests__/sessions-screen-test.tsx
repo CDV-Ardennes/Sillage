@@ -260,7 +260,7 @@ it.each([
 });
 
 describe('the times on the courses', () => {
-  const lake = { courseId: 'lake', courseName: 'Classique du Lac', time: 762_900 };
+  const lake = { courseId: 'lake', courseName: 'Classique du Lac', time: 762_900, splits: [] };
   const save = (start: number) =>
     saveSession({ ...session, startedAt: start }, [
       { timestamp: start, latitude: 49.77, longitude: 4.72, speed: 5, accuracy: 4 },
@@ -298,6 +298,45 @@ describe('the times on the courses', () => {
     expect(screen.getAllByText('Classique du Lac')).toHaveLength(1);
     expect(screen.getAllByText('Tour du lac')).toHaveLength(1);
     expect(screen.getAllByText('Retirer des records')).toHaveLength(1);
+  });
+
+  it('have the split times under them, in the order sailed', async () => {
+    const splits = [
+      { line: '1', time: 250_400 },
+      { line: 'finish', time: 515_000 },
+      { line: '1', time: 700_000 },
+    ];
+    await render(
+      <SessionsView
+        saved={{ status: 'ready', sessions: [session] }}
+        isSupported
+        courseTimes={[{ ...lake, splits, sessionId: session.id }]}
+      />,
+    );
+
+    expect(screen.getAllByText(/\s: \d+:\d\d$/).map(({ props }) => props.children)).toEqual([
+      '1\u00a0: 4:10',
+      'Arrivée\u00a0: 8:35',
+      '1\u00a0: 11:40',
+    ]);
+    expect(
+      screen.getAllByLabelText(
+        /^Classique du Lac\s: 12:42, 1\s: 4:10, Arrivée\s: 8:35, 1\s: 11:40$/,
+      )[0],
+    ).toBeOnTheScreen();
+  });
+
+  it('are read from a former API, without split times', async () => {
+    save(startedAt);
+    const [sent] = read();
+    const { splits, ...former } = lake;
+    mockApi(collection({ ...former, sessionId: sent.id }));
+    await render(<SessionsScreen />);
+
+    await act(async () => markUploaded(sent.id));
+
+    expect(splits).toEqual([]);
+    expect(await screen.findByText('Classique du Lac')).toBeOnTheScreen();
   });
 
   it('are loaded once a session is sent, and after each other one', async () => {

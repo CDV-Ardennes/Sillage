@@ -12,7 +12,7 @@ import { GarminLine, type GarminLineProps } from '@/components/garmin-line';
 import { ImportView } from '@/components/import-screen';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
-import { fetchCourseTimes, type CourseTime } from '@/courses/course-times';
+import { fetchCourseTimes, type CourseSplit, type CourseTime } from '@/courses/course-times';
 import { syncGarmin } from '@/garmin/sync';
 import { useAction } from '@/hooks/use-action';
 import { useProfileId } from '@/hooks/use-auth';
@@ -69,8 +69,13 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
             )}
           </Text>
         )}
-        {courseTimes.map(({ courseId, courseName, time }) => (
-          <CourseTimeRow key={courseId} course={courseName} time={formatDuration(time)} />
+        {courseTimes.map(({ courseId, courseName, time, splits }) => (
+          <CourseTimeRow
+            key={courseId}
+            course={courseName}
+            time={formatDuration(time)}
+            splits={splits}
+          />
         ))}
         <View style={styles.actions}>
           {canBeRanked(session, courseTimes.length > 0) && <RankedButton session={session} />}
@@ -82,16 +87,36 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
   );
 }
 
-/** The time of the session on a course. It isn't yellow: it isn't a best speed. */
-function CourseTimeRow({ course, time }: { course: string; time: string }) {
+type CourseTimeRowProps = { course: string; time: string; splits: readonly CourseSplit[] };
+
+/** The time of the session on a course, then at each line on the way. It isn't yellow: it isn't a best speed. */
+function CourseTimeRow({ course, time, splits }: CourseTimeRowProps) {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
-  const label = t('sessions.screen.courseTime', { course, time });
+  const splitTexts = splits.map(({ line, time: splitTime }) =>
+    t('sessions.screen.split', {
+      line: line === 'start' || line === 'finish' ? t(`courses.${line}`) : line,
+      time: formatDuration(splitTime),
+    }),
+  );
+  const label = [t('sessions.screen.courseTime', { course, time }), ...splitTexts].join(', ');
 
   return (
-    <View accessible accessibilityLabel={label} style={styles.course}>
-      <Text style={styles.courseName}>{course}</Text>
-      <Figure text={time} size={20 * fontScale} color={Colors.ink} accessibilityLabel={label} />
+    <View accessible accessibilityLabel={label}>
+      <View style={styles.course}>
+        <Text style={styles.courseName}>{course}</Text>
+        <Figure text={time} size={20 * fontScale} color={Colors.ink} accessibilityLabel={label} />
+      </View>
+      {splitTexts.length > 0 && (
+        <View style={styles.splits}>
+          {splitTexts.map((text, index) => (
+            // A round trip has the same line twice.
+            <Text key={index} style={styles.split}>
+              {text}
+            </Text>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -416,6 +441,17 @@ const styles = StyleSheet.create({
   },
   courseName: {
     flex: 1,
+    color: Colors.ink,
+    fontFamily: Lexend.semiBold,
+    fontSize: 18,
+    lineHeight: 26,
+  },
+  splits: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: Spacing.three,
+  },
+  split: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
     fontSize: 18,

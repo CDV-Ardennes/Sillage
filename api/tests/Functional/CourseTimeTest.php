@@ -32,6 +32,7 @@ final class CourseTimeTest extends CourseTestCase
                 'courseName' => 'Course of the tests',
                 'time' => 40_000,
                 'direction' => 'start_to_finish',
+                'splits' => [],
             ],
             $times[0],
         );
@@ -95,18 +96,5 @@ final class CourseTimeTest extends CourseTestCase
         static::createClient()->request('GET', '/api/course_times');
 
         static::assertResponseStatusCodeSame(401);
-    }
-
-    /** @return list<array<string, string|int>> */
-    private function ownTimes(): array
-    {
-        $response = static::createClient()->request('GET', '/api/course_times', [
-            'auth_bearer' => FakeOidcProvider::accessToken(self::CAMILLE),
-        ]);
-        static::assertResponseIsSuccessful();
-        /** @var array{member: list<array<string, string|int>>} $collection */
-        $collection = $response->toArray();
-
-        return $collection['member'];
     }
 }

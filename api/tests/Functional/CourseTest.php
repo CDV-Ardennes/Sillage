@@ -47,6 +47,7 @@ final class CourseTest extends ApiTestCase
                         [4.616_961, 49.865_22],
                     ],
                 ],
+                'intermediateLines' => [],
                 'direction' => 'any',
             ],
             $collection['member'][0],
@@ -63,7 +64,7 @@ final class CourseTest extends ApiTestCase
 
         static::assertResponseIsSuccessful();
         static::assertMatchesResourceItemJsonSchema(CourseDetail::class);
-        static::assertJsonContains(['name' => 'Classique du Lac', 'direction' => 'any']);
+        static::assertJsonContains(['name' => 'Classique du Lac', 'direction' => 'any', 'intermediateLines' => []]);
     }
 
     public function testATokenIsNeeded(): void

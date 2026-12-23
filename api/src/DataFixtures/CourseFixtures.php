@@ -19,17 +19,16 @@ final class CourseFixtures extends Fixture
             new Course(
                 'Classique du Lac',
                 [
-                    'type' => 'LineString',
+                    'type' => 'MultiLineString',
                     'coordinates' => [
-                        [4.591_939, 49.873_891],
-                        [4.590_103, 49.870_352],
-                    ],
-                ],
-                [
-                    'type' => 'LineString',
-                    'coordinates' => [
-                        [4.618_596, 49.868_369],
-                        [4.616_961, 49.865_22],
+                        [
+                            [4.591_939, 49.873_891],
+                            [4.590_103, 49.870_352],
+                        ],
+                        [
+                            [4.618_596, 49.868_369],
+                            [4.616_961, 49.865_22],
+                        ],
                     ],
                 ],
                 CourseDirection::Any,

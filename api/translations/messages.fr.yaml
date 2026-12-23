@@ -48,16 +48,19 @@ admin:
             one_way: Sens unique
             any: Sens libre
             round_trip: Aller-retour
-        direction_help: 'Sens unique : de Départ à Arrivée. Sens libre : d’une ligne à l’autre. Aller-retour : d’une ligne à l’autre, puis retour à la première, dans la même session.'
+        direction_help: 'Sens unique : de Départ à Arrivée. Sens libre : le même ordre, ou l’inverse. Aller-retour : d’un bout à l’autre, puis retour, dans la même session. Les lignes intermédiaires doivent toutes être franchies, dans l’ordre.'
         lines: Lignes
         delete_confirmation: 'Supprimer le parcours « %name% » ? Ses temps sont supprimés aussi. Les sessions restent.'
         batch_delete_confirmation: 'Supprimer les parcours sélectionnés (%num_items%) ? Leurs temps sont supprimés aussi. Les sessions restent.'
     course_lines:
         start: Départ
         finish: Arrivée
-        help: 'Touchez la carte pour poser les deux points de la ligne Départ, puis les deux points de la ligne Arrivée. Ensuite, touchez une ligne pour la choisir, et faites glisser un de ses points pour le déplacer.'
-        geojson_help: 'Vous pouvez aussi coller les deux lignes ici, dans une collection (FeatureCollection). La première est Départ, la deuxième est Arrivée. Elles apparaissent sur la carte.'
-        unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut une collection GeoJSON de deux lignes, avec deux points chacune.
+        help: 'Touchez la carte pour poser les deux points de la ligne Départ, puis les deux points de la ligne Arrivée. Ensuite, touchez une ligne pour la choisir, et faites glisser un de ses points pour le déplacer. Une ligne intermédiaire s’ajoute juste avant Arrivée.'
+        add: Ajouter une ligne intermédiaire
+        cancel: Annuler l’ajout
+        remove: Supprimer la ligne
+        geojson_help: 'Vous pouvez aussi coller les lignes ici, dans une collection (FeatureCollection). La première est Départ, la dernière est Arrivée. Changez leur ordre ici pour changer l’ordre du parcours.'
+        unreadable: Ce texte ne peut pas être affiché sur la carte. Il faut une collection GeoJSON de 2 à 12 lignes, avec deux points chacune.
         no_map: La carte n’est pas disponible. Vous pouvez coller les lignes en GeoJSON.
         map: Carte des lignes
     club:
@@ -129,7 +132,7 @@ site:
             text: Windfoil, dériveur, catamaran… Comparez-vous dans une zone de record, comme votre lac, ou partout.
         courses:
             title: Des parcours chronométrés
-            text: Passez la ligne de départ, puis la ligne d’arrivée. Sillage calcule votre temps.
+            text: Passez les lignes du parcours dans l’ordre, du départ à l’arrivée. Sillage calcule votre temps.
         clubs:
             title: Votre club
             text: Rejoignez-le dans l’application et retrouvez le classement de ses membres.

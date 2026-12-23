@@ -1,4 +1,4 @@
-/** The courses of the API (ADR 0025): two lines between which the sessions are timed. */
+/** The courses of the API (ADR 0025): lines that the sessions cross in order, and between which they are timed. */
 import type { FeatureCollection, LineString, Point, Position } from 'geojson';
 
 import { fetchCollection } from '@/api/client';
@@ -19,52 +19,83 @@ export type Course = {
   /** Two points. */
   startLine: LineString;
   finishLine: LineString;
+  /** Between the two others, in order. */
+  intermediateLines: LineString[];
   direction: CourseDirection;
 };
 
-/** What the map draws: the lines, their names, and the arrows of a one-way course. */
-export type CourseFeature =
-  | { id: string; kind: 'line' }
-  | { id: string; kind: 'name'; name: string }
-  | { id: string; kind: 'arrow'; bearing: number };
+/** A former API doesn't send the intermediate lines. */
+type CoursePayload = Omit<Course, 'intermediateLines'> & { intermediateLines?: LineString[] };
 
-export function fetchCourses(signal?: AbortSignal): Promise<Course[]> {
-  return fetchCollection('/api/courses', isCourse, signal);
+type LineNames = { start: string; finish: string };
+
+/**
+ * What the map draws: the lines, their names or numbers, and the arrows of a one-way course. The intermediate lines are
+ * lighter.
+ */
+export type CourseFeature = { id: string; isIntermediate: boolean } & (
+  { kind: 'line' } | { kind: 'name'; name: string } | { kind: 'arrow'; bearing: number }
+);
+
+export async function fetchCourses(signal?: AbortSignal): Promise<Course[]> {
+  const courses = await fetchCollection('/api/courses', isCourse, signal);
+
+  return courses.map(({ intermediateLines = [], ...course }) => ({
+    ...course,
+    intermediateLines,
+  }));
 }
 
 export function isSailedDirection(value: unknown): value is SailedDirection {
   return SAILED_DIRECTIONS.some((direction) => direction === value);
 }
 
+/** The names of the lines, in order: the intermediate ones have a number. */
+export function lineNamesOf({ intermediateLines }: Course, { start, finish }: LineNames): string[] {
+  return [start, ...intermediateLines.map((_line, index) => String(index + 1)), finish];
+}
+
 export function toCourseFeatures(
   courses: readonly Course[],
-  names: { start: string; finish: string },
+  names: LineNames,
 ): FeatureCollection<LineString | Point, CourseFeature> {
   return {
     type: 'FeatureCollection',
-    features: courses.flatMap(({ id, startLine, finishLine, direction }) => {
-      const middles = [middleOf(startLine), middleOf(finishLine)] as const;
-      const bearing = bearingOf(...middles);
+    features: courses.flatMap((course) => {
+      const { id, startLine, finishLine, intermediateLines, direction } = course;
+      const lineNames = lineNamesOf(course, names);
+      const lines = [startLine, ...intermediateLines, finishLine].map((geometry, index, all) => ({
+        geometry,
+        name: lineNames[index],
+        middle: middleOf(geometry),
+        shared: { id, isIntermediate: index > 0 && index < all.length - 1 },
+      }));
 
       return [
-        ...[startLine, finishLine].map((geometry) => ({
+        ...lines.map(({ geometry, shared }) => ({
           type: 'Feature' as const,
           geometry,
-          properties: { id, kind: 'line' as const },
+          properties: { ...shared, kind: 'line' as const },
         })),
-        ...[
-          { line: startLine, name: names.start },
-          { line: finishLine, name: names.finish },
-        ].map(({ line, name }) => ({
+        ...lines.map(({ geometry, name, shared }) => ({
           type: 'Feature' as const,
-          geometry: { type: 'Point' as const, coordinates: northEndOf(line) },
-          properties: { id, kind: 'name' as const, name },
+          geometry: { type: 'Point' as const, coordinates: northEndOf(geometry) },
+          properties: { ...shared, kind: 'name' as const, name },
         })),
-        ...(direction === 'one_way' ? middles : []).map((coordinates) => ({
-          type: 'Feature' as const,
-          geometry: { type: 'Point' as const, coordinates },
-          properties: { id, kind: 'arrow' as const, bearing },
-        })),
+        ...(direction === 'one_way' ? lines : []).map(({ middle, shared }, index) => {
+          // Towards the next line. The last one keeps the direction in which the boat arrives.
+          const from = Math.min(index, lines.length - 2);
+
+          return {
+            type: 'Feature' as const,
+            geometry: { type: 'Point' as const, coordinates: middle },
+            properties: {
+              ...shared,
+              kind: 'arrow' as const,
+              bearing: bearingOf(lines[from].middle, lines[from + 1].middle),
+            },
+          };
+        }),
       ];
     }),
   };
@@ -86,7 +117,7 @@ function bearingOf(from: Position, to: Position): number {
   return (Math.atan2(east, to[1] - from[1]) * 180) / Math.PI;
 }
 
-function isCourse(value: unknown): value is Course {
+function isCourse(value: unknown): value is CoursePayload {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -98,6 +129,8 @@ function isCourse(value: unknown): value is Course {
     isLine(value.startLine) &&
     'finishLine' in value &&
     isLine(value.finishLine) &&
+    (!('intermediateLines' in value) ||
+      (Array.isArray(value.intermediateLines) && value.intermediateLines.every(isLine))) &&
     'direction' in value &&
     COURSE_DIRECTIONS.some((direction) => direction === value.direction)
   );

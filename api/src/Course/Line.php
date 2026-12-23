@@ -15,10 +15,10 @@ final readonly class Line
     private float $width;
     private float $height;
 
-    /** @param array{coordinates: list<array{float, float}>, ...} $line GeoJSON line of two points */
-    public function __construct(array $line)
+    /** @param list<array{float, float}> $points two points, longitude first */
+    public function __construct(array $points)
     {
-        [[$this->longitude, $this->latitude], [$longitude, $latitude]] = $line['coordinates'];
+        [[$this->longitude, $this->latitude], [$longitude, $latitude]] = $points;
         $this->width = $longitude - $this->longitude;
         $this->height = $latitude - $this->latitude;
     }
