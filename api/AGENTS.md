@@ -152,6 +152,9 @@ under `admin.`.
   calls a method of the entity. The constraints of the forms are on the entities.
 - A rule on what an admin can do is a voter (`App\Security\AdminVoter`), given to
   `setPermission()`. `displayIf()` only hides a button.
+- A section extends `BatchDeletionCrudController`, and gives the text of its confirmation to
+  `askConfirmationOnBatchActions()`. `deleteEntity()` runs for each item of the selection.
+- EasyAdmin shows the flash messages as HTML: escape what a person typed.
 - The JavaScript is in `assets/`, delivered by AssetMapper. `importmap.php` pins the
   packages: `bin/console importmap:require`, and `--no-esm` for MapLibre. There is no
   Node. Try a change of the map in a browser: no test runs the JavaScript. The zones,

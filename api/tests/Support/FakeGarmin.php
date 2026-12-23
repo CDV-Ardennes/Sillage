@@ -31,7 +31,7 @@ final class FakeGarmin
     /** @var list<string> */
     public static array $permissions = ['ACTIVITY_EXPORT', 'HEALTH_EXPORT'];
 
-    /** @var list<string> the method and the path of each request */
+    /** @var list<string> the method and the path of each request, even when Garmin doesn't answer */
     public static array $requests = [];
 
     /** Grows with each pair of tokens. Only the last pair works. */
@@ -59,11 +59,10 @@ final class FakeGarmin
     /** @param array<string, mixed> $options */
     public static function answer(string $method, string $url, array $options): MockResponse
     {
+        self::$requests[] = $method . ' ' . (string) parse_url($url, \PHP_URL_PATH);
         if (!self::$isAvailable) {
             throw new TransportException('Garmin is down.');
         }
-
-        self::$requests[] = $method . ' ' . (string) parse_url($url, \PHP_URL_PATH);
 
         return match ($method . ' ' . $url) {
             'POST https://connectapi.garmin.com/di-oauth2-service/oauth/token' => self::tokens($options),

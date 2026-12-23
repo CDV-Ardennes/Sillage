@@ -1,0 +1,13 @@
+{% extends '@EasyAdmin/crud/index.html.twig' %}
+
+{# Admins can't remove their own access (ADR 0026). Without its checkbox, "select all" leaves their row out. EasyAdmin has
+   no block for the checkbox alone. #}
+{% block table_body_row %}
+    {%- if is_granted(constant('App\\Security\\AdminVoter::DELETE'), entity.instance) -%}
+        {{ parent() }}
+    {%- else -%}
+        {% set id = entity.primaryKeyValueAsString %}
+        {% set checkbox = '<input type="checkbox" class="form-check-input form-batch-checkbox" id="form-batch-checkbox-row-' ~ id ~ '" value="' ~ id ~ '">' %}
+        {{ parent()|replace({(checkbox): ''})|raw }}
+    {%- endif -%}
+{% endblock %}
