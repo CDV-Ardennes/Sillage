@@ -1,0 +1,27 @@
+{# The message of the contact form, for the CDV (ADR 0030). Only the fields of the chosen subject are here. #}
+{{ 'contact.email.subject'|trans }} : {{ subject.labelKey|trans }}
+{{ 'contact.field.name'|trans }} : {{ message.name }}
+{{ 'contact.field.email'|trans }} : {{ message.email }}
+{% if subject.value == 'club' %}
+{{ 'contact.field.club_name'|trans }} : {{ message.clubName }}
+{{ 'contact.field.club_town'|trans }} : {{ message.clubTown }}
+{% elseif message.organisation %}
+{{ 'contact.email.organisation'|trans }} : {{ message.organisation }}
+{% endif %}
+{% if subject.value == 'zone' %}
+{{ 'contact.field.water_name'|trans }} : {{ message.waterName }}
+
+{{ 'contact.field.limits'|trans }} :
+{{ message.limits }}
+{% endif %}
+{% if message.message %}
+
+{{ 'contact.field.message'|trans }} :
+{{ message.message }}
+{% endif %}
+
+-- 
+{{ 'contact.email.reply'|trans }}
+{% if subject.value == 'club' %}
+{{ 'contact.email.logo'|trans }}
+{% endif %}

@@ -79,6 +79,9 @@
     "jsor/doctrine-postgis": {
         "version": "v2.4.0"
     },
+    "meteo-concept/hcaptcha-bundle": {
+        "version": "v4.5.1"
+    },
     "nelmio/cors-bundle": {
         "version": "2.6",
         "recipe": {
@@ -89,6 +92,18 @@
         },
         "files": [
             "config/packages/nelmio_cors.yaml"
+        ]
+    },
+    "nyholm/psr7": {
+        "version": "1.8",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.0",
+            "ref": "4a8c0345442dcca1d8a2c65633dcf0285dd5a5a2"
+        },
+        "files": [
+            "config/packages/nyholm_psr7.yaml"
         ]
     },
     "phpunit/phpunit": {
@@ -120,6 +135,15 @@
             "config/packages/asset_mapper.yaml",
             "importmap.php"
         ]
+    },
+    "symfony/brevo-mailer": {
+        "version": "8.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "6.4",
+            "ref": "7c1038ceb733175f610a913a885a7c8b552b703a"
+        }
     },
     "symfony/console": {
         "version": "8.2",
@@ -178,6 +202,18 @@
             ".editorconfig",
             ".symfony.local.yaml",
             "AGENTS.md"
+        ]
+    },
+    "symfony/mailer": {
+        "version": "8.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "8.2",
+            "ref": "7060663d821eba7c76091060693c98744ff37bf8"
+        },
+        "files": [
+            "config/packages/mailer.yaml"
         ]
     },
     "symfony/property-info": {

@@ -1,0 +1,11 @@
+{% extends 'site/_layout.html.twig' %}
+
+{% block title %}{{ 'contact.confirmation.title'|trans }} | Sillage{% endblock %}
+{% block description %}{{ 'contact.confirmation.text'|trans }}{% endblock %}
+{% block main_class %}text{% endblock %}
+
+{% block content %}
+    <h1>{{ 'contact.confirmation.title'|trans }}</h1>
+    <p>{{ 'contact.confirmation.text'|trans }}</p>
+    <p><a class="button" href="{{ path('landing') }}">{{ 'contact.confirmation.back'|trans }}</a></p>
+{% endblock %}

@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../schema.json
+# The check of the contact form (ADR 0030).
+meteo_concept_h_captcha:
+    hcaptcha:
+        site_key: '%env(HCAPTCHA_SITE_KEY)%'
+        secret: '%env(HCAPTCHA_SECRET)%'

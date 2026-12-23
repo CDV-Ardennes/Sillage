@@ -95,3 +95,128 @@ admin:
         title: Connexion impossible
         text: La connexion avec Coupée n’a pas abouti.
         retry: Réessayer
+
+# The landing page and the layout of the public pages (ADR 0030).
+site:
+    skip: Aller au contenu
+    og_image: 'Sillage, l’application qui mesure votre vitesse sur l’eau'
+    footer:
+        label: Pied de page
+        contact: Contact
+        legal_notice: Mentions légales
+        legal_terms: Conditions d’utilisation
+        legal_privacy: Politique de confidentialité
+        source: Code source
+        publisher: CDV Voile Ardennes
+    landing:
+        title: 'Sillage : votre vitesse sur l’eau'
+        description: 'Sillage mesure votre vitesse sur l’eau avec le GPS de votre téléphone Android et la compare à celle des autres marins. Gratuit pour les marins et pour les clubs de la FFVoile.'
+        heading: 'Votre vitesse sur l’eau, et votre place parmi les marins de votre plan d’eau.'
+        install: Installer l’application
+        for_android: Il faut un téléphone Android.
+        speed_capture: 'L’écran Vitesse pendant une session : 17,6 nœuds en très grands chiffres, et 21,3 nœuds de meilleure vitesse sur 100 m.'
+        records_capture: 'L’écran Records : le classement des windfoils sur 100 m dans une zone, avec le pseudo, le club et la vitesse de chaque marin.'
+    features:
+        heading: Ce que fait Sillage
+        speed:
+            title: Votre vitesse, en un coup d’œil
+            text: Le GPS du téléphone suffit. Les chiffres se lisent en plein soleil, même sans réseau.
+        bests:
+            title: Vos meilleures vitesses
+            text: Après chaque session, sur 100 m, 500 m, 1 000 m et 1 mille nautique.
+        rankings:
+            title: Des classements par support
+            text: Windfoil, dériveur, catamaran… Comparez-vous dans une zone de record, comme votre lac, ou partout.
+        courses:
+            title: Des parcours chronométrés
+            text: Passez la ligne de départ, puis la ligne d’arrivée. Sillage calcule votre temps.
+        clubs:
+            title: Votre club
+            text: Rejoignez-le dans l’application et retrouvez le classement de ses membres.
+        import:
+            title: Les sessions de votre montre
+            text: Importez-les depuis votre compte Garmin, ou avec des fichiers FIT.
+        privacy:
+            title: Votre trace reste privée
+            text: Les autres marins voient votre pseudo, votre club et vos résultats, jamais votre trace GPS.
+    pricing:
+        heading: Tarifs
+        free: Gratuit pour les marins et pour les clubs de la FFVoile.
+        no_ads: Sans publicité ni abonnement.
+        other_federation: 'Vous représentez une autre fédération ?'
+        contact: Contactez-nous.
+        open_source: Sillage est un logiciel libre, sous licence AGPL-3.0.
+        code: Voir le code source
+    club:
+        heading: 'Votre club, votre plan d’eau'
+        club:
+            text: 'Votre club n’est pas dans Sillage ? Donnez-nous son nom et sa commune, nous l’ajoutons.'
+            action: Inscrire mon club
+        zone:
+            text: 'Vous naviguez sur un plan d’eau sans classement ? Dites-nous où tracer une zone de record ou les lignes d’un parcours.'
+            action: Proposer une zone ou un parcours
+    install:
+        heading: Installer l’application
+        action: Installer la version en avant-première
+        what: 'Les nouveautés avant tout le monde, avec parfois quelques défauts.'
+        needs: 'Pour les téléphones Android 64 bits, soit presque tous les modèles récents. Le téléchargement fait environ 50 Mo. Il faut un compte Coupée, gratuit : vous pouvez le créer à la première connexion.'
+        computer: 'Vous êtes sur un ordinateur ? Ouvrez sillage.cdv-ardennes.fr sur votre téléphone Android.'
+        google_play: Bientôt sur Google Play.
+        iphone: Pas encore disponible sur iPhone.
+        steps:
+            heading: 'Comment faire ?'
+            download: 'Touchez « Installer la version en avant-première ». À la fin du téléchargement, ouvrez le fichier.'
+            accept: 'Android vous avertit, car l’application ne vient pas encore de Google Play. Acceptez l’installation.'
+            restart: 'Ouvrez Sillage et attendez quelques secondes. Fermez l’application, puis ouvrez-la de nouveau : vous avez la dernière version.'
+
+# The contact form and its email (ADR 0030).
+contact:
+    title: Contacter le CDV Voile Ardennes
+    error_title: 'Erreur : message non envoyé'
+    description: 'Inscrivez votre club dans Sillage, proposez une zone de record ou un parcours, ou posez une question au CDV Voile Ardennes.'
+    intro: 'Le CDV Voile Ardennes, qui publie Sillage, vous répond par e-mail.'
+    direct: 'Vous pouvez aussi écrire ou téléphoner :'
+    subject:
+        club: Inscrire mon club
+        zone: Proposer une zone ou un parcours
+        federation: Autre fédération
+        question: Question
+        probleme: Signaler un problème
+        autre: Autre
+    field:
+        subject: Sujet
+        name: Votre nom
+        email: Votre adresse e-mail
+        email_help: Pour vous répondre.
+        organisation: Club ou organisation (facultatif)
+        club_name: Nom du club
+        club_town: Commune du club
+        water_name: Nom du plan d’eau
+        water_name_help: Ajoutez la commune si plusieurs plans d’eau ont ce nom.
+        limits: Limites de la zone, ou lignes du parcours
+        limits_help: 'Décrivez-les avec des repères : une digue, une pointe, une bouée…'
+        message: Message
+        message_help: Facultatif pour inscrire un club, ou pour proposer une zone ou un parcours.
+        captcha: Vérification anti-robot
+    captcha:
+        notice: 'Ce formulaire est protégé par hCaptcha, un service tiers qui vérifie que vous n’êtes pas un robot. Il reçoit votre adresse IP et utilise des cookies. Voir ses pages :'
+        privacy: confidentialité de hCaptcha
+        terms: conditions de hCaptcha
+        no_script: 'La vérification a besoin de JavaScript. Sans lui, écrivez-nous par e-mail.'
+    privacy: Votre message est envoyé au CDV par e-mail. Sillage n’en garde aucune copie.
+    privacy_policy: Voir la politique de confidentialité
+    submit: Envoyer
+    failure:
+        invalid: 'Votre message n’est pas envoyé. Corrigez ces champs, puis refaites la vérification anti-robot :'
+        rate_limited: 'Votre message n’est pas envoyé : plusieurs messages sont déjà partis de votre réseau. Réessayez dans quelques minutes, ou écrivez-nous par e-mail.'
+        not_sent: 'Votre message n’est pas envoyé, à cause d’un problème technique. Votre texte est toujours dans le formulaire : réessayez, ou écrivez-nous par e-mail.'
+    confirmation:
+        title: Message envoyé
+        text: Merci. Le CDV Voile Ardennes vous répondra par e-mail.
+        back: Retour à l’accueil
+    email:
+        title: '[Sillage] %subject% : %about%'
+        subject: Sujet
+        organisation: Club ou organisation
+        reply: Répondez à cet e-mail pour écrire directement à cette personne. Supprimez-le quand la demande est traitée.
+        logo: Pensez à demander le logo du club dans votre réponse.

@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../schema.json
 when@test:
-    # The API calls Coupée (ADR 0014) and Garmin (ADR 0028). FakeWeb gives each request to the right fake.
+    # The API calls Coupée (ADR 0014), Garmin (ADR 0028) and hCaptcha (ADR 0030). FakeWeb gives each request to the right fake.
     http_client:
         mock_response_factory: App\Tests\Support\FakeWeb

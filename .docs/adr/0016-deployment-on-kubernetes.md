@@ -56,9 +56,11 @@ The API runs at https://sillage.cdv-ardennes.fr. What this ADR doesn't say follo
 
 ### The secrets
 
-- Environment `prod`: `APP_SECRET`, `OIDC_CLIENT_SECRET` (ADR 0024) and `GARMIN_*` (ADR 0028). The deployment
-  stops when one is missing.
-- Organisation: `OKE_KUBECONFIG` and `OCI_*`, written by `kubernetes-cluster`.
+The deployment stops when one is missing.
+
+- Environment `prod`: `APP_SECRET`, `OIDC_CLIENT_SECRET` (ADR 0024) and `GARMIN_*` (ADR 0028).
+- Organisation: `OKE_KUBECONFIG` and `OCI_*`, written by `kubernetes-cluster`, and `MAILER_DSN` and
+  `HCAPTCHA_*`, shared with Bosco (ADR 0030).
 
 ## Consequences
 

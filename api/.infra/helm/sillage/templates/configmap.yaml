@@ -15,3 +15,6 @@ data:
   # Coupée, the SSO of the CDV Ardennes (ADR 0014).
   OIDC_ISSUER: https://coupee.cdv-ardennes.fr/realms/coupee
   OIDC_AUDIENCE: sillage
+  # The contact form (ADR 0030). Brevo, the provider of MAILER_DSN, must have verified the sender.
+  MAILER_FROM: Sillage <sillage@cdv-ardennes.fr>
+  CONTACT_EMAIL: contact@cdv-ardennes.fr

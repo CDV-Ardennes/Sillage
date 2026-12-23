@@ -6,7 +6,7 @@
 
 {% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
 
-{% block content %}
+{% block text %}
     <p>
         Cette page explique quelles données Sillage utilise, pourquoi, qui les voit, et comment les supprimer. En bref :
         les autres marins voient votre pseudo, votre club et vos résultats, jamais votre trace GPS. Il n’y a ni publicité,
@@ -75,6 +75,13 @@
         jamais.
     </p>
 
+    <h3>Vos messages au CDV</h3>
+    <p>
+        Quand vous utilisez le <a href="{{ path('contact') }}">formulaire de contact</a> : votre nom, votre adresse e-mail,
+        votre club ou organisation, et ce que vous écrivez. Le message est envoyé au CDV par e-mail. Sillage n’en garde
+        aucune copie. Pour limiter les abus, Sillage retient aussi votre adresse IP pendant une heure au plus.
+    </p>
+
     <h3>Les journaux techniques</h3>
     <p>
         Le serveur note chaque demande qu’il reçoit : l’adresse IP, la date et l’heure, l’adresse demandée, et le type
@@ -93,6 +100,10 @@
             Vous fournir le service décrit dans les
             <a href="{{ path('legal_terms') }}">conditions d’utilisation</a> : votre profil, vos sessions, les records et
             l’import depuis Garmin. Ces données sont nécessaires au service (article 6.1.b du RGPD).
+        </li>
+        <li>
+            Répondre aux messages du formulaire de contact. C’est l’intérêt légitime du CDV à répondre aux personnes qui lui
+            écrivent (article 6.1.f du RGPD).
         </li>
         <li>
             Protéger et administrer le service : les journaux techniques et l’accès des administrateurs. C’est l’intérêt
@@ -131,13 +142,24 @@
             Garmin, seulement si vous connectez votre compte : Garmin sait que vous utilisez Sillage, mais ne reçoit pas
             vos sessions.
         </li>
+        <li>
+            Brevo (Brevo SAS, France), seulement si vous utilisez le formulaire de contact : Brevo envoie votre message au
+            CDV par e-mail. Voir sa
+            <a href="https://www.brevo.com/fr/legal/privacypolicy/">politique de confidentialité</a>.
+        </li>
+        <li>
+            hCaptcha (Intuition Machines, Inc., États-Unis), seulement si vous ouvrez la page du formulaire de contact :
+            hCaptcha vérifie que vous n’êtes pas un robot. Il reçoit votre adresse IP et des informations sur votre
+            navigateur et sur votre usage de la page, jamais votre message. Voir sa
+            <a href="https://www.hcaptcha.com/privacy">politique de confidentialité</a>.
+        </li>
     </ul>
 
     <h3>Hors de l’Union européenne</h3>
     <p>
         Votre profil et vos sessions sont conservés en France. Les données reçues par Expo sont traitées aux États-Unis :
         Expo adhère au cadre de protection des données entre l’Union européenne et les États-Unis (Data Privacy
-        Framework). Celles qui passent par Cloudflare peuvent sortir de l’Union européenne, avec les clauses
+        Framework). hCaptcha, qui peut traiter ses données aux États-Unis, y adhère aussi. Celles qui passent par Cloudflare peuvent sortir de l’Union européenne, avec les clauses
         contractuelles types de la Commission européenne.
     </p>
 
@@ -150,6 +172,10 @@
         <li>
             Les activités Garmin que vous n’importez pas : 90 jours après l’activité, ou jusqu’à ce que vous déconnectiez
             Garmin.
+        </li>
+        <li>
+            Vos messages au CDV : le CDV supprime l’e-mail quand votre demande est traitée. Brevo et hCaptcha appliquent
+            leurs propres durées, indiquées dans leurs politiques.
         </li>
         <li>Les journaux techniques, adresses IP comprises : 12 mois au plus.</li>
         <li>L’adresse e-mail d’un administrateur : jusqu’à la fin de son accès.</li>
@@ -198,8 +224,13 @@
 
     <h2>Cookies</h2>
     <p>
-        Ces pages et l’application n’utilisent aucun cookie. Seule l’administration de Sillage, réservée aux bénévoles du
-        CDV, en utilise pour leur connexion. Ils sont nécessaires à son fonctionnement et ne demandent pas de consentement.
+        L’application et ces pages n’utilisent aucun cookie, sauf la page du formulaire de contact : hCaptcha y dépose les
+        siens, pour distinguer les humains des robots, pour sa sécurité et pour ses statistiques. Ils durent 30 jours au
+        plus. Pour les éviter, écrivez au CDV par e-mail.
+    </p>
+    <p>
+        L’administration de Sillage, réservée aux bénévoles du CDV, utilise aussi des cookies pour leur connexion. Ils sont
+        nécessaires à son fonctionnement et ne demandent pas de consentement.
     </p>
 
     <h2>Vos droits</h2>

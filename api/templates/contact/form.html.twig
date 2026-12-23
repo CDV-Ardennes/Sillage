@@ -1,0 +1,54 @@
+{# The contact form (ADR 0030). The style sheet shows the fields of the chosen subject. #}
+{% extends 'site/_layout.html.twig' %}
+{% form_theme form 'contact/_theme.html.twig' %}
+
+{% set invalid_fields = form.children|filter(child => not (child.vars.valid ?? true)) %}
+{% set has_error = failure is not null or not form.vars.valid %}
+
+{% block title %}{{ has_error ? 'contact.error_title'|trans : 'contact.title'|trans }} | Sillage{% endblock %}
+{% block description %}{{ 'contact.description'|trans }}{% endblock %}
+{% block main_class %}text{% endblock %}
+
+{% block content %}
+    <h1>{{ 'contact.title'|trans }}</h1>
+    <p>{{ 'contact.intro'|trans }}</p>
+    {{ include('contact/_direct.html.twig') }}
+
+    {% if has_error %}
+        <div class="alert" role="alert" tabindex="-1" autofocus>
+            {% if failure is not null %}
+                <p>{{ ('contact.failure.' ~ failure)|trans }}</p>
+            {% else %}
+                <p>{{ 'contact.failure.invalid'|trans }}</p>
+                <ul>
+                    {% for error in form.vars.errors %}
+                        <li>{{ error.message }}</li>
+                    {% endfor %}
+                    {% for field in invalid_fields %}
+                        <li><a href="#{{ field.vars.id }}">{{ field.vars.label|trans }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {{ form_start(form, {action: path('contact'), attr: {class: 'contact-form'}}) }}
+        {{ form_row(form.subject) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.email) }}
+        {{ form_row(form.organisation, {row_attr: {class: 'not-club'}}) }}
+        {{ form_row(form.clubName, {row_attr: {class: 'only-club'}}) }}
+        {{ form_row(form.clubTown, {row_attr: {class: 'only-club'}}) }}
+        {{ form_row(form.waterName, {row_attr: {class: 'only-water'}}) }}
+        {{ form_row(form.limits, {row_attr: {class: 'only-water'}}) }}
+        {{ form_row(form.message) }}
+        {{ form_row(form.captcha) }}
+        <p>{{ 'contact.privacy'|trans }} <a href="{{ path('legal_privacy') }}">{{ 'contact.privacy_policy'|trans }}</a></p>
+        <p>
+            {{ 'contact.captcha.notice'|trans }}
+            <a href="https://www.hcaptcha.com/privacy">{{ 'contact.captcha.privacy'|trans }}</a>,
+            <a href="https://www.hcaptcha.com/terms">{{ 'contact.captcha.terms'|trans }}</a>.
+        </p>
+        <button class="block-button">{{ 'contact.submit'|trans }}</button>
+    {{ form_end(form) }}
+{% endblock %}

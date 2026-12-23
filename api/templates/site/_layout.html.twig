@@ -1,0 +1,61 @@
+{#
+  The public pages (ADR 0030): no cookie, no script, nothing from another site, except hCaptcha on the contact form. This
+  is why they don't extend base.html.twig.
+#}
+{% set title = block('title') %}
+{% set description = block('description') %}
+{% set legal_pages = {
+    legal_notice: 'site.footer.legal_notice',
+    legal_terms: 'site.footer.legal_terms',
+    legal_privacy: 'site.footer.legal_privacy',
+} %}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ title|raw }}</title>
+        <meta name="description" content="{{ description|raw }}">
+        <link rel="canonical" href="{{ url(app.current_route) }}">
+        <meta property="og:site_name" content="Sillage">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="{{ title|raw }}">
+        <meta property="og:description" content="{{ description|raw }}">
+        <meta property="og:url" content="{{ url(app.current_route) }}">
+        {# In public/, so that its address stays the same: other sites keep it. #}
+        <meta property="og:image" content="{{ absolute_url(asset('sillage-og.png')) }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="{{ 'site.og_image'|trans }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <link rel="icon" href="{{ asset('sillage-icon.png') }}">
+        <link rel="preload" href="{{ asset('fonts/lexend-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/lexend-700.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="{{ asset('site/page.css') }}">
+    </head>
+    <body>
+        <a class="skip-link" href="#contenu">{{ 'site.skip'|trans }}</a>
+        <header class="site-header">
+            <a href="{{ path('landing') }}"{% if app.current_route == 'landing' %} aria-current="page"{% endif %}>
+                <img src="{{ asset('sillage.svg') }}" alt="" width="40" height="40">
+                Sillage
+            </a>
+        </header>
+        <main id="contenu" tabindex="-1"{% if block('main_class') is defined %} class="{{ block('main_class') }}"{% endif %}>
+            {% block content %}{% endblock %}
+        </main>
+        <footer class="site-footer">
+            <nav aria-label="{{ 'site.footer.label'|trans }}">
+                <ul>
+                    <li><a href="{{ path('contact') }}"{% if app.current_route == 'contact' %} aria-current="page"{% endif %}>{{ 'site.footer.contact'|trans }}</a></li>
+                    {% for route, name in legal_pages %}
+                        <li><a href="{{ path(route) }}"{% if route == app.current_route %} aria-current="page"{% endif %}>{{ name|trans }}</a></li>
+                    {% endfor %}
+                    <li><a href="https://github.com/CDV-Ardennes/Sillage">{{ 'site.footer.source'|trans }}</a></li>
+                </ul>
+            </nav>
+            <img src="{{ asset('cdv-voile-ardennes.png') }}" alt="{{ 'site.footer.publisher'|trans }}" width="120" height="120" loading="lazy">
+        </footer>
+    </body>
+</html>

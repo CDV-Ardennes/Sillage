@@ -1,0 +1,46 @@
+{# The rows of the contact form: the label, the help, the widget, then the errors. #}
+{% extends 'form_div_layout.html.twig' %}
+
+{%- block form_row_render -%}
+    <div class="form-row{{ row_attr.class is defined ? ' ' ~ row_attr.class }}">
+        {{- form_label(form) -}}
+        {{- form_help(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row_render -%}
+
+{# A group of choices, or the widget of hCaptcha: a label can't point to them. #}
+{%- block fieldset_row -%}
+    <fieldset class="form-row" id="{{ id }}"{% if errors|length > 0 %} aria-describedby="{{ errors|map((_, index) => id ~ '_error' ~ (index + 1))|join(' ') }}"{% endif %}>
+        <legend>{{ label|trans }}</legend>
+        {{- form_widget(form) -}}
+        {{- form_errors(form) -}}
+    </fieldset>
+{%- endblock fieldset_row -%}
+
+{%- block choice_row -%}
+    {{- block('fieldset_row') -}}
+{%- endblock choice_row -%}
+
+{%- block choice_widget_expanded -%}
+    <div class="choices">
+        {%- for child in form -%}
+            <label class="choice">
+                {{- form_widget(child) -}}
+                <span>{{ child.vars.label|trans }}</span>
+            </label>
+        {%- endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block hcaptcha_row -%}
+    {{- block('fieldset_row') -}}
+{%- endblock hcaptcha_row -%}
+
+{# The script fills the div, and adds the field that the bundle reads. The compact widget fits on every phone. #}
+{%- block hcaptcha_widget -%}
+    <div class="h-captcha" data-sitekey="{{ hcaptcha_site_key }}" data-size="compact"></div>
+    <noscript><p>{{ 'contact.captcha.no_script'|trans }}</p></noscript>
+    <script src="https://js.hcaptcha.com/1/api.js?hl=fr" async defer></script>
+{%- endblock hcaptcha_widget -%}

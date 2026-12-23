@@ -1,0 +1,86 @@
+{# The landing page (ADR 0030). It only presents what exists: change it with the features of the app. #}
+{% extends 'site/_layout.html.twig' %}
+
+{% block title %}{{ 'site.landing.title'|trans }}{% endblock %}
+{% block description %}{{ 'site.landing.description'|trans }}{% endblock %}
+
+{% block content %}
+    <section class="band band--blue">
+        <div class="wrap intro">
+            <div class="intro__text">
+                <h1>{{ 'site.landing.heading'|trans }}</h1>
+                <a class="block-button" href="#installer">{{ 'site.landing.install'|trans }}</a>
+                <p>{{ 'site.landing.for_android'|trans }}</p>
+            </div>
+            <img class="capture" src="{{ asset('site/speed.webp') }}" alt="{{ 'site.landing.speed_capture'|trans }}" width="390" height="780">
+        </div>
+    </section>
+
+    <section class="band" aria-labelledby="fonctions">
+        <div class="wrap features">
+            <div>
+                <h2 id="fonctions">{{ 'site.features.heading'|trans }}</h2>
+                <ul class="features__list">
+                    {% for feature in ['speed', 'bests', 'rankings', 'courses', 'clubs', 'import', 'privacy'] %}
+                        <li>
+                            <h3>{{ ('site.features.' ~ feature ~ '.title')|trans }}</h3>
+                            <p>{{ ('site.features.' ~ feature ~ '.text')|trans }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <img class="capture capture--framed" src="{{ asset('site/records.webp') }}" alt="{{ 'site.landing.records_capture'|trans }}" width="390" height="780" loading="lazy">
+        </div>
+    </section>
+
+    <section class="band band--blue" aria-labelledby="tarifs">
+        <div class="wrap">
+            <h2 id="tarifs">{{ 'site.pricing.heading'|trans }}</h2>
+            <p class="statement">{{ 'site.pricing.free'|trans }}</p>
+            <p>{{ 'site.pricing.no_ads'|trans }}</p>
+            <p>
+                {{ 'site.pricing.other_federation'|trans }}
+                <a href="{{ path('contact', {sujet: 'federation'}) }}">{{ 'site.pricing.contact'|trans }}</a>
+            </p>
+            <p>
+                {{ 'site.pricing.open_source'|trans }}
+                <a href="https://github.com/CDV-Ardennes/Sillage">{{ 'site.pricing.code'|trans }}</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="band" aria-labelledby="club">
+        <div class="wrap">
+            <h2 id="club">{{ 'site.club.heading'|trans }}</h2>
+            <ul class="requests">
+                {% for subject in ['club', 'zone'] %}
+                    <li>
+                        <p>{{ ('site.club.' ~ subject ~ '.text')|trans }}</p>
+                        <a class="button" href="{{ path('contact', {sujet: subject}) }}">{{ ('site.club.' ~ subject ~ '.action')|trans }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    <section class="band band--blue" id="installer" aria-labelledby="installer-titre">
+        <div class="wrap install">
+            <div>
+                <h2 id="installer-titre">{{ 'site.install.heading'|trans }}</h2>
+                <a class="block-button" href="{{ app_url }}">{{ 'site.install.action'|trans }}</a>
+                <p>{{ 'site.install.what'|trans }}</p>
+                <p>{{ 'site.install.needs'|trans }}</p>
+                <p>{{ 'site.install.computer'|trans }}</p>
+                <p>{{ 'site.install.google_play'|trans }}<br>{{ 'site.install.iphone'|trans }}</p>
+            </div>
+            <div class="field">
+                <h3>{{ 'site.install.steps.heading'|trans }}</h3>
+                <ol>
+                    {% for step in ['download', 'accept', 'restart'] %}
+                        <li>{{ ('site.install.steps.' ~ step)|trans }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </section>
+{% endblock %}
