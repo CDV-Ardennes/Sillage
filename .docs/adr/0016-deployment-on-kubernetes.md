@@ -35,8 +35,13 @@ The API runs at https://sillage.cdv-ardennes.fr. What this ADR doesn't say follo
 
 - A Helm hook migrates once the new pods are ready. When it fails, the release rolls back and the schema
   doesn't change.
-- **Each migration must work with the code of the previous release**, and the new code must start on the old
-  schema. For example, rename a column in two releases: add the new one, then drop the old one later.
+- **The new code must start on the old schema**, because the migration only runs once the new pods are ready.
+- **Sillage isn't live yet: a change of the schema is made in one release**, even when the previous one can't
+  work with it. A few seconds of errors during a deployment are accepted, and a rollback can need a fix of the
+  schema by hand.
+- **Once Sillage is live, each migration must work with the code of the previous release.** For example, rename a
+  column in two releases: add the new one, then drop the old one later. The user says when Sillage is live: edit
+  this ADR then.
 
 ### The CI
 

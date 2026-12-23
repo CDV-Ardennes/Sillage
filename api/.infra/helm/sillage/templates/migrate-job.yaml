@@ -1,6 +1,6 @@
 # The migrations. Helm starts this hook once the new pods are ready, so the new web code runs on the old schema for a
-# few seconds, and the old code may still run on the new schema: each migration must stay compatible with the code of
-# the previous release (ADR 0016). When the Job fails, "helm upgrade --rollback-on-failure" rolls the release back, and
+# few seconds, and the old code may still run on the new schema. This is accepted as long as Sillage isn't live
+# (ADR 0016). When the Job fails, "helm upgrade --rollback-on-failure" rolls the release back, and
 # --all-or-nothing leaves the schema unchanged.
 apiVersion: batch/v1
 kind: Job

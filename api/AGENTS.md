@@ -86,8 +86,9 @@ Key ADRs:
   `bin/console doctrine:migrations:diff --no-interaction`, then
   `doctrine:migrations:migrate`. Read the generated migration: remove what
   belongs to PostGIS, and give it a description. MakerBundle isn't installed.
-- **Each migration must work with the code of the previous release**, and the new
-  code must start on the old schema: production migrates while both run (ADR 0016).
+- The new code must start on the old schema: production migrates once it is ready. A
+  migration doesn't have to work with the code of the previous release, as long as
+  Sillage isn't live: make the change in one release (ADR 0016).
 - There's no need to clear the cache in dev: the kernel rebuilds what changed,
   and the FrankenPHP worker restarts when a file changes.
 - When something fails, read `make logs` before changing code. Monolog and the
