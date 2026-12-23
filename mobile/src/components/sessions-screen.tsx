@@ -119,7 +119,7 @@ function RankedButton({ session: { id, startedAt, isRanked } }: { session: Saved
   );
 }
 
-/** Deletes the session, after a confirmation in place: it can't be undone (ADR 0031). */
+/** Deletes the session, after a confirmation in place: it can't be undone (ADR 0020). */
 function DeleteButton({ session: { id, startedAt } }: { session: SavedSession }) {
   const { t } = useTranslation();
   const [isConfirming, setIsConfirming] = useState(false);

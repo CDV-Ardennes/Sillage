@@ -1,7 +1,6 @@
 # 0006. Mobile visual identity
 
-- Status: Accepted, amended by 0029
-- Date: 2026-12-22
+- Date: 2026-12-23
 
 ## Context
 
@@ -22,7 +21,8 @@ the same on iOS, Android and web (`PRODUCT.md`).
   component puts each digit in a cell of the same width: a changing value
   doesn't move.
 - **One tab bar.** `expo-router/ui` on every platform instead of the native
-  tabs, which look different on each system.
+  tabs, which look different on each system. The pages of a club cover it, in a
+  stack without animation (ADR 0029).
 - **The screen stays awake** (`expo-keep-awake`) while a session runs and the
   Vitesse tab is shown. It can still be locked by hand, and the measurement
   goes on (ADR 0005).
@@ -35,4 +35,3 @@ the same on iOS, Android and web (`PRODUCT.md`).
 - The app doesn't follow the dark mode of the system, nor the native look of
   the tab bars.
 - Keeping the screen on uses more battery during a session.
-- The starter's palette stays in `Colors` until the Explorer tab is removed.

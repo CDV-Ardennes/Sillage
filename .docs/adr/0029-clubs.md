@@ -1,6 +1,5 @@
 # 0029. Clubs
 
-- Status: Accepted (amends 0006, 0014, 0023, 0024 and 0025)
 - Date: 2026-12-23
 
 ## Context
@@ -83,4 +82,4 @@ sailor also wants to compare themselves with the members of their own club (#28)
   nothing stops them from joining again.
 - When a sailor changes club, their past results go with them.
 - The phone learns that an admin changed the club of its sailor at the next launch.
-- The logos count in the size of the database, which has no backup (ADR 0017).
+- The logos count in the size of the database, which has no backup (ADR 0016).

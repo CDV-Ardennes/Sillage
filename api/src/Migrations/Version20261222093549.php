@@ -11,7 +11,7 @@ final class Version20261222093549 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Create the record areas (ADR 0010)';
+        return 'Create the record areas (ADR 0003)';
     }
 
     public function up(Schema $schema): void

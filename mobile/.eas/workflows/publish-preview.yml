@@ -1,8 +1,8 @@
 # Publishes the Android test app on Expo (ADR 0008).
 # Same native code as an existing build: over-the-air update.
 # New native code: new APK, to install from its link.
-# No push trigger: the mobile-publish job of GitHub Actions starts it (ADR 0009).
-# The uploaded project has no git data: EAS_NO_VCS tells it to the EAS CLI that runs in the jobs (ADR 0015).
+# No push trigger: the mobile-publish job of GitHub Actions starts it (ADR 0008).
+# The uploaded project has no git data: EAS_NO_VCS tells it to the EAS CLI that runs in the jobs (ADR 0008).
 name: Publish preview
 
 on:

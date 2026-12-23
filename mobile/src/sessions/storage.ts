@@ -118,7 +118,7 @@ export function getSavedSessions(profileId: string | null): SavedSessions {
   return getSnapshot(profileId).saved;
 }
 
-/** The ids of the sessions deleted by a sailor, that the API can still have (ADR 0031). */
+/** The ids of the sessions deleted by a sailor, that the API can still have (ADR 0020). */
 export function getDeletedIds(profileId: string | null): ReadonlySet<string> {
   return getSnapshot(profileId).deletedIds;
 }
@@ -253,7 +253,7 @@ export function markRanked(sessionId: string, isRanked: boolean): void {
   publish();
 }
 
-/** Gives the sessions recorded without login to a sailor (ADR 0021). Throws when it fails. */
+/** Gives the sessions recorded without login to a sailor (ADR 0020). Throws when it fails. */
 export function adoptSessions(profileId: string): void {
   const { changes } = getDatabase().runSync(
     'UPDATE speed_session SET profile_id = ? WHERE profile_id IS NULL',
@@ -265,7 +265,7 @@ export function adoptSessions(profileId: string): void {
 }
 
 /**
- * Deletes a session and its track, and remembers to tell the API (ADR 0031), or does nothing. A session that looks unsent
+ * Deletes a session and its track, and remembers to tell the API (ADR 0020), or does nothing. A session that looks unsent
  * can be on the API: the answer can be lost. One without a sailor was never sent. Throws when it fails.
  */
 export function deleteSession(sessionId: string): void {

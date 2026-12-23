@@ -61,7 +61,7 @@ final readonly class NotificationHandler
         }
     }
 
-    /** The sailor is part of the id: the API refuses the session of another sailor (ADR 0021). */
+    /** The sailor is part of the id: the API refuses the session of another sailor (ADR 0020). */
     public static function sessionId(User $user, string $activityId): Uuid
     {
         return Uuid::v5(Uuid::fromString(self::NAMESPACE), \sprintf('%s/%s', $user->id->toRfc4122(), $activityId));

@@ -16,7 +16,7 @@ export function useGarmin(): GarminState {
 
 /**
  * The activities that the sailor can import: not those already on the phone, even from another source, nor those of a
- * session that they have just deleted, which the API is about to ignore (ADR 0031).
+ * session that they have just deleted, which the API is about to ignore (ADR 0020).
  */
 export function importableActivities(
   activities: readonly GarminActivity[],

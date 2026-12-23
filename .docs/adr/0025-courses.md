@@ -1,7 +1,6 @@
 # 0025. Courses timed between two lines
 
-- Status: Accepted (amends 0021 and 0023), amended by 0029
-- Date: 2026-12-22
+- Date: 2026-12-23
 
 ## Context
 
@@ -53,10 +52,10 @@ without any action from the sailor.
 - `GET /api/courses` gives the courses to the map.
 - `GET /api/course_rankings?course=…&boatType=…` has the rules and the shape of
   `/api/rankings`: `entries` and `me`, one line for each sailor, the older session
-  first for the same time, no « Autre ». A session taken out of the rankings leaves
-  the courses too.
-- **What the others see**: the rank, the nickname, the time, the day and the direction
-  sailed.
+  first for the same time, no « Autre », an optional filter `club`. A session taken out
+  of the rankings leaves the courses too.
+- **What the others see**: the rank, the nickname, the club, the time, the day and the
+  direction sailed.
 - `GET /api/course_times` gives the times of the sailor who asks, with the
   identifier of each session. It is not a field of `/api/speed_sessions`, which has
   pages: the app shows the times next to the sessions of the phone, and needs them
@@ -73,8 +72,6 @@ without any action from the sailor.
 - Compute on the phone: the time would be there without network, but moving a line
   would need every phone to compute again.
 - Compute in SQL: hard to read and to test, as in ADR 0023.
-- Run the command at each deployment: the production database is reset for this
-  release, so no session is there before the course.
 
 ## Consequences
 

@@ -14,7 +14,7 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * The phone also deletes the sessions that it didn't send yet: the activity of Garmin is then still here, and must not be
- * offered again (ADR 0031).
+ * offered again (ADR 0020).
  *
  * @implements ProcessorInterface<mixed, null>
  */

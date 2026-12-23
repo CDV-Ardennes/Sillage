@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts the APK of an Expo build in the GitHub release "preview", the fixed download link of the testers (ADR 0018).
+# Puts the APK of an Expo build in the GitHub release "preview", the fixed download link of the testers (ADR 0008).
 # Usage: release-test-app.sh <build id> <APK URL> <commit>
 set -euo pipefail
 
@@ -19,7 +19,7 @@ if gh release view "$tag" --json body,assets \
 fi
 
 if [ -z "$apk_url" ]; then
-  echo "::error::Expo has no APK for the build $build_id any more: start a new build (ADR 0018)."
+  echo "::error::Expo has no APK for the build $build_id any more: start a new build (ADR 0008)."
   exit 1
 fi
 

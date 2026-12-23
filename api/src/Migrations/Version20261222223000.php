@@ -12,7 +12,7 @@ final class Version20261222223000 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Add the emails that open the admin (ADR 0026)';
+        return 'Add the emails that open the admin (ADR 0024)';
     }
 
     public function up(Schema $schema): void

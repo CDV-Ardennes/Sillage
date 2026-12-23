@@ -1,7 +1,6 @@
 # 0004. French as the reference UI language
 
-- Status: Accepted, amended by 0030
-- Date: 2026-12-21
+- Date: 2026-12-23
 
 ## Context
 
@@ -41,6 +40,8 @@ documentation stay in English, as in the other projects of the CDV Ardennes.
     the error type.
 - The UI addresses the user with *vous* (« Choisissez votre pseudo »), never
   with *tu*.
+- **Exception: the legal pages** (ADR 0030). Their texts are written in the
+  templates, because they are long and read as a whole.
 - French typography: a no-break space (U+00A0) before `:` and inside « », a
   narrow no-break space (U+202F) before `;`, `!` and `?`, and the typographic
   apostrophe (’).

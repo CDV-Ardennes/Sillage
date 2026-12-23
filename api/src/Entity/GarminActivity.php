@@ -13,7 +13,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * An activity that Garmin sent, which the sailor can import or has ignored (ADR 0028). It is deleted when the API
  * receives the session made from it, or 90 days after its start. When the sailor deletes this session before it is sent,
- * the activity is ignored (ADR 0031).
+ * the activity is ignored (ADR 0020).
  */
 #[ORM\Entity(repositoryClass: GarminActivityRepository::class)]
 #[ORM\Index(name: 'idx_garmin_activity_started_at', columns: ['started_at'])]
