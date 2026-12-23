@@ -30,11 +30,10 @@ jobs:
             exit 1
           fi
 
-      - name: The tag is the version of the app
+      - name: The tag is a version
         run: |
-          version=$(jq -er .expo.version mobile/app.json)
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but the version in mobile/app.json is $version."
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME isn't a version such as v1.2.3."
             exit 1
           fi
 
@@ -78,6 +77,12 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       - run: npm ci
+
+      # The tag gives the version (ADR 0008). EAS uploads the files of the runner, with this change.
+      - name: Write the version of the app
+        run: |
+          jq --arg version "${GITHUB_REF_NAME#v}" '.expo.version = $version' app.json > "$RUNNER_TEMP/app.json"
+          mv "$RUNNER_TEMP/app.json" app.json
 
       # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0008).
       # --wait makes the job fail when the build fails on Expo.
