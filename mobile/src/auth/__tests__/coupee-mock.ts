@@ -69,6 +69,7 @@ export const mockWebBrowser = {
       url: `${redirectUri}?code=code&state=${servers.authorization.get('state')}`,
     };
   }),
+  openBrowserAsync: jest.fn(async (_url: string) => ({ type: 'opened' })),
   maybeCompleteAuthSession: jest.fn(),
   dismissAuthSession: jest.fn(),
 };

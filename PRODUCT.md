@@ -48,6 +48,7 @@ Built today:
 - Courses between two lines, such as the « Classique du Lac »: a session that crosses them is timed, and each course has a ranking per boat type (#27, ADR 0025). The club draws the courses in the admin.
 - Clubs, made by the admins with their place on the map and a logo (#28, ADR 0029). A sailor joins one club at most, without approval, and its page ranks its members only. The club is next to the nickname in the rankings.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API, such as the current test app.
+- Public legal pages in French: legal notice, terms of use and privacy policy, with the deletion of the account (#42, ADR 0030). The login and the Profil tab have links to them.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
 Challenges and cups are part of the vision. They are not specified yet.

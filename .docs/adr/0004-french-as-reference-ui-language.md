@@ -1,6 +1,6 @@
 # 0004. French as the reference UI language
 
-- Status: Accepted
+- Status: Accepted, amended by 0030
 - Date: 2026-12-21
 
 ## Context

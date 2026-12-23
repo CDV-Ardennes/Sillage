@@ -12,7 +12,7 @@ supersedes the old one, and set the status of the old one to
 | 0001 | [API environment: Docker Compose and Makefile](0001-api-docker-compose-and-makefile.md) | Accepted |
 | 0002 | [API Platform and Doctrine ORM](0002-api-platform-and-doctrine-orm.md)   | Accepted |
 | 0003 | [PostgreSQL with PostGIS](0003-postgresql-with-postgis.md)               | Accepted |
-| 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted |
+| 0004 | [French as the reference UI language](0004-french-as-reference-ui-language.md) | Accepted, amended by 0030 |
 | 0005 | [Mobile location tracking for speed sessions](0005-mobile-location-tracking.md) | Accepted, persistence superseded by 0020 |
 | 0006 | [Mobile visual identity](0006-mobile-visual-identity.md) | Accepted, amended by 0029 |
 | 0007 | [Best average speed over reference distances](0007-best-average-speed.md) | Accepted, life of the bests superseded by 0020 |
@@ -38,6 +38,7 @@ supersedes the old one, and set the status of the old one to
 | 0027 | [Import of FIT files](0027-import-of-fit-files.md) (amends 0020, 0021) | Accepted, amended by 0028 |
 | 0028 | [Import from Garmin](0028-import-from-garmin.md) (amends 0016, 0021, 0027) | Accepted |
 | 0029 | [Clubs](0029-clubs.md) (amends 0006, 0014, 0023, 0024, 0025) | Accepted |
+| 0030 | [Public legal pages](0030-legal-pages.md) (amends 0004) | Accepted |
 
 ## Format
 

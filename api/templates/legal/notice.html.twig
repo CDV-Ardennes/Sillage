@@ -1,0 +1,44 @@
+{% extends 'legal/_layout.html.twig' %}
+
+{% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
+
+{% block content %}
+    <h2>Éditeur</h2>
+    <p>
+        Sillage est édité par le Comité Départemental de Voile des Ardennes (CDV Voile Ardennes), association loi 1901,
+        SIRET 391 246 097 00011.
+    </p>
+    <address>
+        Comité Départemental de Voile des Ardennes<br>
+        Maison des Associations, 5 rue Jean Moulin<br>
+        08000 Charleville-Mézières
+    </address>
+    <ul>
+        <li>E-mail : <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a></li>
+        <li>Téléphone : <a href="tel:+33310931168">03 10 93 11 68</a></li>
+    </ul>
+    <p>Directeur de la publication : Thomas Van Den Schrieck, président du CDV Voile Ardennes.</p>
+
+    <h2>Hébergeur</h2>
+    <p>Sillage est hébergé par Oracle Cloud Infrastructure, dans sa région de Paris (France).</p>
+    <address>
+        Oracle France<br>
+        15 boulevard Charles de Gaulle<br>
+        92715 Colombes Cedex<br>
+        Téléphone : <a href="tel:+33157602020">01 57 60 20 20</a>
+    </address>
+
+    <h2>Code source</h2>
+    <p>
+        Sillage est un logiciel libre, publié sous la
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html">licence AGPL-3.0</a>. Son
+        <a href="https://github.com/CDV-Ardennes/Sillage">code source</a> est public.
+    </p>
+
+    <h2>Fond de carte</h2>
+    <p>
+        La carte de l’application vient d’<a href="https://openfreemap.org">OpenFreeMap</a>,
+        © <a href="https://www.openmaptiles.org">OpenMapTiles</a>, avec les données
+        d’<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> et de ses contributeurs.
+    </p>
+{% endblock %}

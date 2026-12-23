@@ -1,0 +1,40 @@
+{#
+  The legal pages (ADR 0030): no cookie, no script, nothing from another site. This is why they don't extend
+  base.html.twig. Their texts are written here, not in translation keys. Change the date of a page with its text.
+#}
+{% set pages = {
+    legal_notice: 'Mentions légales',
+    legal_terms: 'Conditions d’utilisation',
+    legal_privacy: 'Politique de confidentialité',
+} %}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ pages[app.current_route] }} | Sillage</title>
+        <link rel="icon" href="{{ asset('sillage-icon.png') }}">
+        <link rel="stylesheet" href="{{ asset('legal/page.css') }}">
+    </head>
+    <body>
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
+        <header>
+            <img src="{{ asset('sillage.svg') }}" alt="" width="40" height="40">
+            <p>Sillage</p>
+        </header>
+        <main id="contenu" tabindex="-1">
+            <h1>{{ pages[app.current_route] }}</h1>
+            <p>Dernière mise à jour : {% block updated %}{% endblock %}</p>
+            {% block content %}{% endblock %}
+        </main>
+        <footer>
+            <nav aria-label="Pages légales">
+                <ul>
+                    {% for route, name in pages %}
+                        <li><a href="{{ path(route) }}"{% if route == app.current_route %} aria-current="page"{% endif %}>{{ name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+        </footer>
+    </body>
+</html>

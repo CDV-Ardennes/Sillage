@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { logIn } from '@/auth/session';
 import { AccountError } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { AppLogo } from '@/components/app-logo';
 import { BlockButton } from '@/components/block-button';
+import { LegalLinks } from '@/components/legal-links';
 import { PublisherLogo } from '@/components/publisher-logo';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
@@ -18,6 +19,12 @@ export function LoginScreen() {
     <AccountView
       title={<AppLogo />}
       field={error === null ? 'hollow' : 'white'}
+      note={
+        <View style={styles.legal}>
+          <Text style={styles.acceptance}>{t('legal.login.acceptance')}</Text>
+          <LegalLinks pages={['terms', 'privacy']} tone="white" />
+        </View>
+      }
       action={
         <BlockButton
           label={t(running === null ? 'auth.login.submit' : 'auth.login.submitting')}
@@ -45,5 +52,14 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.bold,
     fontSize: 36,
     lineHeight: 45,
+  },
+  legal: {
+    gap: Spacing.two,
+  },
+  acceptance: {
+    color: Colors.white,
+    fontFamily: Lexend.semiBold,
+    fontSize: 18,
+    lineHeight: 26,
   },
 });

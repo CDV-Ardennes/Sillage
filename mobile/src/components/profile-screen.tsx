@@ -10,6 +10,7 @@ import { BlockButton } from '@/components/block-button';
 import { ClubSection } from '@/components/club-section';
 import { FieldButton } from '@/components/field-button';
 import { GarminSection } from '@/components/garmin-section';
+import { LegalSection } from '@/components/legal-links';
 import { NicknameField } from '@/components/nickname-field';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
@@ -160,6 +161,7 @@ function ProfileView({
         onChooseClub={onChooseClub}
       />
       <GarminSection disabled={isBusy} />
+      <LegalSection />
       <View style={styles.space} />
       <FieldButton
         label={t('profile.screen.delete')}

@@ -8,8 +8,14 @@ export function AccountText({ children }: { children: string }) {
   return <Text style={styles.text}>{children}</Text>;
 }
 
-/** An error in the white field. It is ink, not red: red is for stopping (ADR 0006). */
-export function AccountError({ children }: { children: string }) {
+type AccountErrorProps = {
+  /** `white` on the blue ground. */
+  tone?: 'ink' | 'white';
+  children: string;
+};
+
+/** An error, most often in the white field. It is never red: red is for stopping (ADR 0006). */
+export function AccountError({ tone = 'ink', children }: AccountErrorProps) {
   // iOS has no live regions.
   useEffect(() => {
     if (Platform.OS === 'ios') {
@@ -18,7 +24,10 @@ export function AccountError({ children }: { children: string }) {
   }, [children]);
 
   return (
-    <Text style={styles.error} role="alert" accessibilityLiveRegion="assertive">
+    <Text
+      style={[styles.error, tone === 'white' && styles.errorOnBlue]}
+      role="alert"
+      accessibilityLiveRegion="assertive">
       {children}
     </Text>
   );
@@ -36,5 +45,8 @@ const styles = StyleSheet.create({
     fontFamily: Lexend.bold,
     fontSize: 20,
     lineHeight: 28,
+  },
+  errorOnBlue: {
+    color: Colors.white,
   },
 });
