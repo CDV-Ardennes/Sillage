@@ -24,6 +24,8 @@ sent by the phone come from anywhere in the session: they say nothing about an a
 - **The API computes the best speeds in an area** from the points of the session. A run also stops at a point
   outside the area, so a run that is partly outside doesn't count. PostGIS finds the points inside, and `App\Speed`
   has the calculation of ADR 0007 in PHP.
+- **Areas can overlap.** Each area is computed on its own: a run that is entirely inside several areas counts in each
+  of them.
 - **Same results in the two apps**: `api/tests/Fixtures/best-speeds.json` has tracks with their best speeds. The
   tests of the two apps read this file, with a tolerance of 0.1 kn.
 - **Another algorithm in PHP**: the phone spreads the work over the session, the API does it at once. The window of
