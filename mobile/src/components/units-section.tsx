@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
 
-import { ChoiceGrid } from '@/components/choice-grid';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { ChoiceCells } from '@/components/records-choices';
+import { Section } from '@/components/section';
 import { useUnits } from '@/hooks/use-units';
 import { UNITS } from '@/units/types';
 import { isUnitsChoiceSupported, setUnits } from '@/units/units';
@@ -17,11 +16,8 @@ export function UnitsSection() {
   }
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.title} role="heading">
-        {t('units.profile.title')}
-      </Text>
-      <ChoiceGrid
+    <Section title={t('units.profile.title')}>
+      <ChoiceCells
         label={t('units.profile.title')}
         options={UNITS.map((units) => ({
           value: units,
@@ -29,22 +25,9 @@ export function UnitsSection() {
           spokenLabel: t(`units.${units}.spokenChoice`),
         }))}
         selected={selected}
-        isOnWhite
+        ground="white"
         onSelect={setUnits}
       />
-    </View>
+    </Section>
   );
 }
-
-const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.three,
-    paddingTop: Spacing.three,
-  },
-  title: {
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
-  },
-});

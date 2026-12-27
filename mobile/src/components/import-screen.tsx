@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,8 +8,11 @@ import { BlockButton } from '@/components/block-button';
 import { BoatTypeChoice } from '@/components/boat-type-choice';
 import { CheckBox } from '@/components/check-box';
 import { ChoiceRow, ChoiceView } from '@/components/records-choices';
+import { RowGroup } from '@/components/rows';
+import { ScreenHeader } from '@/components/screen-header';
 import { TextButton } from '@/components/text-button';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Wake } from '@/components/wake';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 import type { ImportChoice, ImportState } from '@/hooks/use-session-import';
 import { useUnits } from '@/hooks/use-units';
 import type { RefusedFile } from '@/imports/import';
@@ -54,9 +58,14 @@ export function ImportView<Session extends Candidate>({
       return (
         <ImportLayout title={t(`imports.${state.step}.title`)} onCancel={onClose}>
           <View style={styles.progress}>
+            <Wake top="27%" />
             <Text style={styles.progressText}>
               {t(`imports.${state.step}.progress`, { number: state.done + 1, total: state.total })}
             </Text>
+            {/* The sentence already says it to the screen readers. */}
+            <View style={styles.track} aria-hidden importantForAccessibility="no-hide-descendants">
+              <View style={[styles.bar, { width: `${(100 * state.done) / state.total}%` }]} />
+            </View>
           </View>
         </ImportLayout>
       );
@@ -68,6 +77,14 @@ export function ImportView<Session extends Candidate>({
           title={t('imports.done.title')}
           action={<BlockButton label={t('imports.done.close')} tone="white" onPress={onClose} />}>
           <View style={styles.result}>
+            <View style={styles.resultMark}>
+              <Image
+                source={require('@/assets/images/check.svg')}
+                tintColor={Colors.blue}
+                style={styles.resultCheck}
+                accessible={false}
+              />
+            </View>
             <Text style={styles.resultCount}>
               {t('imports.done.count', { number: state.count })}
             </Text>
@@ -173,11 +190,13 @@ function Choosing<Session extends Candidate>({
               </Text>
             )}
             {sessions.length > 0 && (
-              <ChoiceRow
-                name={t('imports.choosing.boatType')}
-                value={t(boatType === null ? 'imports.choosing.choose' : `boatTypes.${boatType}`)}
-                onPress={() => setTarget({ id: 'all' })}
-              />
+              <RowGroup ground="blue">
+                <ChoiceRow
+                  name={t('imports.choosing.boatType')}
+                  value={t(boatType === null ? 'imports.choosing.choose' : `boatTypes.${boatType}`)}
+                  onPress={() => setTarget({ id: 'all' })}
+                />
+              </RowGroup>
             )}
             {garmin !== undefined && garmin.ignoredCount > 0 && (
               <View style={styles.ignored}>
@@ -285,7 +304,7 @@ function SessionRow({
             label={t('imports.choosing.ownBoatType', { value })}
             // The list has the same button for each session.
             accessibilityLabel={t('imports.choosing.ownBoatTypeLabel', { date, value })}
-            tone="ink"
+            look="blue"
             onPress={onChooseBoatType}
           />
         </View>
@@ -307,14 +326,12 @@ function ImportLayout({ title, onCancel, action, children }: ImportLayoutProps) 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <View style={styles.column}>
-        <View style={styles.header}>
-          <Text style={styles.title} role="heading" accessibilityLiveRegion="polite">
-            {title}
-          </Text>
-          {onCancel !== undefined && (
-            <TextButton label={t('imports.choosing.cancel')} onPress={onCancel} />
-          )}
-        </View>
+        <ScreenHeader
+          size="small"
+          isLive
+          action={onCancel && { label: t('imports.choosing.cancel'), onPress: onCancel }}>
+          {title}
+        </ScreenHeader>
         {children}
         {action}
       </View>
@@ -333,69 +350,84 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxFieldWidth,
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Gutter,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
-  },
-  header: {
-    minHeight: 32,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
-  },
-  title: {
-    color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
+    paddingBottom: Gutter,
   },
   progress: {
+    ...Rounded.field,
     flexGrow: 1,
+    justifyContent: 'space-between',
+    gap: Spacing.four,
     padding: Spacing.four,
-    borderWidth: 4,
-    borderColor: Colors.white,
+    overflow: 'hidden',
+    backgroundColor: Colors.blueDeep,
   },
   progressText: {
     color: Colors.white,
     fontFamily: Lexend.bold,
-    fontSize: 36,
-    lineHeight: 45,
+    fontSize: 32,
+    lineHeight: 41,
+  },
+  track: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+    backgroundColor: Colors.blueLine,
+  },
+  bar: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.white,
   },
   result: {
+    ...Rounded.field,
     flexGrow: 1,
     gap: Spacing.three,
     padding: Spacing.four,
     backgroundColor: Colors.white,
   },
+  resultMark: {
+    ...Rounded.control,
+    width: 60,
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.blueSoft,
+  },
+  resultCheck: {
+    width: 32,
+    height: 32,
+  },
   resultCount: {
     color: Colors.ink,
     fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 26,
+    lineHeight: 34,
   },
   // Up to the edges of the screen, so that the scroll indicator doesn't cover the sessions.
   list: {
     flex: 1,
-    marginHorizontal: -Spacing.four,
+    marginHorizontal: -Gutter,
   },
   listContent: {
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Gutter,
   },
   listHeader: {
     gap: Spacing.three,
   },
   caption: {
     color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
   item: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    ...Rounded.block,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    overflow: 'hidden',
     backgroundColor: Colors.white,
   },
   // Up to the edges of the block.
@@ -403,20 +435,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.three,
-    marginHorizontal: -Spacing.three,
-    marginTop: -Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingTop: Spacing.two,
+    marginHorizontal: -20,
+    marginVertical: -14,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
   },
   pressed: {
-    backgroundColor: Colors.whitePressed,
+    backgroundColor: Colors.blueSoft,
   },
   texts: {
     flexShrink: 1,
   },
   date: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -427,30 +459,31 @@ const styles = StyleSheet.create({
     lineHeight: 28,
   },
   detail: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
   fileName: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },
   reason: {
     paddingTop: Spacing.one,
     color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontFamily: Lexend.semiBold,
+    fontSize: 16,
+    lineHeight: 24,
   },
   ignored: {
     alignItems: 'flex-start',
-    paddingVertical: Spacing.one,
   },
+  // Under the texts, not under the checkbox.
   boatType: {
     alignItems: 'flex-start',
-    paddingVertical: Spacing.two,
+    paddingTop: Spacing.three,
+    paddingLeft: 48,
   },
 });

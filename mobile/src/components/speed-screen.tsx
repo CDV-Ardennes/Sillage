@@ -7,7 +7,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -17,10 +16,11 @@ import { BestSpeed } from '@/components/best-speed';
 import { BlockButton } from '@/components/block-button';
 import { BoatTypeChoice } from '@/components/boat-type-choice';
 import { Figure } from '@/components/figure';
+import { ScreenHeader } from '@/components/screen-header';
 import { SessionResult } from '@/components/session-result';
 import { SpeedField } from '@/components/speed-field';
 import { TextButton } from '@/components/text-button';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Colors, Gutter, MaxFieldWidth, Spacing } from '@/constants/theme';
 import { useSpeedSession } from '@/hooks/use-speed-session';
 import { BOAT_TYPES, type BoatType } from '@/sessions/boat-types';
 import { getLastBoatType } from '@/sessions/storage';
@@ -97,6 +97,7 @@ export function SpeedView({
         aside={<TextButton label={t('speed.boatChoice.cancel')} onPress={cancel} />}
         action={
           <BlockButton
+            size="large"
             label={t('speed.boatChoice.confirm')}
             tone="white"
             disabled={selected === null}
@@ -125,11 +126,22 @@ export function SpeedView({
           confirming ? (
             // « Continuer » takes the place of « Arrêter »: a double tap never stops the session.
             <>
-              <BlockButton label={t('speed.screen.confirmStop')} tone="red" onPress={onStop} />
-              <BlockButton label={t('speed.screen.continue')} tone="white" onPress={cancel} />
+              <BlockButton
+                size="large"
+                label={t('speed.screen.confirmStop')}
+                tone="red"
+                onPress={onStop}
+              />
+              <BlockButton
+                size="large"
+                label={t('speed.screen.continue')}
+                tone="white"
+                onPress={cancel}
+              />
             </>
           ) : (
             <BlockButton
+              size="large"
               label={t('speed.screen.stop')}
               tone="red"
               onPress={() => onStep({ name: 'confirmingStop' })}
@@ -148,6 +160,7 @@ export function SpeedView({
       action={
         isSupported && (
           <BlockButton
+            size="large"
             label={t(status === 'starting' ? 'speed.screen.starting' : 'speed.screen.start')}
             tone="white"
             busy={status === 'starting'}
@@ -196,12 +209,9 @@ function SpeedLayout({ title, aside, action, children }: SpeedLayoutProps) {
           alwaysBounceVertical={false}
           style={styles.scroll}
           contentContainerStyle={styles.content}>
-          <View style={styles.header}>
-            <Text style={styles.title} role="heading" accessibilityLiveRegion="polite">
-              {title}
-            </Text>
-            {aside}
-          </View>
+          <ScreenHeader size="small" isLive aside={aside}>
+            {title}
+          </ScreenHeader>
           {children}
         </ScrollView>
         {action}
@@ -266,32 +276,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: MaxFieldWidth,
-    gap: Spacing.four,
-    paddingHorizontal: Spacing.four,
+    gap: Spacing.three,
+    paddingHorizontal: Gutter,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
+    paddingBottom: Gutter,
   },
   // Up to the edges of the screen, so that the scroll indicator doesn't cover the duration.
   scroll: {
-    marginHorizontal: -Spacing.four,
+    marginHorizontal: -Gutter,
   },
   content: {
     flexGrow: 1,
-    gap: Spacing.four,
-    paddingHorizontal: Spacing.four,
-  },
-  header: {
-    minHeight: 32,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
-  },
-  title: {
-    color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
+    gap: Spacing.three,
+    paddingHorizontal: Gutter,
   },
 });

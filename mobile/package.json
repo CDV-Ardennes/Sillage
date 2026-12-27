@@ -90,6 +90,7 @@
       "^@/assets/(.*)$": "<rootDir>/assets/$1"
     },
     "setupFiles": [
+      "react-native-gesture-handler/jestSetup",
       "<rootDir>/jest/setup.ts"
     ],
     "resolver": "react-native-reanimated/jest/resolver"

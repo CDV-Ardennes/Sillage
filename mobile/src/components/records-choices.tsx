@@ -1,11 +1,11 @@
-import { Image } from 'expo-image';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Row } from '@/components/rows';
 import { ScreenHeader } from '@/components/screen-header';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 
 type ChoiceViewProps = { title: string; onCancel: () => void; children: ReactNode };
 
@@ -17,9 +17,10 @@ export function ChoiceView({ title, onCancel, children }: ChoiceViewProps) {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <ScrollView alwaysBounceVertical={false} contentContainerStyle={styles.choice}>
         <ScreenHeader
-          title={title}
-          action={{ label: t('records.screen.cancel'), onPress: onCancel }}
-        />
+          size="small"
+          action={{ label: t('records.screen.cancel'), onPress: onCancel }}>
+          {title}
+        </ScreenHeader>
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -28,47 +29,48 @@ export function ChoiceView({ title, onCancel, children }: ChoiceViewProps) {
 
 type ChoiceRowProps = { name: string; value: string; onPress: () => void };
 
-/** The name of a choice and its value. A tap opens the choice. */
+/** The name of a choice and its value, in a `RowGroup`. A tap opens the choice. */
 export function ChoiceRow({ name, value, onPress }: ChoiceRowProps) {
   const { t } = useTranslation();
 
   return (
-    <Pressable
-      accessibilityRole="button"
+    <Row
+      ground="blue"
+      label={name}
+      value={value}
       accessibilityLabel={t('records.screen.choiceLabel', { name, value })}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Text style={styles.rowName}>{name}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-      <Image
-        source={require('@/assets/images/chevron.svg')}
-        tintColor={Colors.ink}
-        style={styles.chevron}
-        accessible={false}
-      />
-    </Pressable>
+    />
   );
 }
 
 type ChoiceCellsProps<T> = {
   /** What is chosen, for the screen readers. */
   label: string;
-  options: readonly { value: T; label: string }[];
+  /** `spokenLabel` is for the screen readers, when the label has a symbol. */
+  options: readonly { value: T; label: string; spokenLabel?: string }[];
   selected: T;
+  /** What is around the cells. */
+  ground?: 'blue' | 'white';
   onSelect: (value: T) => void;
 };
 
-/** Cells in one row, for a few short options. */
+/** Cells in one row, for a few short options. The selected one stands out of the track. */
 export function ChoiceCells<T extends string | number>({
   label,
   options,
   selected,
+  ground = 'blue',
   onSelect,
 }: ChoiceCellsProps<T>) {
   const { fontScale } = useWindowDimensions();
+  const isOnWhite = ground === 'white';
 
   return (
-    <View role="radiogroup" aria-label={label} style={styles.cells}>
+    <View
+      role="radiogroup"
+      aria-label={label}
+      style={[styles.cells, isOnWhite && styles.cellsOnWhite]}>
       {options.map((option) => {
         const isSelected = option.value === selected;
 
@@ -77,15 +79,25 @@ export function ChoiceCells<T extends string | number>({
             key={option.value}
             role="radio"
             aria-checked={isSelected}
+            aria-label={option.spokenLabel}
             onPress={() => onSelect(option.value)}
             style={({ pressed }) => [
               styles.cell,
-              // Two by two when the text is too large for one row.
-              fontScale > 1.2 && styles.cellWide,
-              pressed && styles.pressed,
-              isSelected && styles.cellSelected,
+              isOnWhite && styles.cellOnWhite,
+              // Two by two when the text is too large for one row. A white block is narrower.
+              fontScale > 1.2 && (isOnWhite ? styles.cellAlone : styles.cellWide),
+              pressed && (isOnWhite ? styles.pressedOnWhite : styles.pressed),
+              isSelected && (isOnWhite ? styles.cellSelectedOnWhite : styles.cellSelected),
             ]}>
-            <Text style={[styles.cellLabel, isSelected && styles.onInk]}>{option.label}</Text>
+            <Text
+              style={[
+                styles.cellLabel,
+                isOnWhite && styles.cellLabelOnWhite,
+                isSelected &&
+                  (isOnWhite ? styles.cellLabelSelectedOnWhite : styles.cellLabelSelected),
+              ]}>
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -103,70 +115,68 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: MaxFieldWidth,
-    gap: Spacing.four,
-    paddingHorizontal: Spacing.four,
+    gap: Spacing.three,
+    paddingHorizontal: Gutter,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
-  },
-  row: {
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.white,
-  },
-  pressed: {
-    backgroundColor: Colors.whitePressed,
-  },
-  rowName: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
-  },
-  rowValue: {
-    flex: 1,
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
-    textAlign: 'right',
-  },
-  chevron: {
-    width: 24,
-    height: 24,
+    paddingBottom: Gutter,
   },
   cells: {
+    ...Rounded.control,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    padding: Spacing.one,
+    backgroundColor: Colors.blueDeep,
+  },
+  cellsOnWhite: {
+    backgroundColor: Colors.blueSoft,
   },
   cell: {
+    ...Rounded.cell,
     flexGrow: 1,
     flexBasis: 0,
-    minHeight: 56,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: Colors.white,
-    backgroundColor: Colors.white,
+  },
+  // As wide as their labels: the two units don't have the same length.
+  cellOnWhite: {
+    flexBasis: 'auto',
+    paddingHorizontal: Spacing.two,
   },
   cellWide: {
     flexBasis: '40%',
   },
+  cellAlone: {
+    flexBasis: '100%',
+  },
+  pressed: {
+    backgroundColor: Colors.blueDeepPressed,
+  },
+  pressedOnWhite: {
+    backgroundColor: Colors.blueSoftPressed,
+  },
   cellSelected: {
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.white,
+  },
+  cellSelectedOnWhite: {
+    backgroundColor: Colors.blue,
   },
   cellLabel: {
-    color: Colors.ink,
+    color: Colors.white,
     fontFamily: Lexend.semiBold,
     fontSize: 16,
     lineHeight: 24,
     textAlign: 'center',
   },
-  onInk: {
+  cellLabelOnWhite: {
+    color: Colors.blue,
+  },
+  cellLabelSelected: {
+    color: Colors.ink,
+    fontFamily: Lexend.bold,
+  },
+  cellLabelSelectedOnWhite: {
     color: Colors.white,
+    fontFamily: Lexend.bold,
   },
 });

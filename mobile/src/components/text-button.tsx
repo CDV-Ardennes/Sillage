@@ -4,8 +4,11 @@ import { Colors, Lexend, Spacing } from '@/constants/theme';
 
 type TextButtonProps = {
   label: string;
-  /** `white` on the blue ground, `ink` on a white block. */
-  tone?: 'white' | 'ink';
+  /**
+   * `chip` is a small block on the blue ground, for a way out next to a title. `underlined` is a text on the blue
+   * ground. `blue` is a text on a white block.
+   */
+  look?: 'chip' | 'underlined' | 'blue';
   /** `link` opens a page outside the app. */
   role?: 'button' | 'link';
   /** Replaces the label for the screen readers, when the label alone is ambiguous. */
@@ -14,15 +17,17 @@ type TextButtonProps = {
   onPress: () => void;
 };
 
-/** An underlined text, for an action that must not compete with the content. */
+/** An action that must not compete with the content. */
 export function TextButton({
   label,
-  tone = 'white',
+  look = 'chip',
   role = 'button',
   accessibilityLabel,
   disabled = false,
   onPress,
 }: TextButtonProps) {
+  const isChip = look === 'chip';
+
   return (
     <Pressable
       accessibilityRole={role}
@@ -30,40 +35,58 @@ export function TextButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      // The chip is 40 px high: its target is 48.
+      hitSlop={isChip ? { top: Spacing.one, bottom: Spacing.one } : undefined}
       style={({ pressed }) => [
-        styles.button,
-        pressed && (tone === 'white' ? styles.pressedOnBlue : styles.pressedOnWhite),
+        isChip ? styles.chip : styles.text,
+        pressed && (look === 'blue' ? styles.pressedOnWhite : styles.pressedOnBlue),
       ]}>
-      <Text style={[styles.label, tone === 'ink' && styles.labelInk]}>{label}</Text>
+      <Text
+        style={[
+          styles.label,
+          look === 'underlined' && styles.labelUnderlined,
+          look === 'blue' && styles.labelBlue,
+        ]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  chip: {
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: 20,
+    backgroundColor: Colors.blueDeep,
+  },
   // Its target is 48 px high, but the line around it isn't.
-  button: {
+  text: {
     minHeight: 48,
     justifyContent: 'center',
     marginVertical: -Spacing.two,
     marginHorizontal: -Spacing.two,
     paddingHorizontal: Spacing.two,
+    borderRadius: 14,
   },
   pressedOnBlue: {
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.blueDeepPressed,
   },
   pressedOnWhite: {
-    backgroundColor: Colors.whitePressed,
+    backgroundColor: Colors.blueSoft,
   },
   label: {
     color: Colors.white,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
+    fontFamily: Lexend.semiBold,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  labelUnderlined: {
     textDecorationLine: 'underline',
   },
-  labelInk: {
-    color: Colors.ink,
-    fontSize: 18,
-    lineHeight: 26,
+  labelBlue: {
+    color: Colors.blue,
   },
 });

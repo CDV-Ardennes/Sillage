@@ -4,7 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-native-reanimated';
 
 import { Figure, figureWidth } from '@/components/figure';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 import { useUnits } from '@/hooks/use-units';
 import { formatBest, WIDEST_SPEED } from '@/speed/format';
 
@@ -14,10 +14,12 @@ const LABEL_WIDTH = 88;
 type BestContentProps = {
   speed: string;
   color: string;
+  /** Of the label and of the unit. */
+  textColor: string;
   accessibilityLabel: string;
 };
 
-function BestContent({ speed, color, accessibilityLabel }: BestContentProps) {
+function BestContent({ speed, color, textColor, accessibilityLabel }: BestContentProps) {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const units = useUnits();
@@ -25,7 +27,11 @@ function BestContent({ speed, color, accessibilityLabel }: BestContentProps) {
 
   return (
     <View accessible accessibilityLabel={accessibilityLabel} style={styles.content}>
-      <Text style={[styles.text, { color, flexGrow: 1, flexBasis: LABEL_WIDTH * fontScale }]}>
+      <Text
+        style={[
+          styles.text,
+          { color: textColor, flexGrow: 1, flexBasis: LABEL_WIDTH * fontScale },
+        ]}>
         {t('speed.screen.best100')}
       </Text>
       <View style={styles.value}>
@@ -33,7 +39,7 @@ function BestContent({ speed, color, accessibilityLabel }: BestContentProps) {
         <View style={[styles.figure, { minWidth: figureWidth(WIDEST_SPEED[units], size) }]}>
           <Figure text={speed} size={size} color={color} accessibilityLabel={accessibilityLabel} />
         </View>
-        <Text style={[styles.text, { color }]}>{t(`units.${units}.speed`)}</Text>
+        <Text style={[styles.text, { color: textColor }]}>{t(`units.${units}.speed`)}</Text>
       </View>
     </View>
   );
@@ -58,7 +64,12 @@ export function BestSpeed({ speedKn }: { speedKn: number | null }) {
 
   return (
     <View style={styles.block}>
-      <BestContent speed={speed} color={Colors.ink} accessibilityLabel={accessibilityLabel} />
+      <BestContent
+        speed={speed}
+        color={Colors.ink}
+        textColor={Colors.yellowInk}
+        accessibilityLabel={accessibilityLabel}
+      />
       {speedKn !== null && !reduceMotion && (
         // The key restarts the flash for each new value on the screen.
         <Animated.View
@@ -68,7 +79,12 @@ export function BestSpeed({ speedKn }: { speedKn: number | null }) {
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={[styles.flash, flash]}>
-          <BestContent speed={speed} color={Colors.yellow} accessibilityLabel="" />
+          <BestContent
+            speed={speed}
+            color={Colors.yellow}
+            textColor={Colors.yellow}
+            accessibilityLabel=""
+          />
         </Animated.View>
       )}
     </View>
@@ -84,6 +100,8 @@ const flash: CSSAnimationProperties = {
 
 const styles = StyleSheet.create({
   block: {
+    ...Rounded.block,
+    overflow: 'hidden',
     backgroundColor: Colors.yellow,
   },
   flash: {
@@ -99,12 +117,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     columnGap: Spacing.two,
-    padding: Spacing.two,
+    minHeight: 72,
+    paddingHorizontal: 20,
+    paddingVertical: Spacing.two,
   },
   text: {
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontSize: 17,
+    lineHeight: 24,
   },
   figure: {
     alignItems: 'flex-end',

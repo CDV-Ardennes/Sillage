@@ -27,6 +27,7 @@ export function ProfileUnavailableScreen() {
       <AccountError>{error ?? t('auth.unavailable.message')}</AccountError>
       <FieldButton
         label={t(running === 'logOut' ? 'profile.screen.loggingOut' : 'profile.screen.logOut')}
+        tone="soft"
         disabled={running !== null}
         onPress={() => void run('logOut', logOut)}
       />

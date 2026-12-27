@@ -39,6 +39,7 @@ export function NicknameScreen() {
       {/* For a login with the wrong account. */}
       <FieldButton
         label={t(running === 'logOut' ? 'profile.screen.loggingOut' : 'profile.screen.logOut')}
+        tone="soft"
         disabled={running !== null}
         onPress={() => void run('logOut', logOut)}
       />

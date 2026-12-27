@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { Colors, Rounded } from '@/constants/theme';
 
 /** The square of a choice on a white block. The row around it answers to the tap, and has the role. */
 export function CheckBox({ isTicked }: { isTicked: boolean }) {
@@ -25,11 +25,13 @@ const styles = StyleSheet.create({
     height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: Colors.ink,
+    ...Rounded.box,
+    borderWidth: 2,
+    borderColor: Colors.slate,
   },
   boxTicked: {
-    backgroundColor: Colors.ink,
+    borderColor: Colors.blue,
+    backgroundColor: Colors.blue,
   },
   check: {
     width: 24,

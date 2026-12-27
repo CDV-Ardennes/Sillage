@@ -4,7 +4,8 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { BestSpeeds, BestSpeedsCaption } from '@/components/best-speeds';
 import { FieldButton } from '@/components/field-button';
 import { Figure } from '@/components/figure';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { IconText } from '@/components/icon-text';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 import { formatDuration } from '@/speed/format';
 import type { SessionResult as Result } from '@/speed/types';
 
@@ -20,20 +21,30 @@ export function SessionResult({ result, onClose }: { result: Result; onClose: ()
         <Text style={styles.boatType}>{t(`boatTypes.${result.boatType}`)}</Text>
         <Figure
           text={duration}
-          size={28 * fontScale}
-          color={Colors.ink}
+          size={26 * fontScale}
+          color={Colors.slate}
           accessibilityLabel={t('speed.screen.durationLabel', { duration })}
         />
       </View>
       <View>
         <BestSpeedsCaption style={styles.caption} />
-        <BestSpeeds bests={result.bests} size="large" />
+        <View style={styles.bests}>
+          <BestSpeeds bests={result.bests} size="large" />
+        </View>
       </View>
       <View style={styles.footer}>
-        <Text style={styles.outcome} role={result.outcome === 'saved' ? undefined : 'alert'}>
-          {t(`speed.result.${result.outcome}`)}
-        </Text>
-        <FieldButton label={t('speed.result.close')} onPress={onClose} />
+        <View style={styles.outcome}>
+          {result.outcome === 'saved' ? (
+            <IconText icon="check" look="state">
+              {t('speed.result.saved')}
+            </IconText>
+          ) : (
+            <Text style={styles.problem} role="alert">
+              {t(`speed.result.${result.outcome}`)}
+            </Text>
+          )}
+        </View>
+        <FieldButton label={t('speed.result.close')} tone="soft" onPress={onClose} />
       </View>
     </View>
   );
@@ -41,9 +52,11 @@ export function SessionResult({ result, onClose }: { result: Result; onClose: ()
 
 const styles = StyleSheet.create({
   field: {
+    ...Rounded.field,
     flexGrow: 1,
-    gap: Spacing.three,
-    paddingVertical: Spacing.three,
+    gap: Spacing.two,
+    paddingTop: Spacing.three,
+    paddingBottom: 12,
     backgroundColor: Colors.white,
   },
   header: {
@@ -58,24 +71,31 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: Colors.ink,
     fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 26,
+    lineHeight: 34,
   },
   caption: {
     paddingHorizontal: Spacing.four,
     paddingBottom: Spacing.two,
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  bests: {
+    paddingHorizontal: 12,
   },
   footer: {
     flexGrow: 1,
     justifyContent: 'space-between',
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingHorizontal: 12,
   },
   outcome: {
+    paddingHorizontal: 12,
+  },
+  problem: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
     fontSize: 18,

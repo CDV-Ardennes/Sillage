@@ -26,13 +26,13 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   logo: {
-    width: 56,
-    height: 56,
+    width: 52,
+    height: 52,
   },
   name: {
     color: Colors.white,
     fontFamily: Lexend.bold,
-    fontSize: 44,
-    lineHeight: 54,
+    fontSize: 40,
+    lineHeight: 50,
   },
 });

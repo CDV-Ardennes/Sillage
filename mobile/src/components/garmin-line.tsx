@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { FieldButton } from '@/components/field-button';
-import { TextButton } from '@/components/text-button';
+import { Row, RowGroup } from '@/components/rows';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import type { GarminState } from '@/garmin/sync';
 
@@ -46,28 +45,32 @@ export function GarminLine({
 
   return (
     <View style={styles.block}>
-      {offeredCount > 0 && (
-        <FieldLine
-          label={t('garmin.sessions.offered', { number: offeredCount })}
-          disabled={isMeasuring}
-          onPress={onOpen}
-        />
-      )}
-      <View style={styles.actions}>
-        <TextButton
+      <RowGroup ground="blue">
+        {offeredCount > 0 && (
+          <Row
+            ground="blue"
+            label={t('garmin.sessions.offered', { number: offeredCount })}
+            disabled={isMeasuring}
+            onPress={onOpen}
+          />
+        )}
+        <Row
+          ground="blue"
+          icon="sync"
           label={t(isSyncing && isAsked ? 'garmin.sessions.syncing' : 'garmin.sessions.sync')}
           accessibilityLabel={t('garmin.sessions.syncLabel')}
           disabled={isSyncing || isMeasuring}
           onPress={onSync}
         />
         {offeredCount === 0 && ignoredCount > 0 && (
-          <TextButton
+          <Row
+            ground="blue"
             label={t('garmin.sessions.showIgnored')}
             disabled={isRestoring || isMeasuring}
             onPress={onShowIgnored}
           />
         )}
-      </View>
+      </RowGroup>
       {error !== null && (
         <Text style={styles.error} role="alert">
           {error}
@@ -77,35 +80,14 @@ export function GarminLine({
   );
 }
 
-function FieldLine(props: { label: string; disabled: boolean; onPress: () => void }) {
-  return (
-    <View style={styles.line}>
-      <FieldButton {...props} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   block: {
-    gap: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  // The button is blue, as the ground of the screen.
-  line: {
-    borderWidth: 4,
-    borderColor: Colors.white,
-  },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
+    gap: Spacing.two,
   },
   error: {
     color: Colors.white,
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
+    fontSize: 17,
     lineHeight: 26,
   },
 });

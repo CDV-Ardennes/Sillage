@@ -39,8 +39,8 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   rules: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },

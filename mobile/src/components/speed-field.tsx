@@ -5,7 +5,8 @@ import Animated, { type CSSAnimationProperties, useReducedMotion } from 'react-n
 import { FieldButton } from '@/components/field-button';
 import { Figure, figureSizeToFit, figureWidth } from '@/components/figure';
 import { PublisherLogo } from '@/components/publisher-logo';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Wake } from '@/components/wake';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 import { useUnits } from '@/hooks/use-units';
 import { formatSpeed, WIDEST_SPEED } from '@/speed/format';
 import type { SessionStatus } from '@/speed/types';
@@ -24,7 +25,7 @@ function LiveSpeed({ speedKn }: { speedKn: number | null }) {
   const window = useWindowDimensions();
   const units = useUnits();
   const speed = formatSpeed(speedKn, units);
-  const width = Math.min(window.width, MaxFieldWidth) - 2 * (Spacing.four + Spacing.three);
+  const width = Math.min(window.width, MaxFieldWidth) - 2 * (Gutter + Spacing.three);
   // One size for every speed, and a smaller one from 100 km/h.
   const widest =
     figureWidth(speed, 1) > figureWidth(USUAL_SPEED, 1) ? WIDEST_SPEED[units] : USUAL_SPEED;
@@ -76,13 +77,14 @@ function Ready() {
 
   return (
     <View style={styles.ready}>
+      <Wake top="27%" />
       <Text style={styles.readyText}>{t('speed.screen.ready')}</Text>
       <PublisherLogo />
     </View>
   );
 }
 
-/** The large block of the screen: hollow before a session, white for the live speed or a message. */
+/** The large block of the screen: in the ground before a session, white for the live speed or a message. */
 export function SpeedField({ status, speedKn, isSupported }: SpeedFieldProps) {
   const reduceMotion = useReducedMotion();
   const problem = !isSupported
@@ -117,15 +119,15 @@ const hoist: CSSAnimationProperties = {
 
 const styles = StyleSheet.create({
   field: {
+    ...Rounded.field,
     flexGrow: 1,
     minHeight: 240,
-    borderWidth: 4,
-    borderColor: Colors.white,
+    overflow: 'hidden',
+    backgroundColor: Colors.blueDeep,
   },
   fill: {
     position: 'absolute',
-    // Over the border too: side by side, a line of blue shows between them.
-    inset: -4,
+    inset: 0,
     backgroundColor: Colors.white,
     transformOrigin: 'bottom',
   },
@@ -136,14 +138,14 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
   unit: {
-    color: Colors.ink,
+    color: Colors.slate,
     fontFamily: Lexend.semiBold,
     fontSize: 28,
     lineHeight: 36,
   },
   signal: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 18,
     lineHeight: 26,
     // Two lines, on the narrowest phones.
@@ -161,8 +163,8 @@ const styles = StyleSheet.create({
   problemText: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 32,
   },
   ready: {
     flexGrow: 1,
@@ -173,7 +175,7 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontFamily: Lexend.bold,
     fontSize: 44,
-    lineHeight: 54,
+    lineHeight: 52,
     padding: Spacing.four,
   },
 });

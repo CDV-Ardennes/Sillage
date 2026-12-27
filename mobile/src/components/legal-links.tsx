@@ -1,50 +1,58 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AccountError } from '@/components/account-text';
+import { Row, RowGroup } from '@/components/rows';
+import { Section } from '@/components/section';
 import { TextButton } from '@/components/text-button';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { openLegalPage, type LegalPage } from '@/legal/pages';
 
-type LegalLinksProps = {
-  pages: readonly LegalPage[];
-  /** `white` on the blue ground, `ink` on a white block. */
-  tone: 'white' | 'ink';
-};
-
-/** Links to the legal pages, which open in the browser (ADR 0030). */
-export function LegalLinks({ pages, tone }: LegalLinksProps) {
+/** The pages that a sailor accepts at the login, on the blue ground. They open in the browser (ADR 0030). */
+export function LegalLinks() {
   const { t } = useTranslation();
   const { error, run } = useAction(t('legal.error'));
 
   return (
     <View style={styles.links}>
-      {pages.map((page) => (
+      {(['terms', 'privacy'] as const).map((page) => (
         <TextButton
           key={page}
           label={t(`legal.pages.${page}`)}
-          tone={tone}
+          look="underlined"
           role="link"
           onPress={() => void run(page, () => openLegalPage(page))}
         />
       ))}
-      {error !== null && <AccountError tone={tone}>{error}</AccountError>}
+      {error !== null && <AccountError tone="white">{error}</AccountError>}
     </View>
   );
 }
 
+const PAGES: readonly LegalPage[] = ['notice', 'terms', 'privacy'];
+
 /** The legal pages, in the Profil screen. */
 export function LegalSection() {
   const { t } = useTranslation();
+  const { error, run } = useAction(t('legal.error'));
 
   return (
-    <View style={styles.section}>
-      <Text style={styles.title} role="heading">
-        {t('legal.profile.title')}
-      </Text>
-      <LegalLinks pages={['notice', 'terms', 'privacy']} tone="ink" />
-    </View>
+    <Section title={t('legal.profile.title')}>
+      <RowGroup ground="white">
+        {PAGES.map((page) => (
+          <Row
+            key={page}
+            ground="white"
+            icon="external"
+            role="link"
+            label={t(`legal.pages.${page}`)}
+            onPress={() => void run(page, () => openLegalPage(page))}
+          />
+        ))}
+      </RowGroup>
+      {error !== null && <AccountError>{error}</AccountError>}
+    </Section>
   );
 }
 
@@ -54,15 +62,5 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: Spacing.three,
     paddingVertical: Spacing.two,
-  },
-  section: {
-    gap: Spacing.two,
-    paddingTop: Spacing.three,
-  },
-  title: {
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
   },
 });

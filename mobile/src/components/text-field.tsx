@@ -1,20 +1,28 @@
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 
 type TextFieldProps = Pick<
   TextInputProps,
   'value' | 'editable' | 'onChangeText' | 'onSubmitEditing' | 'returnKeyType' | 'accessibilityHint'
-> & { label: string };
+> & {
+  label: string;
+  /** What is around the field. */
+  ground?: 'white' | 'blue';
+};
 
-/** A text to type in a white field, with its label above. */
-export function TextField({ label, ...props }: TextFieldProps) {
+/** A text to type, with its label above. */
+export function TextField({ label, ground = 'white', ...props }: TextFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
+  const isOnBlue = ground === 'blue';
 
   return (
     <View style={styles.group}>
-      <Text style={styles.label} accessibilityElementsHidden importantForAccessibility="no">
+      <Text
+        style={[styles.label, isOnBlue && styles.labelOnBlue]}
+        accessibilityElementsHidden
+        importantForAccessibility="no">
         {label}
       </Text>
       <TextInput
@@ -26,7 +34,11 @@ export function TextField({ label, ...props }: TextFieldProps) {
         autoComplete="off"
         autoCorrect={false}
         selectionColor={Colors.blue}
-        style={[styles.input, isFocused && styles.inputFocused]}
+        style={[
+          styles.input,
+          isOnBlue && styles.inputOnBlue,
+          isFocused && (isOnBlue ? styles.inputFocusedOnBlue : styles.inputFocused),
+        ]}
       />
     </View>
   );
@@ -39,20 +51,31 @@ const styles = StyleSheet.create({
   label: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  labelOnBlue: {
+    color: Colors.white,
   },
   input: {
-    minHeight: 56,
+    ...Rounded.control,
+    minHeight: 60,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    borderWidth: 4,
-    borderColor: Colors.ink,
+    borderWidth: 2,
+    borderColor: Colors.slate,
+    backgroundColor: Colors.white,
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 24,
+    fontSize: 22,
+  },
+  inputOnBlue: {
+    borderColor: Colors.white,
   },
   inputFocused: {
     borderColor: Colors.blue,
+  },
+  inputFocusedOnBlue: {
+    borderColor: Colors.ink,
   },
 });

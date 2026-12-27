@@ -10,14 +10,14 @@ import {
 
 import { Figure, figureWidth } from '@/components/figure';
 import { BEST_DISTANCES_M } from '@/constants/best-speed';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 import { useUnits } from '@/hooks/use-units';
 import type { BestSpeeds as Bests } from '@/speed/best';
 import { formatBest, WIDEST_SPEED } from '@/speed/format';
 
 type BestSpeedsProps = {
   bests: Bests;
-  /** `large` for the result, two by two. `small` for the list, in one row. */
+  /** `large` for the result, two by two. `small` for the list of the past sessions, in one row and paler. */
   size: 'large' | 'small';
 };
 
@@ -87,14 +87,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: Spacing.two,
     rowGap: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.yellow,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 12,
+    backgroundColor: Colors.yellowSoft,
   },
   blockLarge: {
+    ...Rounded.control,
     rowGap: Spacing.two,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 14,
+    backgroundColor: Colors.yellow,
   },
   cellLarge: {
     flexGrow: 1,
@@ -105,14 +108,14 @@ const styles = StyleSheet.create({
     flexBasis: 0,
   },
   distanceLarge: {
-    color: Colors.ink,
+    color: Colors.yellowInk,
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontSize: 16,
+    lineHeight: 24,
   },
   distanceSmall: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.yellowInk,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },

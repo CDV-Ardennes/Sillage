@@ -58,7 +58,7 @@ async function launch(): Promise<void> {
   );
 }
 
-async function press(name: string): Promise<void> {
+async function press(name: string | RegExp): Promise<void> {
   await fireEvent.press(await screen.findByRole('button', { name }));
 }
 
@@ -245,7 +245,7 @@ describe('ProfileScreen', () => {
     await act(() => changeClub('019c'));
 
     expect(screen.getByText('Club 019c')).toBeOnTheScreen();
-    await press('Voir mon club');
+    await press(/Voir mon club/);
     expect(onOpenClub).toHaveBeenCalledWith('019c');
     await press('Chercher un autre club');
     expect(onChooseClub).toHaveBeenCalledTimes(2);
