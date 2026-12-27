@@ -42,6 +42,7 @@ the same on iOS, Android and web (`PRODUCT.md`).
 - The app doesn't follow the dark mode of the system, nor the native look of
   the tab bars.
 - Keeping the screen on uses more battery during a session.
-- The public pages (ADR 0030) still have the former square blocks.
+- The public pages (ADR 0030) have the same look, with their own style sheet: a change of
+  the colors or of the corners of the app needs one there.
 - In Jest, `jest/setup.ts` takes the UI runtime out of Worklets, which has none
   with the resolver of Reanimated.
