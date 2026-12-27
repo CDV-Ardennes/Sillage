@@ -1,3 +1,4 @@
+import { Lexend_500Medium } from '@expo-google-fonts/lexend/500Medium';
 import { Lexend_600SemiBold } from '@expo-google-fonts/lexend/600SemiBold';
 import { Lexend_700Bold } from '@expo-google-fonts/lexend/700Bold';
 import { useFonts } from 'expo-font';
@@ -22,7 +23,11 @@ SplashScreen.preventAutoHideAsync();
 
 /** The tabs, and the pages of the clubs above them (ADR 0029). */
 export default function RootLayout() {
-  const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
+  const [fontsLoaded, fontsError] = useFonts({
+    Lexend_500Medium,
+    Lexend_600SemiBold,
+    Lexend_700Bold,
+  });
 
   useEffect(() => startUploads(), []);
   // Before the first reading of Garmin, which it follows.

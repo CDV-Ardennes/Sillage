@@ -2,9 +2,9 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Rounded, Spacing } from '@/constants/theme';
 
-/** The logo of the publisher, on its white block at the bottom left of a hollow field. */
+/** The logo of the publisher, on its white block at the bottom left of a field without a measurement. */
 export function PublisherLogo() {
   const { t } = useTranslation();
 
@@ -23,16 +23,15 @@ export function PublisherLogo() {
 
 const styles = StyleSheet.create({
   block: {
+    ...Rounded.control,
     alignSelf: 'flex-start',
     backgroundColor: Colors.white,
-    // Over the edge of the field: side by side, a line of blue shows between them.
-    marginLeft: -4,
-    marginBottom: -4,
+    margin: 20,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingVertical: 10,
   },
   logo: {
-    width: 128,
+    width: 120,
     aspectRatio: 988 / 459,
   },
 });

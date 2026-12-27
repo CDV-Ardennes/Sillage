@@ -1,6 +1,13 @@
 /* The public pages (ADR 0030, DESIGN.md). The colours are those of the mobile app (mobile/src/constants/theme.ts). */
 @font-face {
     font-family: Lexend;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/lexend-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: Lexend;
     font-weight: 600;
     font-display: swap;
     src: url('../fonts/lexend-600.woff2') format('woff2');
@@ -15,9 +22,19 @@
 
 :root {
     --blue: #0b3fa8;
+    --blue-deep: #082f82;
+    --blue-soft: #e6ecfa;
+    --blue-soft-pressed: #d3ddf3;
     --white: #fff;
     --white-pressed: #d3ddf3;
-    --ink: #0a0a0a;
+    --white-line: #d9e1f2;
+    --ink: #0b1b3f;
+    --slate: #45547a;
+    /* The larger the block, the rounder. */
+    --round-band: 2.5rem;
+    --round-field: 1.75rem;
+    --round-action: 1.625rem;
+    --round-control: 1.125rem;
     /* The sides of a band: its content is 70rem wide at most, and centered. */
     --side: max(1.5rem, (100% - 70rem) / 2);
 }
@@ -33,11 +50,20 @@ html {
 }
 
 body {
+    /* On a short page, the text takes the height that is left: the footer stays at the bottom. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     margin: 0;
-    background: var(--white);
+    /* The ground: the white blocks of the pages have round corners over it. */
+    background: var(--blue);
     color: var(--ink);
-    font: 600 1.125rem/1.6 Lexend, system-ui, sans-serif;
+    font: 500 1.125rem/1.6 Lexend, system-ui, sans-serif;
     overflow-wrap: anywhere;
+}
+
+main {
+    flex: 1 0 auto;
 }
 
 h1,
@@ -80,7 +106,9 @@ img {
 
 a {
     color: var(--blue);
-    text-underline-offset: 0.15em;
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
 }
 
 a[href^='tel:'] {
@@ -88,7 +116,7 @@ a[href^='tel:'] {
 }
 
 a:hover {
-    text-decoration-thickness: 3px;
+    text-decoration-thickness: 2px;
 }
 
 /* Ink and white together are visible on every ground. */
@@ -108,8 +136,8 @@ main:focus-visible {
     left: 1.5rem;
     transform: translateY(-110%);
     padding: 0.75rem 1rem;
+    border-radius: 0 0 var(--round-control) var(--round-control);
     background: var(--white);
-    color: var(--ink);
 }
 
 .skip-link:focus {
@@ -142,7 +170,16 @@ main:focus-visible {
     justify-content: space-between;
     gap: 1rem 2rem;
     padding: 1.5rem var(--side);
-    border-top: 4px solid var(--blue);
+    background: var(--white);
+}
+
+/* Under a blue band, the footer is a white block of its own, as the tab bar of the app. Under a white one, a line. */
+main:has(> .band--blue:last-child) + .site-footer {
+    border-radius: var(--round-band) var(--round-band) 0 0;
+}
+
+main.text + .site-footer {
+    border-top: 1px solid var(--white-line);
 }
 
 .site-footer nav {
@@ -161,6 +198,7 @@ main:focus-visible {
 .site-footer a {
     display: inline-block;
     padding: 0.625rem 0;
+    font-size: 1rem;
 }
 
 .site-footer a[aria-current] {
@@ -172,18 +210,22 @@ main:focus-visible {
 /* A page of text: the legal pages and the contact form */
 
 .text {
-    box-sizing: border-box;
-    max-width: 45rem;
-    margin: 0 auto;
-    padding: 2rem 1.5rem 3rem;
+    /* The text is 42rem wide at most, on a white block over the whole width. */
+    padding: 2.5rem max(1.5rem, (100% - 42rem) / 2) 4rem;
+    border-radius: var(--round-band) var(--round-band) 0 0;
+    background: var(--white);
 }
 
 .text h1 {
     margin-bottom: 0.5rem;
 }
 
+.text > h1 + p {
+    color: var(--slate);
+}
+
 .text h2 {
-    margin: 2.5rem 0 0.75rem;
+    margin: 3rem 0 0.75rem;
     font-size: 1.5rem;
 }
 
@@ -208,7 +250,6 @@ main:focus-visible {
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 0;
     font-family: inherit;
     font-weight: 700;
     line-height: 1.3;
@@ -222,6 +263,7 @@ main:focus-visible {
     max-width: 35rem;
     min-height: 5.25rem;
     padding: 0.5rem 1rem;
+    border-radius: var(--round-action);
     background: var(--blue);
     color: var(--white);
     font-size: 1.5rem;
@@ -230,19 +272,21 @@ main:focus-visible {
 .button {
     min-height: 3.5rem;
     padding: 0.5rem 1.5rem;
+    border-radius: var(--round-control);
     background: var(--blue);
     color: var(--white);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
 .block-button:is(:hover, :active),
 .button:is(:hover, :active) {
-    background: var(--ink);
+    background: var(--blue-deep);
 }
 
 .band--blue .block-button {
     background: var(--white);
-    color: var(--ink);
+    color: var(--blue);
 }
 
 .band--blue .block-button:is(:hover, :active) {
@@ -253,11 +297,19 @@ main:focus-visible {
 
 .band {
     padding: 3rem var(--side);
+    border-radius: var(--round-band);
+    background: var(--white);
 }
 
 .band--blue {
-    background: var(--blue);
+    border-radius: 0;
+    background: none;
     color: var(--white);
+}
+
+/* The wake of the logo, tone on tone, behind the introduction only. */
+.band:first-child {
+    background: url('wake.svg') no-repeat left -4rem top 1rem / min(56rem, 160%) auto;
 }
 
 .band--blue > .wrap > :not(.field) a:not(.block-button),
@@ -297,11 +349,23 @@ main:focus-visible {
     box-sizing: border-box;
     width: 100%;
     max-width: 20rem;
-    border: 4px solid var(--white);
+    border: 0.375rem solid var(--blue-deep);
+    border-radius: var(--round-field);
 }
 
 .capture--framed {
-    border-color: var(--ink);
+    border-color: var(--blue-soft);
+}
+
+/* Under the features and the first capture, over the whole width. */
+.captures {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .features__list {
@@ -313,12 +377,13 @@ main:focus-visible {
 }
 
 .features__list li {
-    padding-top: 1rem;
-    border-top: 4px solid var(--blue);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--white-line);
 }
 
 .features__list p {
-    margin: 0.5rem 0 0;
+    margin: 0.375rem 0 0;
+    color: var(--slate);
 }
 
 .statement {
@@ -332,7 +397,7 @@ main:focus-visible {
 .requests {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2.5rem;
+    gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -343,6 +408,9 @@ main:focus-visible {
     flex-direction: column;
     align-items: flex-start;
     justify-content: space-between;
+    padding: 1.5rem;
+    border-radius: var(--round-field);
+    background: var(--blue-soft);
 }
 
 .requests .button {
@@ -355,7 +423,8 @@ main:focus-visible {
 
 .field {
     align-self: start;
-    padding: 1.5rem;
+    padding: 1.75rem;
+    border-radius: var(--round-field);
     background: var(--white);
     color: var(--ink);
 }
@@ -370,6 +439,7 @@ main:focus-visible {
 }
 
 .field li::marker {
+    color: var(--blue);
     font-weight: 700;
 }
 
@@ -400,6 +470,11 @@ main:focus-visible {
 
     .features__list {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .captures {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
     }
 
     .intro,
@@ -440,10 +515,12 @@ main:focus-visible {
     display: block;
     margin-bottom: 0.5rem;
     padding: 0;
+    font-weight: 600;
 }
 
 .form-row .help-text {
     margin: 0 0 0.5rem;
+    color: var(--slate);
     font-size: 1rem;
 }
 
@@ -451,10 +528,10 @@ main:focus-visible {
     box-sizing: border-box;
     display: block;
     width: 100%;
-    min-height: 3.5rem;
-    padding: 0.75rem;
-    border: 4px solid var(--ink);
-    border-radius: 0;
+    min-height: 3.75rem;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--slate);
+    border-radius: var(--round-control);
     background: var(--white);
     color: var(--ink);
     font: inherit;
@@ -471,7 +548,7 @@ main:focus-visible {
 .form-row > ul {
     margin: 0.5rem 0 0;
     padding: 0;
-    font-weight: 700;
+    font-weight: 600;
     list-style: none;
 }
 
@@ -487,22 +564,25 @@ main:focus-visible {
     gap: 0.75rem;
     box-sizing: border-box;
     min-height: 4rem;
-    padding: 0.5rem 0.75rem;
-    border: 4px solid var(--ink);
+    padding: 0.5rem 1rem;
+    border-radius: var(--round-control);
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-weight: 600;
     cursor: pointer;
 }
 
 .choice:hover {
-    background: var(--white-pressed);
+    background: var(--blue-soft-pressed);
 }
 
 .choice:has(:checked) {
-    background: var(--ink);
+    background: var(--blue);
     color: var(--white);
 }
 
 .choice:has(:focus-visible) {
-    outline: 3px solid var(--blue);
+    outline: 3px solid var(--ink);
     outline-offset: 3px;
 }
 
@@ -512,6 +592,10 @@ main:focus-visible {
     height: 1.5rem;
     margin: 0;
     accent-color: var(--blue);
+}
+
+.choice :checked {
+    accent-color: var(--white);
 }
 
 .choice input:focus-visible {
@@ -530,7 +614,8 @@ main:focus-visible {
 
 .alert {
     margin: 1.5rem 0;
-    padding: 1rem 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--round-field);
     background: var(--ink);
     color: var(--white);
 }

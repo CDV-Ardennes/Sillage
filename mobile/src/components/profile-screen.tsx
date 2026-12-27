@@ -12,8 +12,10 @@ import { FieldButton } from '@/components/field-button';
 import { GarminSection } from '@/components/garmin-section';
 import { LegalSection } from '@/components/legal-links';
 import { NicknameField } from '@/components/nickname-field';
+import { Section } from '@/components/section';
+import { TextButton } from '@/components/text-button';
 import { UnitsSection } from '@/components/units-section';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useAuth } from '@/hooks/use-auth';
 import type { Profile } from '@/profile/profile';
@@ -31,8 +33,14 @@ export function ProfileScreen({ isFocused = true, ...navigation }: ProfileScreen
 
   if (auth.status !== 'loggedIn') {
     return (
-      <AccountView title={t('profile.screen.title')} field="white" hasTabBar isFocused={isFocused}>
-        <AccountText>{t('profile.screen.disabled')}</AccountText>
+      <AccountView
+        title={t('profile.screen.title')}
+        field="sections"
+        hasTabBar
+        isFocused={isFocused}>
+        <Section>
+          <AccountText isStrong>{t('profile.screen.disabled')}</AccountText>
+        </Section>
         <UnitsSection />
       </AccountView>
     );
@@ -97,6 +105,7 @@ function ProfileView({
         />
         <FieldButton
           label={t('profile.screen.cancel')}
+          tone="soft"
           disabled={isBusy}
           onPress={() => open('view')}
         />
@@ -120,10 +129,11 @@ function ProfileView({
             onPress={() => open('view')}
           />
         }>
-        <AccountText>{t('profile.screen.deleteWarning')}</AccountText>
+        <AccountText isStrong>{t('profile.screen.deleteWarning')}</AccountText>
         {error !== null && <AccountError>{error}</AccountError>}
         <FieldButton
           label={t(isBusy ? 'profile.screen.deleting' : 'profile.screen.confirmDelete')}
+          tone="soft"
           disabled={isBusy}
           onPress={() => void run('delete', deleteAccount)}
         />
@@ -132,30 +142,20 @@ function ProfileView({
   }
 
   return (
-    <AccountView
-      title={t('profile.screen.title')}
-      field="white"
-      hasTabBar
-      isFocused={isFocused}
-      action={
-        <BlockButton
-          label={t(isBusy ? 'profile.screen.loggingOut' : 'profile.screen.logOut')}
-          tone="white"
-          busy={isBusy}
-          onPress={() => void run('logOut', logOut)}
+    <AccountView title={t('profile.screen.title')} field="sections" hasTabBar isFocused={isFocused}>
+      <Section>
+        <View>
+          <AccountText>{t('profile.nickname.label')}</AccountText>
+          <Text style={styles.nickname}>{nickname}</Text>
+        </View>
+        <AccountText>{t('profile.screen.visibility')}</AccountText>
+        <FieldButton
+          label={t('profile.screen.change')}
+          tone="soft"
+          disabled={isBusy}
+          onPress={() => open('edit')}
         />
-      }>
-      <View>
-        <AccountText>{t('profile.nickname.label')}</AccountText>
-        <Text style={styles.nickname}>{nickname}</Text>
-      </View>
-      <AccountText>{t('profile.screen.visibility')}</AccountText>
-      {error !== null && <AccountError>{error}</AccountError>}
-      <FieldButton
-        label={t('profile.screen.change')}
-        disabled={isBusy}
-        onPress={() => open('edit')}
-      />
+      </Section>
       <ClubSection
         club={club}
         disabled={isBusy}
@@ -165,25 +165,33 @@ function ProfileView({
       <GarminSection disabled={isBusy} />
       <UnitsSection />
       <LegalSection />
-      <View style={styles.space} />
+      {error !== null && <AccountError tone="white">{error}</AccountError>}
       <FieldButton
-        label={t('profile.screen.delete')}
+        label={t(isBusy ? 'profile.screen.loggingOut' : 'profile.screen.logOut')}
+        tone="deep"
         disabled={isBusy}
-        onPress={() => open('delete')}
+        onPress={() => void run('logOut', logOut)}
       />
+      <View style={styles.delete}>
+        <TextButton
+          label={t('profile.screen.delete')}
+          look="underlined"
+          disabled={isBusy}
+          onPress={() => open('delete')}
+        />
+      </View>
     </AccountView>
   );
 }
 
 const styles = StyleSheet.create({
   nickname: {
-    paddingVertical: Spacing.one,
     color: Colors.ink,
     fontFamily: Lexend.bold,
-    fontSize: 36,
-    lineHeight: 45,
+    fontSize: 32,
+    lineHeight: 40,
   },
-  space: {
-    flexGrow: 1,
+  delete: {
+    alignItems: 'center',
   },
 });

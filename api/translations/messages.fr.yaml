@@ -125,6 +125,10 @@ site:
         for_android: Il faut un téléphone Android.
         speed_capture: 'L’écran Vitesse pendant une session : 17,6 nœuds en très grands chiffres, et 21,3 nœuds de meilleure vitesse sur 100 m.'
         records_capture: 'L’écran Records : le classement des windfoils sur 100 m dans une zone, avec le pseudo, le club et la vitesse de chaque marin.'
+        result_capture: 'L’écran d’une session terminée : les meilleures vitesses sur 100 m, 500 m, 1 000 m et 1 mille.'
+        map_capture: 'L’écran Carte : une zone de record sur un lac, avec les lignes de départ et d’arrivée d’un parcours.'
+        club_capture: 'La page d’un club : son nombre de membres et leur classement.'
+        import_capture: 'L’import des activités Garmin : les sessions à cocher, avec le support de chacune.'
     features:
         heading: Ce que fait Sillage
         speed:

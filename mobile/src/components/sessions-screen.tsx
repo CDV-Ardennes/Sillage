@@ -9,9 +9,12 @@ import { BestSpeeds, BestSpeedsCaption } from '@/components/best-speeds';
 import { FieldButton } from '@/components/field-button';
 import { Figure } from '@/components/figure';
 import { GarminLine, type GarminLineProps } from '@/components/garmin-line';
+import { IconText } from '@/components/icon-text';
 import { ImportView } from '@/components/import-screen';
+import { ScreenHeader } from '@/components/screen-header';
 import { TextButton } from '@/components/text-button';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Wake } from '@/components/wake';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 import { fetchCourseTimes, type CourseSplit, type CourseTime } from '@/courses/course-times';
 import { syncGarmin } from '@/garmin/sync';
 import { useAction } from '@/hooks/use-action';
@@ -38,37 +41,39 @@ function SessionItem({ session, courseTimes }: SessionItemProps) {
     <View style={styles.item}>
       <View style={styles.itemHeader}>
         <Text style={styles.date}>{formatDateTime(session.startedAt)}</Text>
-        {session.source === 'file' && (
-          <Text style={styles.date}>{t('sessions.screen.imported')}</Text>
-        )}
-        {session.source === 'garmin' && (
-          <Text style={styles.date}>
-            {session.device === null
-              ? t('sessions.screen.garmin')
-              : t('sessions.screen.garminDevice', { device: session.device })}
-          </Text>
-        )}
         <View style={styles.boat}>
           <Text style={styles.boatType}>{t(`boatTypes.${session.boatType}`)}</Text>
           <Figure
             text={duration}
             size={20 * fontScale}
-            color={Colors.ink}
+            color={Colors.slate}
             accessibilityLabel={t('speed.screen.durationLabel', { duration })}
           />
         </View>
-        {/* Without login, a session is never sent. */}
-        {session.profileId !== null && (
-          <Text style={styles.date}>
-            {t(
-              !session.isUploaded
-                ? 'sessions.screen.waiting'
-                : session.isRanked
-                  ? 'sessions.screen.uploaded'
-                  : 'sessions.screen.takenOut',
-            )}
-          </Text>
-        )}
+        <View style={styles.states}>
+          {/* Without login, a session is never sent. */}
+          {session.profileId !== null && (
+            <IconText icon={session.isUploaded ? 'check' : 'clock'} look="detail">
+              {t(
+                !session.isUploaded
+                  ? 'sessions.screen.waiting'
+                  : session.isRanked
+                    ? 'sessions.screen.uploaded'
+                    : 'sessions.screen.takenOut',
+              )}
+            </IconText>
+          )}
+          {session.source === 'file' && (
+            <Text style={styles.date}>{t('sessions.screen.imported')}</Text>
+          )}
+          {session.source === 'garmin' && (
+            <Text style={styles.date}>
+              {session.device === null
+                ? t('sessions.screen.garmin')
+                : t('sessions.screen.garminDevice', { device: session.device })}
+            </Text>
+          )}
+        </View>
         {courseTimes.map(({ courseId, courseName, time, splits }) => (
           <CourseTimeRow
             key={courseId}
@@ -102,7 +107,7 @@ function CourseTimeRow({ course, time, splits }: CourseTimeRowProps) {
   const label = [t('sessions.screen.courseTime', { course, time }), ...splitTexts].join(', ');
 
   return (
-    <View accessible accessibilityLabel={label}>
+    <View accessible accessibilityLabel={label} style={styles.courseTime}>
       <View style={styles.course}>
         <Text style={styles.courseName}>{course}</Text>
         <Figure text={time} size={20 * fontScale} color={Colors.ink} accessibilityLabel={label} />
@@ -135,7 +140,7 @@ function RankedButton({ session: { id, startedAt, isRanked } }: { session: Saved
         accessibilityLabel={t(`sessions.screen.${action}Label`, {
           date: formatDateTime(startedAt),
         })}
-        tone="ink"
+        look="blue"
         disabled={running !== null}
         onPress={() => void run('rank', () => setSessionRanked(id, !isRanked))}
       />
@@ -157,7 +162,7 @@ function DeleteButton({ session: { id, startedAt } }: { session: SavedSession })
         label={t('sessions.screen.delete')}
         // The list has the same button for each session.
         accessibilityLabel={t('sessions.screen.deleteLabel', { date })}
-        tone="ink"
+        look="blue"
         onPress={() => {
           clearError();
           setIsConfirming(true);
@@ -169,10 +174,13 @@ function DeleteButton({ session: { id, startedAt } }: { session: SavedSession })
   return (
     <View style={styles.confirmation}>
       {/* At the place of the button: a double tap deletes nothing. */}
-      <AccountText isAnnounced>{t('sessions.screen.deleteWarning')}</AccountText>
+      <AccountText isAnnounced isStrong>
+        {t('sessions.screen.deleteWarning')}
+      </AccountText>
       {error !== null && <AccountError>{error}</AccountError>}
       <FieldButton
         label={t('sessions.screen.confirmDelete')}
+        tone="soft"
         accessibilityLabel={t('sessions.screen.confirmDeleteLabel', { date })}
         disabled={running !== null}
         onPress={() => void run('delete', async () => deleteSession(id))}
@@ -199,6 +207,7 @@ function Empty({ canImport }: { canImport: boolean }) {
 
   return (
     <View style={styles.empty}>
+      <Wake top="58%" />
       <Text style={styles.emptyTitle}>{t('sessions.screen.empty')}</Text>
       <Text style={styles.emptyHint}>{t('sessions.screen.emptyHint')}</Text>
       {canImport && <Text style={styles.emptyHint}>{t('sessions.screen.importHint')}</Text>}
@@ -249,15 +258,12 @@ export function SessionsView({
         contentContainerStyle={styles.content}
         ListHeaderComponentStyle={styles.header}
         ListHeaderComponent={
-          <View>
-            <View style={styles.titleRow}>
-              <Text style={styles.title} role="heading">
-                {t('sessions.screen.title')}
-              </Text>
-              {onImport !== undefined && (
-                <TextButton label={t('sessions.screen.import')} onPress={onImport} />
-              )}
-            </View>
+          <>
+            <ScreenHeader
+              size="large"
+              action={onImport && { label: t('sessions.screen.import'), onPress: onImport }}>
+              {t('sessions.screen.title')}
+            </ScreenHeader>
             {hasImportError && (
               <Text style={styles.caption} role="alert">
                 {t('sessions.screen.importError')}
@@ -268,7 +274,7 @@ export function SessionsView({
             {hasCourseTimesError && (
               <Text style={styles.caption}>{t('sessions.screen.courseTimesError')}</Text>
             )}
-          </View>
+          </>
         }
         ListEmptyComponent={
           !isSupported ? (
@@ -377,44 +383,32 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MaxFieldWidth,
     gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Gutter,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
+    paddingBottom: Gutter,
   },
-  // With the gap of the list: as far from the title as on the other screens.
   header: {
-    paddingBottom: Spacing.two,
-  },
-  titleRow: {
-    minHeight: 32,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: Spacing.three,
-  },
-  title: {
-    color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
+    gap: Spacing.three,
   },
   caption: {
     color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
   item: {
+    ...Rounded.block,
+    overflow: 'hidden',
     backgroundColor: Colors.white,
   },
   itemHeader: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingHorizontal: 20,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
   },
   date: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -432,19 +426,29 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 28,
   },
+  states: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 14,
+  },
+  courseTime: {
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: Colors.whiteLine,
+  },
   course: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: Spacing.three,
-    paddingTop: Spacing.one,
   },
   courseName: {
     flex: 1,
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontSize: 17,
+    lineHeight: 25,
   },
   splits: {
     flexDirection: 'row',
@@ -452,10 +456,10 @@ const styles = StyleSheet.create({
     columnGap: Spacing.three,
   },
   split: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
   actions: {
     flexDirection: 'row',
@@ -463,7 +467,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
   },
   ranked: {
     flexShrink: 1,
@@ -473,9 +478,10 @@ const styles = StyleSheet.create({
   // Under « Retirer des records », over the whole width.
   confirmation: {
     width: '100%',
-    gap: Spacing.three,
+    gap: 12,
   },
   message: {
+    ...Rounded.field,
     flexGrow: 1,
     justifyContent: 'center',
     padding: Spacing.four,
@@ -484,26 +490,27 @@ const styles = StyleSheet.create({
   messageText: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 32,
   },
   empty: {
+    ...Rounded.field,
     flexGrow: 1,
-    gap: Spacing.three,
+    gap: 14,
     padding: Spacing.four,
-    borderWidth: 4,
-    borderColor: Colors.white,
+    overflow: 'hidden',
+    backgroundColor: Colors.blueDeep,
   },
   emptyTitle: {
     color: Colors.white,
     fontFamily: Lexend.bold,
-    fontSize: 36,
-    lineHeight: 45,
+    fontSize: 32,
+    lineHeight: 41,
   },
   emptyHint: {
     color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
+    fontFamily: Lexend.medium,
+    fontSize: 17,
     lineHeight: 26,
   },
 });

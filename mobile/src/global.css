@@ -1,10 +1,10 @@
 ::selection {
-  background: #0a0a0a;
+  background: #0b1b3f;
   color: #ffffff;
 }
 
 /* Ink and white together: visible on the blue ground, on the white blocks and on the red one. */
 :focus-visible {
-  outline: 3px solid #0a0a0a;
+  outline: 3px solid #0b1b3f;
   box-shadow: 0 0 0 6px #ffffff;
 }

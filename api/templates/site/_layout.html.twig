@@ -14,6 +14,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#0b3fa8">
         <title>{{ title|raw }}</title>
         <meta name="description" content="{{ description|raw }}">
         <link rel="canonical" href="{{ url(app.current_route) }}">
@@ -30,7 +31,7 @@
         <meta property="og:image:alt" content="{{ 'site.og_image'|trans }}">
         <meta name="twitter:card" content="summary_large_image">
         <link rel="icon" href="{{ asset('sillage-icon.png') }}">
-        <link rel="preload" href="{{ asset('fonts/lexend-600.woff2') }}" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="{{ asset('fonts/lexend-500.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/lexend-700.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="{{ asset('site/page.css') }}">
     </head>

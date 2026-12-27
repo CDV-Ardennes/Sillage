@@ -1,33 +1,28 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 
 type ChoiceGridProps<T> = {
   /** What is chosen, for the screen readers. */
   label: string;
-  /** `spokenLabel` is for the screen readers, when the label has a symbol. */
-  options: readonly { value: T; label: string; spokenLabel?: string }[];
+  options: readonly { value: T; label: string }[];
   /** `undefined` before the first choice. */
   selected: T | undefined;
   /** The rows share the height that is left. */
   isStretched?: boolean;
-  /** In a white field: the cells have an ink edge. The field is narrow, so they go in one column with a large text. */
-  isOnWhite?: boolean;
   onSelect: (value: T) => void;
 };
 
-/** Two columns of cells, large enough for a wet thumb. */
+/** Two columns of cells on the blue ground, large enough for a wet thumb. The selected one is white. */
 export function ChoiceGrid<T extends string | null>({
   label,
   options,
   selected,
   isStretched = false,
-  isOnWhite = false,
   onSelect,
 }: ChoiceGridProps<T>) {
   const { fontScale } = useWindowDimensions();
-
   return (
     <View
       role="radiogroup"
@@ -41,14 +36,13 @@ export function ChoiceGrid<T extends string | null>({
             key={option.value}
             role="radio"
             aria-checked={isSelected}
-            aria-label={option.spokenLabel}
             onPress={() => onSelect(option.value)}
             style={({ pressed }) => [
               styles.cell,
-              isOnWhite && styles.cellOnWhite,
-              isOnWhite && fontScale > 1.2 && styles.cellWide,
-              pressed && styles.cellPressed,
+              // A long name doesn't fit in half of the width.
+              fontScale > 1.3 && styles.cellWide,
               isSelected && styles.cellSelected,
+              pressed && (isSelected ? styles.cellSelectedPressed : styles.cellPressed),
             ]}>
             <Text style={[styles.label, isSelected && styles.labelSelected]}>{option.label}</Text>
             {/* Always there, so that the label doesn't break differently when it is selected. */}
@@ -56,7 +50,7 @@ export function ChoiceGrid<T extends string | null>({
               {isSelected && (
                 <Image
                   source={require('@/assets/images/check.svg')}
-                  tintColor={Colors.white}
+                  tintColor={Colors.blue}
                   style={styles.check}
                   accessible={false}
                 />
@@ -73,13 +67,14 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    gap: 10,
   },
   gridStretched: {
     flexGrow: 1,
     alignContent: 'stretch',
   },
   cell: {
+    ...Rounded.control,
     flexGrow: 1,
     // Two columns: three cells never fit.
     flexBasis: '40%',
@@ -87,33 +82,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
-    paddingLeft: Spacing.two,
-    paddingRight: Spacing.one,
-    borderWidth: 4,
-    borderColor: Colors.white,
-    backgroundColor: Colors.white,
-  },
-  cellOnWhite: {
-    borderColor: Colors.ink,
+    paddingLeft: Spacing.three,
+    paddingRight: Spacing.two,
+    paddingVertical: Spacing.two,
+    backgroundColor: Colors.blueDeep,
   },
   cellWide: {
     flexBasis: '100%',
   },
   cellPressed: {
-    backgroundColor: Colors.whitePressed,
+    backgroundColor: Colors.blueDeepPressed,
   },
   cellSelected: {
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.white,
+  },
+  cellSelectedPressed: {
+    backgroundColor: Colors.whitePressed,
   },
   label: {
     flex: 1,
-    color: Colors.ink,
+    color: Colors.white,
     fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 23,
   },
   labelSelected: {
-    color: Colors.white,
+    color: Colors.ink,
+    fontFamily: Lexend.bold,
   },
   check: {
     width: 24,

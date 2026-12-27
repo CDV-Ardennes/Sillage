@@ -10,9 +10,11 @@ import { clubPath, fetchClub, type ClubDetail } from '@/clubs/clubs';
 import { AccountError, AccountText } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { FieldButton } from '@/components/field-button';
+import { IconText } from '@/components/icon-text';
 import { RankingsView } from '@/components/rankings-view';
 import { ScreenHeader } from '@/components/screen-header';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Section } from '@/components/section';
+import { Colors, Lexend } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 import { useAnswer } from '@/hooks/use-answer';
 import { useAuth } from '@/hooks/use-auth';
@@ -36,24 +38,23 @@ export function ClubScreen({ id, onBack }: ClubScreenProps) {
   const isLoggedIn = auth.status === 'loggedIn';
   const { status, answer: club, retry } = useAnswer(clubPath(id), fetchClub, isLoggedIn, version);
   const header = (
-    <ScreenHeader
-      title={t('clubs.page.title')}
-      action={{ label: t('clubs.back'), onPress: onBack }}
-    />
+    <ScreenHeader size="large" action={{ label: t('clubs.back'), onPress: onBack }}>
+      {t('clubs.page.title')}
+    </ScreenHeader>
   );
 
   if (!isLoggedIn || club === null) {
     return (
       <AccountView title={header} field="white">
         {!isLoggedIn ? (
-          <AccountText>{t('clubs.disabled')}</AccountText>
+          <AccountText isStrong>{t('clubs.disabled')}</AccountText>
         ) : status === 'error' ? (
           <>
             <AccountError>{t('clubs.page.loadingError')}</AccountError>
             <FieldButton label={t('clubs.retry')} onPress={retry} />
           </>
         ) : (
-          <AccountText>{t('clubs.page.loading')}</AccountText>
+          <AccountText isStrong>{t('clubs.page.loading')}</AccountText>
         )}
       </AccountView>
     );
@@ -106,9 +107,12 @@ function ClubBlock({ club, ownClub, onChanged }: ClubBlockProps) {
     if (ownClub?.id === club.id) {
       return (
         <>
-          <AccountText>{t('clubs.page.own')}</AccountText>
+          <IconText icon="check" look="state">
+            {t('clubs.page.own')}
+          </IconText>
           <FieldButton
             label={t(isBusy ? 'clubs.page.leaving' : 'clubs.page.leave')}
+            tone="soft"
             disabled={isBusy}
             onPress={() => void leave()}
           />
@@ -118,7 +122,7 @@ function ClubBlock({ club, ownClub, onChanged }: ClubBlockProps) {
     if (ownClub !== null && isConfirming) {
       return (
         <>
-          <AccountText>
+          <AccountText isStrong>
             {t('clubs.page.replaceWarning', { former: ownClub.name, next: club.name })}
           </AccountText>
           <FieldButton
@@ -128,6 +132,7 @@ function ClubBlock({ club, ownClub, onChanged }: ClubBlockProps) {
           />
           <FieldButton
             label={t('clubs.page.cancel')}
+            tone="soft"
             disabled={isBusy}
             onPress={() => {
               clearError();
@@ -147,7 +152,7 @@ function ClubBlock({ club, ownClub, onChanged }: ClubBlockProps) {
   }
 
   return (
-    <View style={styles.block}>
+    <Section>
       {club.logoUrl !== null && (
         <Image
           source={{ uri: club.logoUrl }}
@@ -167,7 +172,7 @@ function ClubBlock({ club, ownClub, onChanged }: ClubBlockProps) {
       </View>
       {error !== null && <AccountError>{error}</AccountError>}
       {actions()}
-    </View>
+    </Section>
   );
 }
 
@@ -176,18 +181,13 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.blue,
   },
-  block: {
-    gap: Spacing.three,
-    padding: Spacing.four,
-    backgroundColor: Colors.white,
-  },
   logo: {
     height: 96,
   },
   name: {
     color: Colors.ink,
     fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 26,
+    lineHeight: 34,
   },
 });

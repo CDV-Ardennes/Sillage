@@ -6,8 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fetchClubs, toClubFeatures } from '@/clubs/clubs';
 import { FieldButton } from '@/components/field-button';
+import { SwipeArea } from '@/components/tab-swipe';
 import { INITIAL_VIEW, MAP_STYLE_URL } from '@/constants/map';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 import { fetchCourses, lineNamesOf, toCourseFeatures } from '@/courses/courses';
 import { useCollection } from '@/hooks/use-collection';
 import { useIsAppVisible } from '@/hooks/use-is-app-visible';
@@ -28,7 +29,7 @@ type BandProps = {
   action?: { label: string; onPress: () => void };
 };
 
-/** The white block under the map. It is always there, so that the map doesn't move. */
+/** The white block over the bottom of the map. It is always there, so that the map doesn't move. */
 function Band({ name, text, detail, action }: BandProps) {
   const announcement = [name, text, detail].filter((part) => part !== undefined).join(', ');
 
@@ -40,14 +41,17 @@ function Band({ name, text, detail, action }: BandProps) {
   }, [announcement]);
 
   return (
-    <View style={styles.band}>
-      <View accessibilityLiveRegion="polite">
-        {name !== undefined && <Text style={styles.name}>{name}</Text>}
-        {text !== undefined && <Text style={styles.message}>{text}</Text>}
-        {detail !== undefined && <Text style={styles.message}>{detail}</Text>}
+    // The map keeps its own moves: only the band leads to the next tab.
+    <SwipeArea>
+      <View style={styles.band}>
+        <View accessibilityLiveRegion="polite">
+          {name !== undefined && <Text style={styles.name}>{name}</Text>}
+          {text !== undefined && <Text style={styles.message}>{text}</Text>}
+          {detail !== undefined && <Text style={styles.message}>{detail}</Text>}
+        </View>
+        {action !== undefined && <FieldButton {...action} />}
       </View>
-      {action !== undefined && <FieldButton {...action} />}
-    </View>
+    </SwipeArea>
   );
 }
 
@@ -159,6 +163,8 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
         mapStyle={MAP_STYLE_URL}
         style={styles.map}
         compassPosition={{ top: insets.top + Spacing.two, right: Spacing.two }}
+        attributionPosition={{ bottom: ORNAMENT_BOTTOM, right: Spacing.two }}
+        logoPosition={{ bottom: ORNAMENT_BOTTOM, left: Spacing.two }}
         touchPitch={false}
         onPress={() => setSelection(null)}>
         {/* Always mounted: iOS ignores the initial view of a camera that comes after the map. */}
@@ -177,7 +183,10 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
           <Layer
             id="record-areas-fill"
             type="fill"
-            paint={{ 'fill-color': Colors.blue, 'fill-opacity': 0.35 }}
+            paint={{
+              'fill-color': Colors.blue,
+              'fill-opacity': ['case', ['==', ['get', 'id'], areaId ?? ''], 0.35, 0.22],
+            }}
           />
           <Layer
             id="record-areas-line"
@@ -266,6 +275,10 @@ export function MapScreen({ isFocused = true, onShowRecords, onShowClub }: MapSc
   );
 }
 
+/** The round corners of the band are over the map. */
+const BAND_OVERLAP = Rounded.field.borderRadius;
+const ORNAMENT_BOTTOM = BAND_OVERLAP + Spacing.two;
+
 /** Lexend isn't among the fonts of the map. */
 const MAP_FONT = ['Noto Sans Bold'];
 const MAP_TEXT_COLORS = {
@@ -277,7 +290,7 @@ const MAP_TEXT_COLORS = {
 const BOUNDS_PADDING = {
   top: Spacing.six,
   right: Spacing.five,
-  bottom: Spacing.five,
+  bottom: Spacing.five + BAND_OVERLAP,
   left: Spacing.five,
 };
 
@@ -290,23 +303,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   band: {
-    minHeight: 84,
+    minHeight: 92,
     justifyContent: 'center',
-    gap: Spacing.three,
+    gap: 14,
+    marginTop: -BAND_OVERLAP,
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
+    paddingVertical: 20,
+    borderTopLeftRadius: BAND_OVERLAP,
+    borderTopRightRadius: BAND_OVERLAP,
+    borderCurve: 'continuous',
     backgroundColor: Colors.white,
   },
   name: {
     color: Colors.ink,
     fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 26,
+    lineHeight: 34,
   },
   message: {
-    color: Colors.ink,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 25,
   },
 });

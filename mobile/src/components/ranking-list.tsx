@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountError, AccountText } from '@/components/account-text';
 import { FieldButton } from '@/components/field-button';
 import { Figure, figureWidth } from '@/components/figure';
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 
 export type RankingLine = {
   /** Two sailors never have the same rank. */
@@ -41,13 +41,24 @@ export function RankingList({ header, lines, ownLine, message }: RankingListProp
       <FlatList
         data={lines}
         keyExtractor={({ rank }) => String(rank)}
-        renderItem={({ item }) =>
-          ownLine !== null && item.rank === ownLine.rank ? (
-            <Line line={ownLine} isOwn />
-          ) : (
-            <Line line={item} />
-          )
-        }
+        renderItem={({ item, index }) => {
+          const isOwn = item.rank === ownLine?.rank;
+
+          return (
+            <View
+              style={[
+                index === 0 && styles.first,
+                index === lines.length - 1 && styles.last,
+                styles.sheet,
+              ]}>
+              {/* The ground of the line of the sailor already separates it. */}
+              {index > 0 && !isOwn && lines[index - 1].rank !== ownLine?.rank && (
+                <View style={styles.separator} />
+              )}
+              <Line line={isOwn ? ownLine : item} isOwn={isOwn} />
+            </View>
+          );
+        }}
         alwaysBounceVertical={false}
         contentContainerStyle={styles.content}
         ListHeaderComponentStyle={styles.header}
@@ -60,14 +71,14 @@ export function RankingList({ header, lines, ownLine, message }: RankingListProp
                 <FieldButton label={t('records.screen.retry')} onPress={message.retry} />
               </>
             ) : (
-              <AccountText>{message.text}</AccountText>
+              <AccountText isStrong>{message.text}</AccountText>
             )}
           </View>
         }
       />
       {ownLine !== null && ownLine.rank > lines.length && (
-        <View style={styles.pinned}>
-          <View style={styles.pinnedLine}>
+        <View style={styles.pinnedSpace}>
+          <View style={styles.pinned}>
             <Line line={ownLine} isOwn />
           </View>
         </View>
@@ -76,31 +87,40 @@ export function RankingList({ header, lines, ownLine, message }: RankingListProp
   );
 }
 
-const RANK_SIZE = 20;
-const VALUE_SIZE = 28;
+const RANK_SIZE = 18;
+const VALUE_SIZE = 26;
 /** Width kept for the nickname: the value goes under it when the text is too large for one row. */
 const SAILOR_WIDTH = 88;
 
-/** One sailor. The sailor of this phone has an ink block, and « Vous ». */
-function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
+/** One sailor. The sailor of this phone has a soft blue ground, and « Vous ». */
+function Line({ line, isOwn }: { line: RankingLine; isOwn: boolean }) {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
   const rank = String(line.rank);
-  const color = isOwn ? Colors.white : Colors.ink;
 
   return (
     <View accessible accessibilityLabel={line.label} style={[styles.line, isOwn && styles.lineOwn]}>
       <View style={{ minWidth: figureWidth('100', RANK_SIZE * fontScale) }}>
-        <Figure text={rank} size={RANK_SIZE * fontScale} color={color} accessibilityLabel={rank} />
+        <Figure
+          text={rank}
+          size={RANK_SIZE * fontScale}
+          color={isOwn ? Colors.blue : Colors.slate}
+          accessibilityLabel={rank}
+        />
       </View>
       <View style={[styles.sailor, { flexBasis: SAILOR_WIDTH * fontScale }]}>
-        <Text style={[styles.nickname, isOwn && styles.onInk]}>{line.nickname}</Text>
-        {line.club !== null && (
-          <Text style={[styles.detail, isOwn && styles.onInk]}>{line.club}</Text>
-        )}
+        <View style={styles.name}>
+          <Text style={styles.nickname}>{line.nickname}</Text>
+          {isOwn && (
+            <View style={styles.tag}>
+              <Text style={styles.tagText}>{t('records.screen.you')}</Text>
+            </View>
+          )}
+        </View>
+        {line.club !== null && <Text style={styles.detail}>{line.club}</Text>}
         <View style={styles.details}>
-          {[...line.details, ...(isOwn ? [t('records.screen.you')] : [])].map((detail) => (
-            <Text key={detail} style={[styles.detail, isOwn && styles.onInk]}>
+          {line.details.map((detail) => (
+            <Text key={detail} style={styles.detail}>
               {detail}
             </Text>
           ))}
@@ -110,7 +130,7 @@ function Line({ line, isOwn = false }: { line: RankingLine; isOwn?: boolean }) {
         <Figure
           text={line.value}
           size={VALUE_SIZE * fontScale}
-          color={color}
+          color={isOwn ? Colors.blue : Colors.ink}
           accessibilityLabel={line.value}
         />
       </View>
@@ -128,20 +148,39 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     width: '100%',
     maxWidth: MaxFieldWidth,
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Gutter,
     paddingTop: Spacing.two,
-    paddingBottom: Spacing.four,
+    paddingBottom: Gutter,
   },
   header: {
-    gap: Spacing.two,
-    paddingBottom: Spacing.one,
+    gap: Spacing.three,
+    paddingBottom: 12,
   },
   message: {
+    ...Rounded.block,
     flexGrow: 1,
     gap: Spacing.four,
     padding: Spacing.four,
     backgroundColor: Colors.white,
+  },
+  // The lines are one white block.
+  sheet: {
+    overflow: 'hidden',
+    borderCurve: 'continuous',
+    backgroundColor: Colors.white,
+  },
+  first: {
+    borderTopLeftRadius: Rounded.block.borderRadius,
+    borderTopRightRadius: Rounded.block.borderRadius,
+  },
+  last: {
+    borderBottomLeftRadius: Rounded.block.borderRadius,
+    borderBottomRightRadius: Rounded.block.borderRadius,
+  },
+  separator: {
+    height: 1,
+    marginHorizontal: Spacing.three,
+    backgroundColor: Colors.whiteLine,
   },
   line: {
     flexDirection: 'row',
@@ -149,11 +188,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: Spacing.two,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.white,
+    paddingVertical: 12,
   },
   lineOwn: {
-    backgroundColor: Colors.ink,
+    backgroundColor: Colors.blueSoft,
   },
   sailor: {
     flexGrow: 1,
@@ -163,15 +201,33 @@ const styles = StyleSheet.create({
   value: {
     marginLeft: 'auto',
   },
+  name: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: Spacing.two,
+  },
   nickname: {
+    flexShrink: 1,
     color: Colors.ink,
     fontFamily: Lexend.bold,
     fontSize: 18,
     lineHeight: 26,
   },
-  detail: {
-    color: Colors.ink,
+  tag: {
+    paddingHorizontal: 10,
+    borderRadius: 11,
+    backgroundColor: Colors.blue,
+  },
+  tagText: {
+    color: Colors.white,
     fontFamily: Lexend.semiBold,
+    fontSize: 13,
+    lineHeight: 21,
+  },
+  detail: {
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -180,19 +236,16 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: Spacing.three,
   },
-  onInk: {
-    color: Colors.white,
+  // Away from the list and from the tab bar: the line doesn't look like the next one.
+  pinnedSpace: {
+    paddingHorizontal: Gutter,
+    paddingVertical: 12,
   },
-  // The white edge of a block on the blue ground: the line doesn't look like one of the list.
   pinned: {
-    paddingHorizontal: Spacing.four,
-    borderTopWidth: 4,
-    borderTopColor: Colors.white,
-    backgroundColor: Colors.ink,
-  },
-  pinnedLine: {
+    ...Rounded.control,
     alignSelf: 'center',
     width: '100%',
-    maxWidth: MaxFieldWidth - 2 * Spacing.four,
+    maxWidth: MaxFieldWidth - 2 * Gutter,
+    overflow: 'hidden',
   },
 });

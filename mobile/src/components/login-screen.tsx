@@ -8,6 +8,7 @@ import { AppLogo } from '@/components/app-logo';
 import { BlockButton } from '@/components/block-button';
 import { LegalLinks } from '@/components/legal-links';
 import { PublisherLogo } from '@/components/publisher-logo';
+import { Wake } from '@/components/wake';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { useAction } from '@/hooks/use-action';
 
@@ -18,11 +19,11 @@ export function LoginScreen() {
   return (
     <AccountView
       title={<AppLogo />}
-      field={error === null ? 'hollow' : 'white'}
+      field={error === null ? 'deep' : 'white'}
       note={
         <View style={styles.legal}>
           <Text style={styles.acceptance}>{t('legal.login.acceptance')}</Text>
-          <LegalLinks pages={['terms', 'privacy']} tone="white" />
+          <LegalLinks />
         </View>
       }
       action={
@@ -35,6 +36,7 @@ export function LoginScreen() {
       }>
       {error === null ? (
         <>
+          <Wake top="42%" />
           <Text style={styles.welcome}>{t('auth.login.welcome')}</Text>
           <PublisherLogo />
         </>
@@ -50,16 +52,16 @@ const styles = StyleSheet.create({
     padding: Spacing.four,
     color: Colors.white,
     fontFamily: Lexend.bold,
-    fontSize: 36,
-    lineHeight: 45,
+    fontSize: 32,
+    lineHeight: 41,
   },
   legal: {
     gap: Spacing.two,
   },
   acceptance: {
     color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
 });

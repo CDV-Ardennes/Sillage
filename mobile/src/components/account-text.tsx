@@ -15,15 +15,19 @@ function useAnnouncement(text: string | null): void {
 type AccountTextProps = {
   /** The text appears after an action: the screen readers read it at once. */
   isAnnounced?: boolean;
+  /** A warning before an action, or a message alone in its block. */
+  isStrong?: boolean;
   children: string;
 };
 
-/** A text of the white field. */
-export function AccountText({ isAnnounced = false, children }: AccountTextProps) {
+/** A text of a white block. */
+export function AccountText({ isAnnounced = false, isStrong = false, children }: AccountTextProps) {
   useAnnouncement(isAnnounced ? children : null);
 
   return (
-    <Text style={styles.text} accessibilityLiveRegion={isAnnounced ? 'polite' : 'none'}>
+    <Text
+      style={[styles.text, isStrong && styles.strong]}
+      accessibilityLiveRegion={isAnnounced ? 'polite' : 'none'}>
       {children}
     </Text>
   );
@@ -35,7 +39,7 @@ type AccountErrorProps = {
   children: string;
 };
 
-/** An error, most often in the white field. It is never red: red is for stopping (ADR 0006). */
+/** An error, most often in a white block. It is never red: red is for stopping (ADR 0006). */
 export function AccountError({ tone = 'ink', children }: AccountErrorProps) {
   useAnnouncement(children);
 
@@ -51,14 +55,20 @@ export function AccountError({ tone = 'ink', children }: AccountErrorProps) {
 
 const styles = StyleSheet.create({
   text: {
+    color: Colors.slate,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 25,
+  },
+  strong: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
     fontSize: 18,
-    lineHeight: 26,
+    lineHeight: 27,
   },
   error: {
     color: Colors.ink,
-    fontFamily: Lexend.bold,
+    fontFamily: Lexend.semiBold,
     fontSize: 20,
     lineHeight: 28,
   },

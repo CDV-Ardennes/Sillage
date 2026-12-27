@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
+import { Colors, Gutter, Lexend, MaxFieldWidth, Rounded, Spacing } from '@/constants/theme';
 
 /** Web build: MapLibre React Native has no web version (ADR 0011). */
 export function MapScreen({
@@ -29,10 +29,11 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     alignItems: 'center',
-    padding: Spacing.four,
+    padding: Gutter,
     backgroundColor: Colors.blue,
   },
   field: {
+    ...Rounded.field,
     flex: 1,
     justifyContent: 'center',
     width: '100%',
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
   message: {
     color: Colors.ink,
     fontFamily: Lexend.semiBold,
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 32,
   },
 });

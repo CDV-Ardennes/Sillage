@@ -1,41 +1,51 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 
 type BlockButtonProps = {
   label: string;
   /** `white` starts, `red` stops. */
   tone: 'white' | 'red';
-  /** The action is running: the block is hollow and doesn't answer. */
+  /** `large` around a measurement, for a wet thumb. `medium` ashore. */
+  size?: 'large' | 'medium';
+  /** The action is running: the block goes back into the ground and doesn't answer. */
   busy?: boolean;
-  /** Something is missing before the action: the block is hollow and doesn't answer. */
+  /** Something is missing before the action: the block is in the ground and doesn't answer. */
   disabled?: boolean;
   onPress: () => void;
 };
 
-/** The main action of a screen on the blue ground: a full-width block, large enough for a wet thumb. */
+/** The main action of a screen on the blue ground: a full-width block. */
 export function BlockButton({
   label,
   tone,
+  size = 'medium',
   busy = false,
   disabled = false,
   onPress,
 }: BlockButtonProps) {
-  const isHollow = busy || disabled;
+  const isWaiting = busy || disabled;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: isHollow, busy }}
-      disabled={isHollow}
+      accessibilityState={{ disabled: isWaiting, busy }}
+      disabled={isWaiting}
       onPress={onPress}
       style={({ pressed }) => [
         styles.block,
+        size === 'large' && styles.large,
         tone === 'red' ? styles.red : styles.white,
         pressed && (tone === 'red' ? styles.redPressed : styles.whitePressed),
-        isHollow && styles.hollow,
+        isWaiting && styles.waiting,
       ]}>
-      <Text style={[styles.label, (tone === 'red' || isHollow) && styles.labelOnColor]}>
+      <Text
+        style={[
+          styles.label,
+          size === 'large' && styles.labelLarge,
+          tone === 'red' && styles.labelOnRed,
+          isWaiting && styles.labelWaiting,
+        ]}>
         {label}
       </Text>
     </Pressable>
@@ -44,14 +54,15 @@ export function BlockButton({
 
 const styles = StyleSheet.create({
   block: {
-    minHeight: 84,
+    ...Rounded.action,
+    minHeight: 68,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
-    // Red and blue are too close in lightness to touch: the white edge separates them.
-    borderWidth: 4,
-    borderColor: Colors.white,
+  },
+  large: {
+    minHeight: 84,
   },
   white: {
     backgroundColor: Colors.white,
@@ -60,22 +71,32 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.whitePressed,
   },
   red: {
+    // Red and blue are too close in lightness to touch: the white edge separates them.
+    borderWidth: 4,
+    borderColor: Colors.white,
     backgroundColor: Colors.red,
   },
   redPressed: {
     backgroundColor: Colors.redPressed,
   },
-  hollow: {
-    backgroundColor: Colors.blue,
+  waiting: {
+    backgroundColor: Colors.blueDeep,
   },
   label: {
-    color: Colors.ink,
+    color: Colors.blue,
     fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 22,
+    lineHeight: 30,
     textAlign: 'center',
   },
-  labelOnColor: {
+  labelLarge: {
+    fontSize: 28,
+    lineHeight: 36,
+  },
+  labelOnRed: {
     color: Colors.white,
+  },
+  labelWaiting: {
+    color: Colors.blueMist,
   },
 });

@@ -1,11 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text } from 'react-native';
 
 import { AccountText } from '@/components/account-text';
 import { AccountView } from '@/components/account-view';
 import { RankingsView } from '@/components/rankings-view';
-import { Colors, Lexend } from '@/constants/theme';
+import { ScreenHeader } from '@/components/screen-header';
 import { useAuth } from '@/hooks/use-auth';
 import type { RecordsChoice } from '@/hooks/use-requested-records';
 
@@ -23,7 +22,7 @@ export function RecordsScreen({ isFocused = true, ...props }: RecordsScreenProps
   if (status !== 'loggedIn') {
     return (
       <AccountView title={t('records.screen.title')} field="white" hasTabBar isFocused={isFocused}>
-        <AccountText>{t('records.screen.disabled')}</AccountText>
+        <AccountText isStrong>{t('records.screen.disabled')}</AccountText>
       </AccountView>
     );
   }
@@ -33,23 +32,9 @@ export function RecordsScreen({ isFocused = true, ...props }: RecordsScreenProps
       {isFocused && <StatusBar style="light" />}
       <RankingsView
         isFocused={isFocused}
-        header={
-          <Text style={styles.title} role="heading">
-            {t('records.screen.title')}
-          </Text>
-        }
+        header={<ScreenHeader size="large">{t('records.screen.title')}</ScreenHeader>}
         {...props}
       />
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  title: {
-    minHeight: 32,
-    color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 20,
-    lineHeight: 28,
-  },
-});

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { AccountError, AccountText } from '@/components/account-text';
 import { FieldButton } from '@/components/field-button';
 import { GarminPush } from '@/components/garmin-push';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { IconText } from '@/components/icon-text';
+import { Section } from '@/components/section';
 import { connect, disconnect, GarminRefusedError } from '@/garmin/connection';
 import { setConnection, syncGarmin } from '@/garmin/sync';
 import { useAction } from '@/hooks/use-action';
@@ -37,15 +37,14 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
   if (connection === null) {
     // Nothing before the first answer, which comes soon after the launch.
     return status === 'offline' || status === 'failed' ? (
-      <View style={styles.section}>
-        <Title />
+      <Section title={t('garmin.profile.title')}>
         <AccountText>{t('garmin.profile.unknown')}</AccountText>
         <FieldButton
           label={t('garmin.profile.retry')}
           disabled={disabled}
           onPress={() => void syncGarmin()}
         />
-      </View>
+      </Section>
     ) : null;
   }
 
@@ -64,13 +63,16 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
   };
 
   return (
-    <View style={styles.section}>
-      <Title />
-      {connection.isConnected ? (
-        <Text style={styles.connected}>{t('garmin.profile.connected')}</Text>
-      ) : (
-        <AccountText>{t('garmin.profile.intro')}</AccountText>
-      )}
+    <Section
+      title={t('garmin.profile.title')}
+      aside={
+        connection.isConnected && (
+          <IconText icon="check" look="state">
+            {t('garmin.profile.connected')}
+          </IconText>
+        )
+      }>
+      {!connection.isConnected && <AccountText>{t('garmin.profile.intro')}</AccountText>}
       {connection.isConnected && !connection.sharesActivities ? (
         <AccountText>{t('garmin.profile.notShared')}</AccountText>
       ) : (
@@ -87,6 +89,7 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
       {connection.isConnected ? (
         <FieldButton
           label={t(running === null ? 'garmin.profile.disconnect' : 'garmin.profile.disconnecting')}
+          tone="soft"
           disabled={isBusy}
           onPress={() => void run('disconnect', stop)}
         />
@@ -100,35 +103,6 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
           }}
         />
       )}
-    </View>
+    </Section>
   );
 }
-
-function Title() {
-  const { t } = useTranslation();
-
-  return (
-    <Text style={styles.title} role="heading">
-      {t('garmin.profile.title')}
-    </Text>
-  );
-}
-
-const styles = StyleSheet.create({
-  section: {
-    gap: Spacing.three,
-    paddingTop: Spacing.three,
-  },
-  title: {
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 28,
-    lineHeight: 36,
-  },
-  connected: {
-    color: Colors.ink,
-    fontFamily: Lexend.bold,
-    fontSize: 20,
-    lineHeight: 28,
-  },
-});

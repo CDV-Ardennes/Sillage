@@ -8,8 +8,9 @@ import { ChoiceGrid } from '@/components/choice-grid';
 import { FieldButton } from '@/components/field-button';
 import { RankingList } from '@/components/ranking-list';
 import { ChoiceCells, ChoiceRow, ChoiceView } from '@/components/records-choices';
+import { RowGroup } from '@/components/rows';
 import { BEST_DISTANCES_M } from '@/constants/best-speed';
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 import {
   courseRankingPath,
   fetchCourseRanking,
@@ -224,12 +225,14 @@ function SpeedRecords({
       header={
         <>
           {top}
-          {boatTypeRow}
-          <ChoiceRow
-            name={t('records.screen.area')}
-            value={areaName}
-            onPress={() => setIsChoosing(true)}
-          />
+          <RowGroup ground="blue">
+            {boatTypeRow}
+            <ChoiceRow
+              name={t('records.screen.area')}
+              value={areaName}
+              onPress={() => setIsChoosing(true)}
+            />
+          </RowGroup>
           <ChoiceCells
             label={t('records.screen.distances')}
             options={BEST_DISTANCES_M.map((meters) => ({
@@ -367,14 +370,16 @@ function CourseRecords({
       header={
         <>
           {top}
-          {course !== undefined && (
-            <ChoiceRow
-              name={t('records.screen.course')}
-              value={course.name}
-              onPress={() => setIsChoosing(true)}
-            />
-          )}
-          {boatTypeRow}
+          <RowGroup ground="blue">
+            {course !== undefined && (
+              <ChoiceRow
+                name={t('records.screen.course')}
+                value={course.name}
+                onPress={() => setIsChoosing(true)}
+              />
+            )}
+            {boatTypeRow}
+          </RowGroup>
           {course !== undefined && (
             <Text style={styles.caption}>
               {t('records.screen.courseCaption', {
@@ -408,13 +413,13 @@ function withClub(nickname: string, club: string | null): string {
 
 const styles = StyleSheet.create({
   caption: {
-    paddingTop: Spacing.two,
     color: Colors.white,
-    fontFamily: Lexend.semiBold,
-    fontSize: 18,
-    lineHeight: 26,
+    fontFamily: Lexend.medium,
+    fontSize: 16,
+    lineHeight: 24,
   },
   message: {
+    ...Rounded.block,
     flexGrow: 1,
     gap: Spacing.four,
     padding: Spacing.four,

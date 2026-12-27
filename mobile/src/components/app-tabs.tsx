@@ -1,46 +1,56 @@
 import { Image, type ImageSource } from 'expo-image';
-import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import { usePathname } from 'expo-router';
+import { TabList, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Lexend, Spacing } from '@/constants/theme';
+import { SwipeTabSlot } from '@/components/tab-swipe';
+import { Colors, Lexend, Rounded, Spacing } from '@/constants/theme';
 
-/** The same tab bar on iOS, Android and web (ADR 0006). */
+/** The same tab bar on iOS, Android and web (ADR 0006). A swipe on a screen leads to the next tab too. */
 export default function AppTabs() {
   const { t } = useTranslation();
+  // The band of the map is white too: the bar has no corners there, only a line.
+  const isUnderMap = usePathname() === '/map';
 
   return (
-    <Tabs style={styles.tabs}>
-      <TabSlot style={styles.slot} />
-      <TabList role="tablist" style={styles.list}>
-        <TabTrigger name="index" href="/" asChild>
-          <TabButton label={t('tabs.speed')} icon={require('@/assets/images/tabIcons/speed.svg')} />
-        </TabTrigger>
-        <TabTrigger name="sessions" href="/sessions" asChild>
-          <TabButton
-            label={t('tabs.sessions')}
-            icon={require('@/assets/images/tabIcons/sessions.svg')}
-          />
-        </TabTrigger>
-        <TabTrigger name="records" href="/records" asChild>
-          <TabButton
-            label={t('tabs.records')}
-            icon={require('@/assets/images/tabIcons/records.svg')}
-          />
-        </TabTrigger>
-        <TabTrigger name="map" href="/map" asChild>
-          <TabButton label={t('tabs.map')} icon={require('@/assets/images/tabIcons/map.svg')} />
-        </TabTrigger>
-        <TabTrigger name="profile" href="/profile" asChild>
-          <TabButton
-            label={t('tabs.profile')}
-            icon={require('@/assets/images/tabIcons/profile.svg')}
-          />
-        </TabTrigger>
-      </TabList>
-    </Tabs>
+    <GestureHandlerRootView style={styles.root}>
+      <Tabs style={styles.tabs}>
+        <SwipeTabSlot />
+        <TabList role="tablist" style={[styles.list, isUnderMap && styles.listUnderMap]}>
+          <TabTrigger name="index" href="/" asChild>
+            <TabButton
+              label={t('tabs.speed')}
+              icon={require('@/assets/images/tabIcons/speed.svg')}
+            />
+          </TabTrigger>
+          <TabTrigger name="sessions" href="/sessions" asChild>
+            <TabButton
+              label={t('tabs.sessions')}
+              icon={require('@/assets/images/tabIcons/sessions.svg')}
+            />
+          </TabTrigger>
+          <TabTrigger name="records" href="/records" asChild>
+            <TabButton
+              label={t('tabs.records')}
+              icon={require('@/assets/images/tabIcons/records.svg')}
+            />
+          </TabTrigger>
+          <TabTrigger name="map" href="/map" asChild>
+            <TabButton label={t('tabs.map')} icon={require('@/assets/images/tabIcons/map.svg')} />
+          </TabTrigger>
+          <TabTrigger name="profile" href="/profile" asChild>
+            <TabButton
+              label={t('tabs.profile')}
+              icon={require('@/assets/images/tabIcons/profile.svg')}
+            />
+          </TabTrigger>
+        </TabList>
+      </Tabs>
+    </GestureHandlerRootView>
   );
 }
 
@@ -63,7 +73,7 @@ function TabButton({ label, icon, isFocused = false, ...props }: TabButtonProps)
       <View style={[styles.marker, isFocused && styles.markerFocused]} />
       <Image
         source={icon}
-        tintColor={isFocused ? Colors.blue : Colors.ink}
+        tintColor={isFocused ? Colors.blue : Colors.slate}
         style={styles.icon}
         accessible={false}
       />
@@ -80,15 +90,28 @@ function TabButton({ label, icon, isFocused = false, ...props }: TabButtonProps)
 }
 
 const styles = StyleSheet.create({
-  tabs: {
+  root: {
     flex: 1,
   },
-  slot: {
+  // Blue shows behind the corners of the bar.
+  tabs: {
     flex: 1,
+    backgroundColor: Colors.blue,
   },
   list: {
     flexDirection: 'row',
+    paddingHorizontal: Spacing.one,
+    borderTopLeftRadius: Rounded.block.borderRadius,
+    borderTopRightRadius: Rounded.block.borderRadius,
+    borderCurve: 'continuous',
+    overflow: 'hidden',
     backgroundColor: Colors.white,
+  },
+  listUnderMap: {
+    borderTopWidth: 1,
+    borderTopColor: Colors.whiteLine,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
   },
   tab: {
     flex: 1,
@@ -97,15 +120,16 @@ const styles = StyleSheet.create({
     gap: Spacing.half,
   },
   tabPressed: {
-    backgroundColor: Colors.whitePressed,
+    backgroundColor: Colors.blueSoft,
   },
   marker: {
-    alignSelf: 'stretch',
-    height: 8,
-    borderTopWidth: 2,
-    borderTopColor: Colors.blue,
-    marginBottom: Spacing.one,
+    width: 36,
+    height: 5,
+    borderBottomLeftRadius: 5,
+    borderBottomRightRadius: 5,
+    marginBottom: Spacing.two,
   },
+  // The tab looks open to the blue of the screen.
   markerFocused: {
     backgroundColor: Colors.blue,
   },
@@ -114,9 +138,9 @@ const styles = StyleSheet.create({
     height: 24,
   },
   label: {
-    color: Colors.ink,
+    color: Colors.slate,
     fontFamily: Lexend.semiBold,
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 20,
   },
   labelFocused: {
