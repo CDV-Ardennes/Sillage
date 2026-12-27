@@ -18,6 +18,9 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 
+# Firebase service account key (secret, unlike google-services.json)
+*-firebase-adminsdk-*.json
+
 # Metro
 .metro-health-check*
 

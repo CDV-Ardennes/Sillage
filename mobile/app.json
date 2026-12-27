@@ -23,6 +23,7 @@
     },
     "android": {
       "package": "fr.cdvardennes.sillage",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0B3FA8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
