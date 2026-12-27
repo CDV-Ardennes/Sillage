@@ -1,6 +1,6 @@
 # 0028. Import from Garmin
 
-- Date: 2026-12-23
+- Date: 2026-12-27
 
 ## Context
 
@@ -59,6 +59,8 @@ Everything here comes from public sources:
 - Two classes know the names of the fields: `App\Garmin\NotificationReader` and
   `App\Garmin\TrackReader`.
 - A notification received twice changes nothing.
+- **The phones of the sailor are told of the new activities** once Garmin has its answer, when the sailor asked for it
+  (ADR 0033). A failure there changes nothing for Garmin.
 - Garmin can tell a disconnection late, once the sailor is connected again. The API then
   tries the current tokens before it deletes the connection.
 
@@ -80,8 +82,8 @@ Everything here comes from public sources:
 ### The daily job
 
 - **A CronJob of Kubernetes** runs `app:garmin:maintain` each night. It renews the tokens
-  30 days before their end, and deletes the old activities. The API still has no worker
-  (ADR 0016).
+  30 days before their end, deletes the old activities, and reads what became of the push
+  notifications (ADR 0033). The API still has no worker (ADR 0016).
 - Garmin replaces the refresh token at each renewal. The row is locked meanwhile.
 
 ### The secrets
@@ -110,8 +112,8 @@ them.
 - Whoever has the secret of the URL can send false activities. To change it: the secret of
   GitHub, a deployment, then the portal of Garmin.
 - The API trusts the points of Garmin, as it trusts those of the app (ADR 0020).
-- Disconnecting deletes the activities that aren't imported. The sessions stay.
+- Disconnecting deletes the activities that aren't imported, and ends the push notifications.
+  The sessions stay.
 - An activity that overlaps a session of a former phone is offered on the new one, because
   the history doesn't come back from the API (ADR 0020).
 - The redirect URL and the URL of the notifications are set by hand in the portal.
-- No new native code: the testers keep their APK.

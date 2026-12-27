@@ -7,6 +7,8 @@ namespace App\Command;
 use App\Garmin\Disconnector;
 use App\Garmin\GarminUnavailableException;
 use App\Garmin\NotificationHandler;
+use App\Push\ExpoUnavailableException;
+use App\Push\ReceiptReader;
 use App\Repository\GarminActivityRepository;
 use App\Repository\GarminConnectionRepository;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -16,7 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use function Symfony\Component\Clock\now;
 
 /** Runs each night in production (ADR 0028). It can run again at any time. */
-#[AsCommand('app:garmin:maintain', 'Renew the tokens of Garmin and delete the old activities')]
+#[AsCommand('app:garmin:maintain', 'Renew the tokens of Garmin, delete the old activities and check the notifications')]
 final readonly class MaintainGarminCommand
 {
     /** A refresh token lasts 90 days: Garmin can be unavailable for weeks before a sailor is disconnected. */
@@ -26,6 +28,7 @@ final readonly class MaintainGarminCommand
         private GarminConnectionRepository $connections,
         private GarminActivityRepository $activities,
         private Disconnector $disconnector,
+        private ReceiptReader $receipts,
     ) {}
 
     public function __invoke(SymfonyStyle $io): int
@@ -46,6 +49,24 @@ final readonly class MaintainGarminCommand
 
         $io->writeln(\sprintf('Connections renewed: %d of %d', \count($connections) - $failures, \count($connections)));
 
-        return 0 === $failures ? Command::SUCCESS : Command::FAILURE;
+        return $this->readReceipts($io) && 0 === $failures ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /** @return bool false when a notification wasn't delivered: most often, the key of Google at Expo is wrong (ADR 0033) */
+    private function readReceipts(SymfonyStyle $io): bool
+    {
+        try {
+            $failures = $this->receipts->read();
+        } catch (ExpoUnavailableException $exception) {
+            $io->warning($exception->getMessage());
+
+            return false;
+        }
+
+        foreach ($failures as $error => $count) {
+            $io->warning(\sprintf('Notifications not delivered, %s: %d', $error, $count));
+        }
+
+        return [] === $failures;
     }
 }

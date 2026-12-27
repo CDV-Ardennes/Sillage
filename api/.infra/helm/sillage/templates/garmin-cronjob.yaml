@@ -1,5 +1,5 @@
-# The daily job of the import from Garmin (ADR 0028): it renews the tokens before they expire, and deletes the activities
-# older than 90 days. The tokens last 90 days and are renewed 30 days before their end, so a failed night has no effect.
+# The daily job of the import from Garmin (ADR 0028): it renews the tokens before they expire, deletes the activities
+# older than 90 days, and reads what became of the push notifications (ADR 0033). The tokens last 90 days and are renewed 30 days before their end, so a failed night has no effect.
 # By hand: kubectl -n sillage create job --from=cronjob/garmin garmin-manual
 apiVersion: batch/v1
 kind: CronJob

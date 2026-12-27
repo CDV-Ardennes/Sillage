@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Garmin\NotificationHandler;
 use App\Garmin\NotificationReader;
+use App\Push\ActivityPushListener;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,8 @@ final readonly class GarminWebhookController
             throw new BadRequestHttpException('The notification is not JSON.', $exception);
         }
 
-        $this->handler->handle($notification);
+        // The phones are notified once Garmin has its answer.
+        $request->attributes->set(ActivityPushListener::ATTRIBUTE, $this->handler->handle($notification));
 
         return new Response();
     }

@@ -39,8 +39,10 @@ final readonly class NotificationHandler
         private LoggerInterface $logger,
     ) {}
 
-    public function handle(Notification $notification): void
+    /** @return array<string, positive-int> the number of activities to import that are new, by the id of the sailor */
+    public function handle(Notification $notification): array
     {
+        $counts = [];
         foreach ($notification->activities as $activity) {
             $connection = $this->connections->findOneByGarminUserId($activity->garminUserId);
             if (null === $connection) {
@@ -48,7 +50,10 @@ final readonly class NotificationHandler
                 continue;
             }
 
-            $this->add($connection->user, $activity);
+            if ($this->add($connection->user, $activity)) {
+                $userId = $connection->user->id->toRfc4122();
+                $counts[$userId] = ($counts[$userId] ?? 0) + 1;
+            }
         }
 
         foreach ($notification->sharing as $garminUserId => $isShared) {
@@ -66,6 +71,8 @@ final readonly class NotificationHandler
                 $this->disconnector->confirm($connection);
             }
         }
+
+        return $counts;
     }
 
     /** The sailor is part of the id: the API refuses the session of another sailor (ADR 0020). */
@@ -74,26 +81,28 @@ final readonly class NotificationHandler
         return Uuid::v5(Uuid::fromString(self::NAMESPACE), \sprintf('%s/%s', $user->id->toRfc4122(), $activityId));
     }
 
-    private function add(User $user, ReceivedActivity $activity): void
+    /** @return bool true when the sailor has a new activity to import */
+    private function add(User $user, ReceivedActivity $activity): bool
     {
         $startedAt = self::toDate($activity->fixes[0]['time']);
         $points = ['points' => \count($activity->fixes)];
         if ($startedAt < now()->modify('-' . self::ACTIVITY_LIFETIME)) {
             $this->logger->info('An activity of Garmin is too old');
 
-            return;
+            return false;
         }
 
         // The API would refuse the session.
         if ($points['points'] > Fixes::MAX_COUNT) {
             $this->logger->warning('An activity of Garmin has too many points: {points}', $points);
 
-            return;
+            return false;
         }
 
+        $id = self::sessionId($user, $activity->activityId);
         $isNew = $this->activities->add(
             new GarminActivity(
-                self::sessionId($user, $activity->activityId),
+                $id,
                 $user,
                 $activity->sport,
                 $activity->device,
@@ -109,6 +118,9 @@ final readonly class NotificationHandler
                 : 'An activity of Garmin was already received, with {points} points',
             $points,
         );
+
+        // The app hides an activity during a session of the sailor.
+        return $isNew && !$this->activities->isDuringSession($id);
     }
 
     private static function toDate(int $milliseconds): \DateTimeImmutable

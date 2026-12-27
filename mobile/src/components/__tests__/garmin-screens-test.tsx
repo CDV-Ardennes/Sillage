@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, Linking, type AppStateStatus } from 'react-native';
 
 import { mockWebBrowser, rememberLogin, resetServers, servers } from '@/auth/__tests__/coupee-mock';
 import { logOut, restoreAuth } from '@/auth/session';
@@ -8,6 +8,8 @@ import { SessionsScreen } from '@/components/sessions-screen';
 import { garmin, mockGarmin, type FakeActivity } from '@/garmin/__tests__/garmin-mock';
 import { getGarminSnapshot, startGarminSync, syncGarmin } from '@/garmin/sync';
 import { cruise } from '@/imports/__tests__/files-mock';
+import { mockPush, push } from '@/push/__tests__/notifications-mock';
+import { forgetPush } from '@/push/device';
 import { resetNetwork, setOnline } from '@/sessions/__tests__/network-mock';
 import { query, setKeyValue } from '@/sessions/__tests__/sqlite-mock';
 import { deleteSessionsOf, saveSession } from '@/sessions/storage';
@@ -15,6 +17,10 @@ import { startUploads } from '@/sessions/upload';
 import { resetLocationMock } from '@/speed/__tests__/location-mock';
 import { startSession, stopSession } from '@/speed/session';
 
+jest.mock(
+  'expo-notifications',
+  () => jest.requireActual('@/push/__tests__/notifications-mock').mockNotifications,
+);
 jest.mock('expo-sqlite', () => jest.requireActual('@/sessions/__tests__/sqlite-mock').mockSqlite);
 jest.mock(
   'expo-sqlite/kv-store',
@@ -202,6 +208,91 @@ describe('the Garmin section of the profile', () => {
     await press('Réessayer');
 
     expect(await screen.findByText('Connecté')).toBeOnTheScreen();
+  });
+});
+
+describe('the notifications of the new activities', () => {
+  const choice = () => screen.getByRole('switch', { name: 'Me prévenir des nouvelles activités' });
+
+  beforeEach(() => {
+    forgetPush();
+    mockPush();
+  });
+
+  const openProfile = async () => {
+    await sync();
+    await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
+  };
+
+  it('are off at first, then follow the choice of the sailor', async () => {
+    await openProfile();
+    expect(choice()).not.toBeChecked();
+    expect(push.calls).toEqual([]);
+
+    await fireEvent.press(choice());
+    expect(choice()).toBeChecked();
+    expect(push.devices.size).toBe(1);
+
+    await fireEvent.press(choice());
+    expect(choice()).not.toBeChecked();
+    expect(push.devices.size).toBe(0);
+  });
+
+  it('are offered right after the connection, and Android only asks after a yes', async () => {
+    garmin.connected = false;
+    await openProfile();
+    expect(screen.queryByRole('switch')).toBeNull();
+
+    await press('Connecter Garmin');
+    expect(await screen.findByText(/peut vous envoyer une notification/)).toBeOnTheScreen();
+    expect(push.calls).toEqual([]);
+
+    await press('Me prévenir');
+    expect(choice()).toBeChecked();
+    expect(push.calls).toContain('ask');
+  });
+
+  it('can wait', async () => {
+    garmin.connected = false;
+    await openProfile();
+    await press('Connecter Garmin');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Plus tard' }));
+
+    expect(choice()).not.toBeChecked();
+    expect(push.calls).toEqual([]);
+  });
+
+  it('are not offered when Android would not ask', async () => {
+    push.canAskAgain = false;
+    garmin.connected = false;
+    await openProfile();
+    await press('Connecter Garmin');
+
+    expect(await screen.findByRole('switch')).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Me prévenir' })).toBeNull();
+  });
+
+  it('lead to the settings of the phone after a refusal', async () => {
+    const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    push.willGrant = false;
+    await openProfile();
+
+    await fireEvent.press(choice());
+    expect(choice()).not.toBeChecked();
+    expect(screen.getByText(/Les notifications de Sillage sont bloquées/)).toBeOnTheScreen();
+    await press('Ouvrir les réglages');
+    expect(openSettings).toHaveBeenCalled();
+  });
+
+  it('tell a failure', async () => {
+    push.isExpoAvailable = false;
+    await openProfile();
+
+    await fireEvent.press(choice());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/L’opération a échoué/);
+    expect(choice()).not.toBeChecked();
   });
 });
 

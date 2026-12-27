@@ -90,11 +90,19 @@ erDiagram
         jsonb fixes "as in speed_session, accuracy always null"
         boolean ignored "default false"
     }
+    push_device {
+        uuid id PK "made by the phone, each time the sailor turns the notifications on"
+        uuid user_id FK
+        varchar(255) token UK "push token of Expo, never sent back nor logged"
+        timestamptz(0) created_at
+        varchar(64) ticket_id "nullable, last notification whose receipt isn't read yet"
+    }
     club |o--o{ app_user : "club_id, set to null with the club"
     club_logo |o--o| club : "logo_id, the logo is deleted with the club"
     app_user ||--o{ speed_session : "deleted with the profile"
     app_user ||--o| garmin_connection : "user_id, deleted with the profile"
     app_user ||--o{ garmin_activity : "user_id, deleted with the profile"
+    app_user ||--o{ push_device : "user_id, deleted with the profile or the connection to Garmin"
     speed_session ||--o{ speed_session_area_best : "session_id, deleted with the session"
     record_area ||--o{ speed_session_area_best : "area_id, deleted with the area"
     speed_session ||--o{ speed_session_course_time : "session_id, deleted with the session"

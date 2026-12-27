@@ -1,4 +1,5 @@
 import type * as Session from '@/auth/session';
+import { mockNotifications } from '@/push/__tests__/notifications-mock';
 import { mockKeyValueStore, mockSqlite, resetSqlite } from '@/sessions/__tests__/sqlite-mock';
 import type * as Storage from '@/sessions/storage';
 import type * as SpeedSession from '@/speed/session';
@@ -21,6 +22,7 @@ import {
 } from './coupee-mock';
 
 // Not `jest.requireActual` in the factories: each launch would get other fakes, with another store.
+jest.mock('expo-notifications', () => mockNotifications);
 jest.mock('expo-secure-store', () => mockSecureStore);
 jest.mock('expo-web-browser', () => mockWebBrowser);
 jest.mock('expo-crypto', () => mockCrypto);

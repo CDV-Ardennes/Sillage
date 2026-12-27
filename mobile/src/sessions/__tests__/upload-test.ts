@@ -9,6 +9,7 @@ import {
   servers,
 } from '@/auth/__tests__/coupee-mock';
 import type * as Auth from '@/auth/session';
+import { mockNotifications } from '@/push/__tests__/notifications-mock';
 import type * as Storage from '@/sessions/storage';
 import type { NewSession, TrackPoint } from '@/sessions/types';
 import type * as Upload from '@/sessions/upload';
@@ -20,6 +21,7 @@ import { failSqlite, mockKeyValueStore, mockSqlite, query, resetSqlite } from '.
 let mockUuid = 0;
 
 // Not `jest.requireActual` in the factories: each launch would get another phone.
+jest.mock('expo-notifications', () => mockNotifications);
 jest.mock('expo-secure-store', () => mockSecureStore);
 jest.mock('expo-web-browser', () => mockWebBrowser);
 jest.mock('expo-crypto', () => ({

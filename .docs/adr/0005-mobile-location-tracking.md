@@ -32,7 +32,8 @@ location for anything else, nor ask for the "Always" permission.
   notification and `killServiceOnDestroy`.
 - **Notification permission (Android 13+)**: starting a session asks for `POST_NOTIFICATIONS`
   with React Native's `PermissionsAndroid`, after the location permission. A refusal does not
-  stop the session: tracking works without the notification.
+  stop the session: tracking works without the notification. The notifications of Garmin need
+  the same permission (ADR 0033).
 - **Config plugin** (`app.json`): `isIosBackgroundLocationEnabled: true`,
   `isAndroidForegroundServiceEnabled: true`, `isAndroidBackgroundLocationEnabled: false`.
   The permission text is native configuration, so it is in French in `app.json`. It names
@@ -67,7 +68,8 @@ location for anything else, nor ask for the "Always" permission.
 
 - The app needs its own native build: background location does not work in Expo Go.
 - Android shows a persistent notification and iOS the blue location indicator during a
-  session, and only then. Android asks for the notifications twice at most.
+  session, and only then. Android asks for the notifications twice at most,
+  the request for Garmin included.
 - The refusal of the location in one tab applies to the other.
 - `expo-task-manager` adds the `fetch` iOS background mode, and `expo-location` adds the
   "Always" usage description strings to `Info.plist`, even though neither is used.

@@ -9,9 +9,11 @@ import { useEffect } from 'react';
 import '@/i18n';
 
 import { AuthGate } from '@/components/auth-gate';
+import { NotificationTap } from '@/components/notification-tap';
 import { SplashOverlay } from '@/components/splash-overlay';
 import { Colors } from '@/constants/theme';
 import { startGarminSync } from '@/garmin/sync';
+import { startPush } from '@/push/notifications';
 import { startUploads } from '@/sessions/upload';
 // Defines the speed tracking task at launch (expo-task-manager requirement).
 import '@/speed/session';
@@ -23,6 +25,8 @@ export default function RootLayout() {
   const [fontsLoaded, fontsError] = useFonts({ Lexend_600SemiBold, Lexend_700Bold });
 
   useEffect(() => startUploads(), []);
+  // Before the first reading of Garmin, which it follows.
+  useEffect(() => startPush(), []);
   useEffect(() => startGarminSync(), []);
 
   // The splash screen stays until the overlay is laid out. Without the fonts, the system font is used.
@@ -42,6 +46,7 @@ export default function RootLayout() {
             contentStyle: { backgroundColor: Colors.blue },
           }}
         />
+        <NotificationTap />
       </AuthGate>
     </ThemeProvider>
   );

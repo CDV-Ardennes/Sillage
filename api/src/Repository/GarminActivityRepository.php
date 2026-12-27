@@ -55,6 +55,19 @@ final class GarminActivityRepository extends ServiceEntityRepository
         return $count > 0;
     }
 
+    /** The app doesn't offer such an activity. A session that starts at the end of another one isn't during it. */
+    public function isDuringSession(Uuid $id): bool
+    {
+        return true === $this->getEntityManager()->getConnection()->fetchOne(<<<'SQL'
+            SELECT EXISTS (
+                SELECT 1 FROM garmin_activity activity
+                JOIN speed_session session ON session.user_id = activity.user_id
+                    AND session.started_at < activity.ended_at AND session.ended_at > activity.started_at
+                WHERE activity.id = :id
+            )
+            SQL, ['id' => $id], ['id' => 'uuid']);
+    }
+
     /**
      * The activities of a sailor, the newest first. The points stay in the database.
      *
