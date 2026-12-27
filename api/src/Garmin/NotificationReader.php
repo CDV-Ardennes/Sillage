@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Garmin;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 use function Symfony\Component\String\u;
 
@@ -12,8 +13,8 @@ use function Symfony\Component\String\u;
  * Reads the notifications of Garmin: with TrackReader, the only class that knows the names of their fields.
  * Everything that a session doesn't need is dropped here, the heart rate included.
  *
- * The names come from public open source integrations (ADR 0028). When an activity has an unknown type, or points
- * without a speed, the log tells it, without any value of the sailor.
+ * The names come from public open source integrations (ADR 0028). The log tells what was received and why an activity is
+ * dropped, without any value of the sailor.
  */
 final readonly class NotificationReader
 {
@@ -32,6 +33,7 @@ final readonly class NotificationReader
     private const int DEVICE_LENGTH = 100;
 
     public function __construct(
+        #[Autowire(service: 'garmin.logger')]
         private LoggerInterface $logger,
         private TrackReader $track,
     ) {}
@@ -40,6 +42,8 @@ final readonly class NotificationReader
     public function read(string $json): Notification
     {
         $payload = Payload::fromJson($json);
+        $this->logger->info('A notification of Garmin was received: {fields}', ['fields' => $payload->fields()]);
+
         $activities = [];
         foreach ($payload->objects('activityDetails') as $item) {
             $activities[] = $this->readActivity($item);

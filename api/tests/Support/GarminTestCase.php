@@ -17,6 +17,7 @@ abstract class GarminTestCase extends SpeedSessionTestCase
     {
         parent::setUp();
         FakeGarmin::reset();
+        GarminLog::$messages = [];
     }
 
     #[\Override]

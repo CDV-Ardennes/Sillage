@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Garmin\NotificationHandler;
 use App\Garmin\NotificationReader;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,18 +26,24 @@ final readonly class GarminWebhookController
         #[\SensitiveParameter]
         #[Autowire(env: 'GARMIN_WEBHOOK_SECRET')]
         private string $secret,
+        #[Autowire(service: 'garmin.logger')]
+        private LoggerInterface $logger,
     ) {}
 
     #[Route('/garmin/webhook/{secret}', name: 'garmin_webhook', methods: ['POST'])]
     public function __invoke(Request $request, #[\SensitiveParameter] string $secret): Response
     {
         if ('' === $this->secret || !hash_equals($this->secret, $secret)) {
+            $this->logger->warning('A notification of Garmin has a wrong secret');
+
             throw new NotFoundHttpException('Not Found');
         }
 
         try {
             $notification = $this->reader->read($request->getContent());
         } catch (\JsonException $exception) {
+            $this->logger->warning('A notification of Garmin is not JSON');
+
             throw new BadRequestHttpException('The notification is not JSON.', $exception);
         }
 

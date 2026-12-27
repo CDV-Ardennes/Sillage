@@ -10,6 +10,8 @@ use App\Repository\GarminActivityRepository;
 use App\Repository\GarminConnectionRepository;
 use App\Validator\Fixes;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Uid\Uuid;
 
 use function Symfony\Component\Clock\now;
@@ -33,15 +35,20 @@ final readonly class NotificationHandler
         private GarminActivityRepository $activities,
         private Disconnector $disconnector,
         private EntityManagerInterface $entityManager,
+        #[Autowire(service: 'garmin.logger')]
+        private LoggerInterface $logger,
     ) {}
 
     public function handle(Notification $notification): void
     {
         foreach ($notification->activities as $activity) {
             $connection = $this->connections->findOneByGarminUserId($activity->garminUserId);
-            if (null !== $connection) {
-                $this->add($connection->user, $activity);
+            if (null === $connection) {
+                $this->logger->warning('An activity of Garmin is from a sailor who is not connected');
+                continue;
             }
+
+            $this->add($connection->user, $activity);
         }
 
         foreach ($notification->sharing as $garminUserId => $isShared) {
@@ -70,15 +77,21 @@ final readonly class NotificationHandler
     private function add(User $user, ReceivedActivity $activity): void
     {
         $startedAt = self::toDate($activity->fixes[0]['time']);
-        if (
-            $startedAt < now()->modify('-' . self::ACTIVITY_LIFETIME)
-            // The API would refuse the session.
-            || \count($activity->fixes) > Fixes::MAX_COUNT
-        ) {
+        $points = ['points' => \count($activity->fixes)];
+        if ($startedAt < now()->modify('-' . self::ACTIVITY_LIFETIME)) {
+            $this->logger->info('An activity of Garmin is too old');
+
             return;
         }
 
-        $this->activities->add(
+        // The API would refuse the session.
+        if ($points['points'] > Fixes::MAX_COUNT) {
+            $this->logger->warning('An activity of Garmin has too many points: {points}', $points);
+
+            return;
+        }
+
+        $isNew = $this->activities->add(
             new GarminActivity(
                 self::sessionId($user, $activity->activityId),
                 $user,
@@ -89,6 +102,12 @@ final readonly class NotificationHandler
                 self::toDate($activity->fixes[\count($activity->fixes) - 1]['time']),
                 $activity->fixes,
             ),
+        );
+        $this->logger->info(
+            $isNew
+                ? 'An activity of Garmin was saved, with {points} points'
+                : 'An activity of Garmin was already received, with {points} points',
+            $points,
         );
     }
 

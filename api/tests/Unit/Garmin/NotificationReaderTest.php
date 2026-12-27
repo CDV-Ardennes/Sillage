@@ -37,7 +37,7 @@ final class NotificationReaderTest extends TestCase
 
         static::assertSame([1000, 3000], array_column($fixes, 'time'));
         static::assertSame([5.0, 5.0], array_column($fixes, 'speed'));
-        static::assertSame([], $this->loggedValues());
+        static::assertSame([['fields' => 'activityDetails']], $this->loggedValues());
     }
 
     public function testTheLogTellsThatTheSpeedHasAnotherName(): void
@@ -55,7 +55,20 @@ final class NotificationReaderTest extends TestCase
         );
 
         static::assertSame(
-            [['fields' => 'startTimeInSeconds, latitudeInDegree, longitudeInDegree, velocity']],
+            [
+                ['fields' => 'activityDetails'],
+                ['fields' => 'startTimeInSeconds, latitudeInDegree, longitudeInDegree, velocity'],
+            ],
+            $this->loggedValues(),
+        );
+    }
+
+    public function testTheLogTellsAnActivityWithoutPosition(): void
+    {
+        static::assertSame([], $this->read([['startTimeInSeconds' => 1, 'heartRate' => 142]]));
+
+        static::assertSame(
+            [['fields' => 'activityDetails'], ['fields' => 'startTimeInSeconds, heartRate']],
             $this->loggedValues(),
         );
     }
@@ -64,7 +77,7 @@ final class NotificationReaderTest extends TestCase
     {
         static::assertSame([], $this->read([self::sample(1)], 'WINGFOILING'));
 
-        static::assertSame([['type' => 'WINGFOILING']], $this->loggedValues());
+        static::assertSame([['fields' => 'activityDetails'], ['type' => 'WINGFOILING']], $this->loggedValues());
     }
 
     public function testAnUnexpectedNotificationIsEmpty(): void
@@ -79,6 +92,9 @@ final class NotificationReaderTest extends TestCase
             static::assertSame([], $notification->disconnections);
             static::assertSame([], $notification->sharing);
         }
+
+        // Otherwise, the logger prints them.
+        $this->logger->cleanLogs();
     }
 
     /**

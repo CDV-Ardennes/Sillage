@@ -20,10 +20,10 @@ final class GarminActivityRepository extends ServiceEntityRepository
         parent::__construct($registry, GarminActivity::class);
     }
 
-    /** Changes nothing when the activity is already there, or when the sailor has already imported it. */
-    public function add(GarminActivity $activity): void
+    /** @return bool false when the activity is already there, or when the sailor has already imported it: nothing changes */
+    public function add(GarminActivity $activity): bool
     {
-        $this
+        $count = $this
             ->getEntityManager()
             ->getConnection()
             ->executeStatement(<<<'SQL'
@@ -51,6 +51,8 @@ final class GarminActivityRepository extends ServiceEntityRepository
                 'fixes' => Types::JSONB,
                 'ignored' => Types::BOOLEAN,
             ]);
+
+        return $count > 0;
     }
 
     /**
