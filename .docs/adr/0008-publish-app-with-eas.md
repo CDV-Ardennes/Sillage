@@ -1,6 +1,6 @@
 # 0008. Publish the app with EAS
 
-- Date: 2026-12-23
+- Date: 2026-12-27
 
 ## Context
 
@@ -59,7 +59,7 @@ confirmed it).
 
 ### The release on Google Play
 
-- **A tag `v<version>` on a commit of `main`**, such as `v1.2.3`, starts
+- **A tag `<version>` on a commit of `main`**, such as `1.2.3` without a `v`, starts
   `.github/workflows/release.yml`. A release is a choice, so a merge doesn't make one. The workflow
   refuses a commit that isn't on `main`, then runs `npm run check`.
 - **The tag gives the version of the app.** The workflow writes it in `mobile/app.json` before the
@@ -96,7 +96,7 @@ confirmed it).
 - The GitHub connection of the Expo project isn't used, and must stay removed: it adds a failed
   status to the commits.
 - EAS keeps the Android signing key. Builds and updates count against the quotas of the Expo plan.
-- To make a release, push the tag: `git tag v1.2.3 origin/main && git push origin v1.2.3`. When a job
+- To make a release, push the tag: `git tag 1.2.3 origin/main && git push origin 1.2.3`. When a job
   fails, run the failed jobs again: a full run makes another build, with another version code.
 - The app of Google Play receives no over-the-air update: nothing publishes on the channel
   `production`. Each change needs a release.
