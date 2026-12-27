@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Garmin;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /** Reads the points of an activity of Garmin. Only their time, position and speed leave this class. */
 final readonly class TrackReader
 {
     public function __construct(
+        #[Autowire(service: 'garmin.logger')]
         private LoggerInterface $logger,
     ) {}
 
@@ -21,8 +23,10 @@ final readonly class TrackReader
     public function read(Payload $activity): array
     {
         $fixes = [];
+        $first = null;
         $located = null;
         foreach ($activity->objects('samples') as $sample) {
+            $first ??= $sample;
             $time = $sample->int('startTimeInSeconds') ?? 0;
             $latitude = self::within(90.0, $sample->float('latitudeInDegree'));
             $longitude = self::within(180.0, $sample->float('longitudeInDegree'));
@@ -46,10 +50,13 @@ final readonly class TrackReader
             ];
         }
 
-        if ([] === $fixes && null !== $located) {
-            $this->logger->warning('An activity of Garmin has positions without a speed. Fields of a point: {fields}', [
-                'fields' => $located->fields(),
-            ]);
+        if ([] === $fixes) {
+            $this->logger->warning(
+                null === $located
+                    ? 'An activity of Garmin has no position. Fields of a point: {fields}'
+                    : 'An activity of Garmin has positions without a speed. Fields of a point: {fields}',
+                ['fields' => ($located ?? $first)?->fields() ?? ''],
+            );
         }
 
         ksort($fixes);

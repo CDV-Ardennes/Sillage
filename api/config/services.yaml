@@ -26,8 +26,17 @@ services:
     Jsor\Doctrine\PostGIS\Driver\Middleware:
         tags: [doctrine.middleware]
 
+    # What happens to the notifications of Garmin (ADR 0028). The default logger only writes the errors: at a lower level,
+    # it would also write the URLs that the API refuses, and the one of the notifications has a secret.
+    garmin.logger:
+        class: Symfony\Component\HttpKernel\Log\Logger
+        arguments:
+            $minLevel: info
+
 when@test:
     services:
+        garmin.logger:
+            class: App\Tests\Support\GarminLog
         App\Tests\Support\FakeOidcProvider: ~
         App\Tests\Support\FakeWeb:
             autowire: true

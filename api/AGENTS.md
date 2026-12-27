@@ -93,7 +93,8 @@ Key ADRs:
 - There's no need to clear the cache in dev: the kernel rebuilds what changed,
   and the FrankenPHP worker restarts when a file changes.
 - When something fails, read `make logs` before changing code. Monolog and the
-  profiler aren't installed.
+  profiler aren't installed. The logger of Symfony only writes errors, not
+  warnings. Garmin has its own logger, which also writes them (ADR 0028).
 
 ## Production
 

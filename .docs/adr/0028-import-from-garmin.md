@@ -51,7 +51,11 @@ Everything here comes from public sources:
 - **What is kept**: the time, the position and the speed of the points, the type, the
   distance and the model of the watch. The heart rate and the rest are dropped on arrival.
 - **The types**: sailing, windsurfing, kite, and `OTHER` for the watches without a sailing
-  profile. The log has the name of each refused type.
+  profile.
+- **The log tells each notification, and why an activity isn't saved**: its type, or the names
+  of the fields of a point. It never has a value or an id of the sailor. Garmin has its own
+  logger (`garmin.logger`), because the default one of Symfony only writes the errors. At a
+  lower level, the default one would also write the refused URLs, secret included.
 - Two classes know the names of the fields: `App\Garmin\NotificationReader` and
   `App\Garmin\TrackReader`.
 - A notification received twice changes nothing.
@@ -96,10 +100,9 @@ them.
 
 ## Consequences
 
-- **The name of the field of the speed isn't confirmed** (`speedMetersPerSecond`): no public
-  source reads it. If it is wrong, nothing is imported and the log has the names of the
-  fields of a point, without their values. The first real activity must be compared with
-  its FIT file: every point, and the best speeds within 0.1 kn.
+- No public source reads the field of the speed (`speedMetersPerSecond`). A real activity
+  confirmed its name on 2026-12-27. It must still be compared with its FIT file: every
+  point, and the best speeds within 0.1 kn.
 - An outage at Garmin blocks the deletion of the accounts connected to it.
 - When `GARMIN_TOKEN_KEY` is lost or changes, the tokens can't be read: the sailors can't
   disconnect in the app nor delete their account, until the rows of `garmin_connection` are
