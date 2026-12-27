@@ -46,6 +46,8 @@ Key ADRs:
   public address of the logos (`/logos/{id}`).
 - `0028-import-from-garmin.md`: the connection to Garmin and its notifications (`src/Garmin`), and
   the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
+- `0033-push-notifications.md`: the notifications of the new activities of Garmin (`src/Push`), sent with Expo after the
+  answer to Garmin, and the phones to notify (`/api/push_devices/{id}`). Never log a token.
 - `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
   There is no database backup for now.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
@@ -262,7 +264,8 @@ make qa               # composer check + doctrine:schema:validate: every check o
   - `AdminTestCase` opens the admin, in a transaction that is rolled back.
     `FakeOidcProvider::logIn()` goes through the whole login with Coupée;
   - `GarminTestCase` connects sailors to `FakeGarmin` and sends its notifications. `FakeWeb` gives each
-    HTTP request of the API to the fake of Coupée, of Garmin or of hCaptcha;
+    HTTP request of the API to the fake of Coupée, of Garmin, of hCaptcha or of Expo;
+  - `PushTestCase` also registers phones, with `FakeExpo`;
   - `ContactTestCase` sends the contact form. `PublicPageTestCase` checks that a page loads nothing from another site;
   - `#[UseRecord]` to record HTTP exchanges once and replay them, instead of
     calling real APIs;

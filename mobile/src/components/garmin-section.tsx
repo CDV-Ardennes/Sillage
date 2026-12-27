@@ -1,19 +1,23 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { AccountError, AccountText } from '@/components/account-text';
 import { FieldButton } from '@/components/field-button';
+import { GarminPush } from '@/components/garmin-push';
 import { Colors, Lexend, Spacing } from '@/constants/theme';
 import { connect, disconnect, GarminRefusedError } from '@/garmin/connection';
 import { setConnection, syncGarmin } from '@/garmin/sync';
 import { useAction } from '@/hooks/use-action';
 import { useGarmin } from '@/hooks/use-garmin';
+import { canOfferPush, isPushSupported } from '@/push/device';
 
 /** The connection to Garmin, in the Profil screen (ADR 0028). */
 export function GarminSection({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation();
   const { connection, status } = useGarmin();
+  const [isPushOffered, setIsPushOffered] = useState(false);
   const { running, error, clearError, run } = useAction((reason) => {
     if (reason instanceof GarminRefusedError) {
       return t('garmin.profile.refused');
@@ -48,6 +52,8 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
   const start = async () => {
     const next = await connect();
     if (next !== null) {
+      const isOffered = next.isConnected && (await canOfferPush().catch(() => false));
+      setIsPushOffered(isOffered);
       setConnection(next);
       void syncGarmin();
     }
@@ -69,6 +75,13 @@ export function GarminSection({ disabled }: { disabled: boolean }) {
         <AccountText>{t('garmin.profile.notShared')}</AccountText>
       ) : (
         <AccountText>{t('garmin.profile.onlyNew')}</AccountText>
+      )}
+      {connection.isConnected && isPushSupported() && (
+        <GarminPush
+          isOffered={isPushOffered}
+          disabled={isBusy}
+          onAnswer={() => setIsPushOffered(false)}
+        />
       )}
       {error !== null && <AccountError>{error}</AccountError>}
       {connection.isConnected ? (

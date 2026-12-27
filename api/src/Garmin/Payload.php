@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Garmin;
 
-/** An object in the JSON of Garmin. Nothing in it is trusted: a value of another type reads as null. */
+/** An object in the JSON of Garmin, or of Expo. Nothing in it is trusted: a value of another type reads as null. */
 final readonly class Payload
 {
     /** @param array<array-key, mixed> $values */

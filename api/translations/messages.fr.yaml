@@ -99,6 +99,12 @@ admin:
         text: La connexion avec Coupée n’a pas abouti.
         retry: Réessayer
 
+# The notifications of the app (ADR 0033). They go through Expo and Google: nothing on the sailor nor on the activity.
+push:
+    garmin:
+        title: '{1}Nouvelle activité Garmin|]1,Inf[%count% nouvelles activités Garmin'
+        body: '{1}Touchez pour l’importer dans Sillage.|]1,Inf[Touchez pour les importer dans Sillage.'
+
 # The landing page and the layout of the public pages (ADR 0030).
 site:
     skip: Aller au contenu
@@ -138,7 +144,7 @@ site:
             text: Rejoignez-le dans l’application et retrouvez le classement de ses membres.
         import:
             title: Les sessions de votre montre
-            text: Importez-les depuis votre compte Garmin, ou avec des fichiers FIT.
+            text: 'Importez-les depuis votre compte Garmin, avec une notification à chaque nouvelle activité, ou avec des fichiers FIT.'
         privacy:
             title: Votre trace reste privée
             text: Les autres marins voient votre pseudo, votre club et vos résultats, jamais votre trace GPS.

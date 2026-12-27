@@ -1,10 +1,11 @@
 name: Release
 
-# Releases the Android app (ADR 0008): a tag "v<version>" on a commit of main builds the AAB on Expo, puts it in a GitHub
+# Releases the Android app (ADR 0008): a tag "<version>" on a commit of main builds the AAB on Expo, puts it in a GitHub
 # release, then sends it to the internal testing track of Google Play.
 on:
   push:
-    tags: ['v*']
+    # Wider than a version: the job "check" then refuses a tag such as v1.2.3, instead of nothing happening.
+    tags: ['*.*.*']
 
 permissions:
   contents: read
@@ -32,8 +33,8 @@ jobs:
 
       - name: The tag is a version
         run: |
-          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::$GITHUB_REF_NAME isn't a version such as v1.2.3."
+          if ! [[ "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME isn't a version such as 1.2.3."
             exit 1
           fi
 
@@ -81,7 +82,7 @@ jobs:
       # The tag gives the version (ADR 0008). EAS uploads the files of the runner, with this change.
       - name: Write the version of the app
         run: |
-          jq --arg version "${GITHUB_REF_NAME#v}" '.expo.version = $version' app.json > "$RUNNER_TEMP/app.json"
+          jq --arg version "$GITHUB_REF_NAME" '.expo.version = $version' app.json > "$RUNNER_TEMP/app.json"
           mv "$RUNNER_TEMP/app.json" app.json
 
       # EAS_NO_VCS leaves the git data out of the upload: EAS refuses the SHA-256 commit hashes (ADR 0008).
@@ -122,7 +123,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$aab" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "$aab" --verify-tag --title "Sillage ${GITHUB_REF_NAME#v} (Android)" \
+            gh release create "$GITHUB_REF_NAME" "$aab" --verify-tag --title "Sillage $GITHUB_REF_NAME (Android)" \
               --notes "Le fichier \`.aab\` est destiné à Google Play : il ne s’installe pas sur un téléphone."
           fi
 

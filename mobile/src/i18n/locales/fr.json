@@ -321,6 +321,16 @@
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "unknown": "La connexion à Garmin n’a pas pu être vérifiée. Vérifiez votre réseau.",
       "retry": "Réessayer"
+    },
+    "push": {
+      "channel": "Activités Garmin",
+      "label": "Me prévenir des nouvelles activités",
+      "offer": "Sillage peut vous envoyer une notification quand une nouvelle activité est prête à importer.",
+      "accept": "Me prévenir",
+      "later": "Plus tard",
+      "refused": "Les notifications de Sillage sont bloquées. Autorisez-les dans les réglages de votre téléphone, puis réessayez.",
+      "openSettings": "Ouvrir les réglages",
+      "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
     }
   },
   "clubs": {

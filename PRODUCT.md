@@ -45,6 +45,7 @@ Built today:
 - Sessions sent to the API under the profile of the sailor, without any action from them, as soon as there is network (#8, ADR 0020).
 - Past sessions of a watch imported from FIT files or from the ZIP of Garmin Connect, without network, then sent and ranked like the others (#31, ADR 0027). The file stays on the phone, and the heart rate is never kept.
 - New sessions of a Garmin watch, once the sailor has connected their Garmin account: they pick the ones to import, with a boat type for each (#9, ADR 0028). The API keeps the time, the position and the speed only, and deletes what isn't imported after 90 days.
+- A notification when a new activity of Garmin can be imported (#60, ADR 0033), on Android, for the sailors who ask for it. A tap opens the Sessions tab.
 - Rankings per boat type and distance, everywhere or in one record area, with the best speed of each sailor (#6, ADR 0023). A sailor can take a session out of them.
 - A session deleted by the sailor, after a confirmation and even without network (#40, ADR 0020). It leaves the phone at once, then the API and the rankings.
 - Record areas on a map, with the position of the user (#3, ADR 0003, 0005, 0011). The admins manage the areas (ADR 0024).

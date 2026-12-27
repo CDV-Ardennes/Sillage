@@ -6,7 +6,7 @@
  *   jest.mock('expo-web-browser', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockWebBrowser);
  *   jest.mock('expo-crypto', () => jest.requireActual('@/auth/__tests__/coupee-mock').mockCrypto);
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const ISSUER = 'https://coupee.cdv-ardennes.fr/realms/coupee';
 const API = 'https://api.example.com';
@@ -23,6 +23,7 @@ export const mockSecureStore = {
 export const mockCrypto = {
   CryptoDigestAlgorithm: { SHA1: 'SHA-1', SHA256: 'SHA-256' },
   CryptoEncoding: { BASE64: 'base64' },
+  randomUUID: () => randomUUID(),
   getRandomBytes: (size: number) => new Uint8Array(size).fill(7),
   getRandomValues: (values: Uint8Array) => values.fill(7),
   digestStringAsync: async () => 'challenge',

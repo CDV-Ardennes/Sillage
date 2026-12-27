@@ -23,6 +23,7 @@
     },
     "android": {
       "package": "fr.cdvardennes.sillage",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0B3FA8",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -61,7 +62,15 @@
           "faceIDPermission": false
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#0B3FA8"
+        }
+      ],
+      "./plugins/with-firebase-opt-in"
     ],
     "experiments": {
       "typedRoutes": true,

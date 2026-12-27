@@ -16,8 +16,8 @@ The API runs at https://sillage.cdv-ardennes.fr. What this ADR doesn't say follo
 ### The chart
 
 - The chart is in `api/.infra/helm/sillage`, release and namespace `sillage`. Its only value is `image.tag`.
-- One replica of the web server, and no worker: the API has no asynchronous work. A CronJob runs the daily
-  job of Garmin (ADR 0028).
+- One replica of the web server, and no worker. The push notifications leave after the answer to the request
+  (ADR 0033), and a CronJob runs the daily job of Garmin (ADR 0028).
 - `GET /healthz` is the readiness probe. It answers 200, or 503 when the database doesn't answer. It is a
   controller, not a resource (ADR 0002): it isn't part of the API, and needs no token.
 - TLS ends at Traefik. FrankenPHP serves plain HTTP and trusts `X-Forwarded-Proto` from the private networks.

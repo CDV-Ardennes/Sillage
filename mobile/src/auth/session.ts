@@ -30,6 +30,7 @@ import {
   renameProfile,
   type Profile,
 } from '@/profile/profile';
+import { forgetPush, tellLogout } from '@/push/device';
 import { deleteSessionsOf } from '@/sessions/storage';
 import {
   dismissResult,
@@ -120,6 +121,7 @@ function askNickname(): void {
 }
 
 async function forget(): Promise<void> {
+  forgetPush();
   await deleteTokens();
   await storeProfile(null);
   login += 1;
@@ -199,6 +201,7 @@ export async function logOut(): Promise<void> {
   if (isMeasuring()) {
     await stopSession();
   }
+  await tellLogout();
   const refreshToken = getRefreshToken();
   if (refreshToken !== null) {
     await setMustAskCredentials(true);

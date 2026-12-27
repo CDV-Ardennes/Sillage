@@ -56,6 +56,7 @@ export const mockKeyValueStore = {
   default: {
     getItemSync: (key: string) => keyValues.get(key) ?? null,
     setItemSync: (key: string, value: string) => void keyValues.set(key, value),
+    removeItemSync: (key: string) => keyValues.delete(key),
   },
 };
 

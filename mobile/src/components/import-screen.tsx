@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlockButton } from '@/components/block-button';
 import { BoatTypeChoice } from '@/components/boat-type-choice';
+import { CheckBox } from '@/components/check-box';
 import { ChoiceRow, ChoiceView } from '@/components/records-choices';
 import { TextButton } from '@/components/text-button';
 import { Colors, Lexend, MaxFieldWidth, Spacing } from '@/constants/theme';
@@ -271,16 +271,7 @@ function SessionRow({
         aria-label={[date, sportName, details].join(', ')}
         onPress={onToggle}
         style={({ pressed }) => [styles.tick, pressed && styles.pressed]}>
-        <View style={[styles.box, isTicked && styles.boxTicked]}>
-          {isTicked && (
-            <Image
-              source={require('@/assets/images/check.svg')}
-              tintColor={Colors.white}
-              style={styles.check}
-              accessible={false}
-            />
-          )}
-        </View>
+        <CheckBox isTicked={isTicked} />
         {texts}
       </Pressable>
       {hasFailed && (
@@ -419,21 +410,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: Colors.whitePressed,
-  },
-  box: {
-    width: 32,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: Colors.ink,
-  },
-  boxTicked: {
-    backgroundColor: Colors.ink,
-  },
-  check: {
-    width: 24,
-    height: 24,
   },
   texts: {
     flexShrink: 1,

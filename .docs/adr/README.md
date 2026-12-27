@@ -28,9 +28,10 @@ the history. `AGENTS.md`, at the root, has the rules.
 | 0029 | [Clubs](0029-clubs.md) |
 | 0030 | [Public pages: landing page, contact form, legal pages](0030-public-pages.md) |
 | 0032 | [Display units](0032-display-units.md) |
+| 0033 | [Push notifications](0033-push-notifications.md) |
 
 The missing numbers, up to 0031, are records merged into the others. The next new one
-is 0033.
+is 0034.
 
 ## Format
 

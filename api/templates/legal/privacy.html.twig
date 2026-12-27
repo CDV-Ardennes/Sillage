@@ -4,7 +4,7 @@
 #}
 {% extends 'legal/_layout.html.twig' %}
 
-{% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
+{% block updated %}<time datetime="2026-12-27">27 décembre 2026</time>{% endblock %}
 
 {% block text %}
     <p>
@@ -75,6 +75,13 @@
         jamais.
     </p>
 
+    <h3>Les notifications, seulement si vous les activez</h3>
+    <p>
+        L’application peut vous prévenir quand une nouvelle activité Garmin est prête à importer. Sillage enregistre alors
+        un identifiant de notification propre à votre téléphone, la date à laquelle vous les avez activées, et le numéro
+        du dernier envoi. La notification ne dit rien de vous, ni de votre activité.
+    </p>
+
     <h3>Vos messages au CDV</h3>
     <p>
         Quand vous utilisez le <a href="{{ path('contact') }}">formulaire de contact</a> : votre nom, votre adresse e-mail,
@@ -102,6 +109,10 @@
             l’import depuis Garmin. Ces données sont nécessaires au service (article 6.1.b du RGPD).
         </li>
         <li>
+            Vous envoyer des notifications, avec votre consentement (article 6.1.a du RGPD). Vous pouvez le retirer à tout
+            moment : désactivez « Me prévenir des nouvelles activités » dans l’onglet Profil.
+        </li>
+        <li>
             Répondre aux messages du formulaire de contact. C’est l’intérêt légitime du CDV à répondre aux personnes qui lui
             écrivent (article 6.1.f du RGPD).
         </li>
@@ -110,7 +121,7 @@
             légitime du CDV à garder un service sûr (article 6.1.f du RGPD).
         </li>
     </ul>
-    <p>Sans ces données, Sillage ne peut pas fonctionner. Le club et Garmin sont facultatifs.</p>
+    <p>Sans ces données, Sillage ne peut pas fonctionner. Le club, Garmin et les notifications sont facultatifs.</p>
 
     <h2>Ce que les autres marins voient</h2>
     <p>Les marins connectés à Sillage voient dans les records :</p>
@@ -131,7 +142,15 @@
         <li>Oracle Cloud Infrastructure, qui héberge Sillage dans sa région de Paris (France).</li>
         <li>
             Expo (650 Industries, Inc., États-Unis), qui distribue les mises à jour de l’application : votre adresse IP et
-            le système de votre téléphone.
+            le système de votre téléphone. Si vous activez les notifications, Expo les transmet aussi à Google : il reçoit
+            l’identifiant de notification de votre téléphone et le texte des notifications. Voir sa
+            <a href="https://expo.dev/privacy">politique de confidentialité</a>.
+        </li>
+        <li>
+            Google (Google LLC, États-Unis), seulement si vous activez les notifications : son service Firebase Cloud
+            Messaging les remet à votre téléphone. Il reçoit un identifiant de l’installation de l’application, votre
+            adresse IP et le texte des notifications. Voir
+            <a href="https://firebase.google.com/support/privacy">ses engagements</a>.
         </li>
         <li>
             OpenFreeMap (Hyperknot Software Kft., Hongrie), qui fournit le fond de carte quand vous ouvrez l’onglet Carte :
@@ -159,8 +178,9 @@
     <p>
         Votre profil et vos sessions sont conservés en France. Les données reçues par Expo sont traitées aux États-Unis :
         Expo adhère au cadre de protection des données entre l’Union européenne et les États-Unis (Data Privacy
-        Framework). hCaptcha, qui peut traiter ses données aux États-Unis, y adhère aussi. Celles qui passent par Cloudflare peuvent sortir de l’Union européenne, avec les clauses
-        contractuelles types de la Commission européenne.
+        Framework). Google, qui peut traiter les données des notifications dans tous les pays où il a des serveurs, et
+        hCaptcha, qui peut traiter ses données aux États-Unis, y adhèrent aussi. Celles qui passent par Cloudflare peuvent
+        sortir de l’Union européenne, avec les clauses contractuelles types de la Commission européenne.
     </p>
 
     <h2>Combien de temps</h2>
@@ -172,6 +192,12 @@
         <li>
             Les activités Garmin que vous n’importez pas : 90 jours après l’activité, ou jusqu’à ce que vous déconnectiez
             Garmin.
+        </li>
+        <li>
+            L’identifiant de notification de votre téléphone : jusqu’à ce que vous désactiviez les notifications, que vous
+            vous déconnectiez de l’application ou de Garmin, ou que vous supprimiez votre compte. Si votre téléphone n’a pas
+            de réseau à ce moment-là, il est effacé plus tard, après l’échec d’un prochain envoi. Expo et Google appliquent leurs
+            propres durées, indiquées dans leurs politiques.
         </li>
         <li>
             Vos messages au CDV : le CDV supprime l’e-mail quand votre demande est traitée. Brevo et hCaptcha appliquent
@@ -216,9 +242,10 @@
     </p>
     <h3>Ce qui est supprimé</h3>
     <p>
-        Votre profil, vos sessions, vos résultats dans les records, la connexion à Garmin et les activités reçues sont
-        supprimés définitivement. Seuls les journaux techniques restent, jusqu’à la fin de leur durée. Votre compte Coupée
-        ne change pas, car il sert à d’autres applications : pour le supprimer aussi, écrivez à
+        Votre profil, vos sessions, vos résultats dans les records, la connexion à Garmin, les activités reçues et
+        l’identifiant de notification de vos téléphones sont supprimés définitivement. Seuls les journaux
+        techniques restent, jusqu’à la fin de leur durée. Votre compte Coupée ne change pas, car il sert à d’autres
+        applications : pour le supprimer aussi, écrivez à
         <a href="mailto:coupee@cdv-ardennes.fr">coupee@cdv-ardennes.fr</a>.
     </p>
 
