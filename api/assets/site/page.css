@@ -304,6 +304,17 @@ main:focus-visible {
     border-color: var(--ink);
 }
 
+/* Under the features and the first capture, over the whole width. */
+.captures {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
 .features__list {
     display: grid;
     gap: 1.5rem 2.5rem;
@@ -400,6 +411,11 @@ main:focus-visible {
 
     .features__list {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .captures {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
     }
 
     .intro,

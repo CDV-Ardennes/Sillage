@@ -30,6 +30,11 @@
                 </ul>
             </div>
             <img class="capture capture--framed" src="{{ asset('site/records.webp') }}" alt="{{ 'site.landing.records_capture'|trans }}" width="390" height="780" loading="lazy">
+            <ul class="captures">
+                {% for capture in ['result', 'map', 'club', 'import'] %}
+                    <li><img class="capture capture--framed" src="{{ asset('site/' ~ capture ~ '.webp') }}" alt="{{ ('site.landing.' ~ capture ~ '_capture')|trans }}" width="390" height="780" loading="lazy"></li>
+                {% endfor %}
+            </ul>
         </div>
     </section>
 

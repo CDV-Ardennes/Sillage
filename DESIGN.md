@@ -526,7 +526,7 @@ Two pages above the tabs: they cover the tab bar, and appear without a movement.
 
 ### Public pages
 
-The landing page, the contact form and the legal pages (ADR 0030), served by the API and not by the app. They have the flag colors and the typeface of the app, but still its former shapes: square corners, 4 px edges, a black ink (`#0A0A0A`) and two weights. Their captures show the former look too. The values are in `api/assets/site/page.css`, in `rem`, so that they follow the text size of the browser.
+The landing page, the contact form and the legal pages (ADR 0030), served by the API and not by the app. They have the flag colors and the typeface of the app, but still its former shapes: square corners, 4 px edges, a black ink (`#0A0A0A`) and two weights. The values are in `api/assets/site/page.css`, in `rem`, so that they follow the text size of the browser.
 
 - **Typeface:** Lexend in the same two weights. On these pages only, it is one family with `font-weight` 600 and 700.
 - **Wide layout:** the content of a page is 1120 px wide at most, and centered. From 768 px, the text and the capture are side by side, the features are in two columns, and the steps of the installation are next to the action. Under 768 px, there is one column. A page of text is 720 px wide at most.
@@ -535,7 +535,7 @@ The landing page, the contact form and the legal pages (ADR 0030), served by the
 - **Hierarchy:** title (bold, 32, then 44 on the wide layout), section (bold, 28, then 36), text (semi-bold, 18). « Gratuit pour les marins et pour les clubs de la FFVoile. » has the size of the title.
 - **Main action:** a block at least 84 px high and 560 px wide at most, without edge, bold 24. White on blue (hover and pressed: `whitePressed`), or blue on white (hover and pressed: ink). The other actions are blue blocks, at least 56 px high.
 - **Features:** a title (bold, 20) and a sentence, under a 4 px blue line. No card and no icon.
-- **Captures:** the real screens of the app with made-up data, with a 4 px edge, white on blue and ink on white. Yellow and red only appear in them.
+- **Captures:** the real screens of the app with made-up data, 390 × 780 px at twice the size, with a 4 px edge, white on blue and ink on white. Under the features, four of them are in one row, or two by two under 768 px. Yellow and red only appear in them. A capture of the map keeps the credits of the map. A change of a screen needs a new capture, here and in `.docs/design/google-play` (1080 × 1920 px, 8 at most).
 - **Form:** the text fields of the app, with an ink edge. The subjects are choice cells, ink when selected, with a radio button. Only the fields of the chosen subject are visible. An error is ink text (bold) under its field, and an ink block with white text at the top sums them up.
 
 ## Do's and Don'ts

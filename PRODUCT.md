@@ -77,7 +77,7 @@ Undecided: the role of the web build beyond a secondary target, and how a record
 
 ## Evidence on Hand
 
-- Captures of the Vitesse and Records screens with made-up data (`api/assets/site`), for the landing page.
+- Captures of the app with made-up data: 6 screens for the landing page (`api/assets/site`), and 8 for Google Play (`.docs/design/google-play`). The lake, its outline and the course are real. The sailors, the clubs and the results are not.
 - No real sessions, records, testimonials, usage numbers or press. Do not invent any.
 
 ## Product Principles
