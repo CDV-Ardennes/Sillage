@@ -316,7 +316,7 @@ At launch, the splash screen fades out in 240 ms. When the measurement starts, t
 
 When the best speed on the screen gets better, its block is inverted (yellow on ink) for 400 ms, without a fade. With reduced motion, only the value changes.
 
-A swipe moves the screens with the finger, then they settle in 240 ms with `ease-out` (`SwipeTabSlot`). A press on the tab bar changes the screen at once. The thumb of a switch slides in 160 ms. With reduced motion, both go to their end at once. Nothing else moves, and the pressed states change without transition.
+A swipe moves the screens with the finger, then they settle in 240 ms with `ease-out` (`SwipeTabSlot`). A press on the tab bar changes the screen at once. The thumb of a switch slides in 160 ms. With reduced motion, both go to their end at once. Nothing else moves in the app, and the pressed states change without transition.
 
 ## Shapes
 
@@ -538,6 +538,7 @@ The landing page, the contact form and the legal pages (ADR 0030), served by the
 - **Features:** a title (bold, 20) and a sentence, under a 1 px line. No card and no icon.
 - **Requests:** « Inscrire mon club » and « Proposer une zone ou un parcours » are two soft blue blocks, with a sentence and a button.
 - **Captures:** the real screens of the app with made-up data, 390 × 780 px at twice the size, with round corners and a 6 px edge, deep blue on the ground and soft blue on white. Under the features, four of them are in one row, or two by two under 768 px. Yellow and red only appear in them. A capture of the map keeps the credits of the map. A change of a screen needs a new capture, here and in `.docs/design/google-play` (1080 × 1920 px, 8 at most).
+- **404 page:** the only page with a drawing. A capsized dinghy floats on one waterline that crosses the window: the blue ground is the sky, and the deep blue is the water, down to the footer. Its sailor sits on the hull and looks for the page, a paper boat. The shapes are flat, in white, `blueMist`, `ink` and `slate`. Under the water, the mast and the sail have the proportions of a real dinghy (the sail is more than twice as tall as wide, and the footer can hide its tip), in `#3A62B4`, a tone for this drawing only (2:1 on the deep blue), and the swell and the wake of the paper boat are tone on tone (`wake`). The text and the action stay over the water, at the left, or above the dinghy under 768 px. The dinghy rocks for 4 s when the page opens, less and less, and the paper boat a little faster. Then nothing moves. With reduced motion, it is still from the start. The drawing is decorative: the text says everything.
 - **Form:** the text fields of the app, with a 2 px slate edge, blue with the focus. The subjects are choice cells on white, soft blue, then blue when selected, with a radio button. Only the fields of the chosen subject are visible. An error is ink text (semi-bold) under its field, and an ink block with white text at the top sums them up.
 
 ## Do's and Don'ts

@@ -17,13 +17,16 @@
         <meta name="theme-color" content="#0b3fa8">
         <title>{{ title|raw }}</title>
         <meta name="description" content="{{ description|raw }}">
-        <link rel="canonical" href="{{ url(app.current_route) }}">
+        {# The 404 page has no address of its own. #}
+        {% block address %}
+            <link rel="canonical" href="{{ url(app.current_route) }}">
+            <meta property="og:url" content="{{ url(app.current_route) }}">
+        {% endblock %}
         <meta property="og:site_name" content="Sillage">
         <meta property="og:type" content="website">
         <meta property="og:locale" content="fr_FR">
         <meta property="og:title" content="{{ title|raw }}">
         <meta property="og:description" content="{{ description|raw }}">
-        <meta property="og:url" content="{{ url(app.current_route) }}">
         {# In public/, so that its address stays the same: other sites keep it. #}
         <meta property="og:image" content="{{ absolute_url(asset('sillage-og.png')) }}">
         <meta property="og:image:width" content="1200">

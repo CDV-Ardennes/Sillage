@@ -1,0 +1,55 @@
+{#
+  A capsized dinghy, with its sailor who looks for the page: a paper boat. Decorative. It is in the page and not in a
+  file, so that page.css moves it. The Content-Security-Policy refuses a style attribute. The box of the drawing ends at
+  the surface of the water: what is under it goes past the box, and the water is wide enough for any window. The footer can hide the tip of the sail.
+#}
+<svg class="capsized" viewBox="0 0 604 336" aria-hidden="true" focusable="false">
+    <defs>
+        <path id="water" d="M-3000 340{% for wave in 1..80 %}q20 -10 40 0t40 0{% endfor %}V3000H-3000Z"/>
+        <clipPath id="under-water"><use href="#water"/></clipPath>
+    </defs>
+    <g class="capsized__page">
+        <g class="capsized__paper">
+            <path fill="#fff" d="M33 288L16 318H0L13 362H52L33 318Z"/>
+            <path fill="#c9d6f5" d="M33 288L50 318H66L53 362H46L33 318Z"/>
+        </g>
+    </g>
+    <g class="capsized__boat">
+        <path fill="#c9d6f5" d="M568 300L575 194Q576 182 588 182H592Q604 182 604 194L601 274Q600 284 592 292L576 308Z"/>
+        <path fill="#c9d6f5" d="M446 258L482 110Q485 98 497 98H500Q511 98 511 110L508 258Z"/>
+        <path fill="#fff" d="M94 356C140 292 232 254 348 249C434 245 516 250 568 264Q579 267 580 278L590 410H94Z"/>
+        <path fill="#c9d6f5" d="M94 356C186 312 348 298 582 310L590 410H94Z"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="#c9d6f5" stroke-width="6" d="M434 262Q480 259 524 264"/>
+            <path stroke="#45547a" stroke-width="24" d="M358 238L280 246L206 270L198 250"/>
+            <path stroke="#0b1b3f" stroke-width="24" d="M358 232L292 186L256 246L238 254"/>
+            <path stroke="#0b1b3f" stroke-width="16" d="M384 170L412 202L415 230"/>
+            <path stroke="#c9d6f5" stroke-width="14" d="M415 239L416 244"/>
+            <path stroke="#c9d6f5" stroke-width="16" d="M371 156L367 128"/>
+            <path stroke="#0b1b3f" stroke-width="36" d="M362 232L370 206"/>
+        </g>
+        <path fill="#fff" d="M344 212L350 166Q352 148 370 148H378Q396 149 395 168L390 212Q389 221 380 221H352Q343 221 344 212Z"/>
+        <path fill="none" stroke="#0b1b3f" stroke-width="5" d="M346 198H391"/>
+        <circle cx="360" cy="114" r="23" fill="#c9d6f5"/>
+        <circle cx="337" cy="119" r="4" fill="#c9d6f5"/>
+        <path fill="#0b1b3f" d="M338 104Q340 84 363 85Q389 87 387 116Q387 128 380 135Q372 128 373 117Q372 107 362 104Z"/>
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="#c9d6f5" stroke-width="12" d="M314 122L320 106L343 99"/>
+            <path stroke="#0b1b3f" stroke-width="16" d="M372 168L304 160L313 126"/>
+        </g>
+    </g>
+    <use href="#water" fill="#082f82"/>
+    <g fill="none" stroke="#1146af" stroke-width="6" stroke-linecap="round">
+        <path d="M-456 420h70M-336 446h34M10 470h90M140 496h30M664 440h60M754 466h30"/>
+        <path class="capsized__page" d="M60 356L150 362M44 368L116 382"/>
+    </g>
+    <g clip-path="url(#under-water)">
+        <g class="capsized__boat">
+            <path fill="#3a62b4" d="M291 395H481Q488 395 487 402C478 540 400 740 306 864Q291 882 291 860Z"/>
+            <g fill="none" stroke-linecap="round">
+                <path stroke="#3a62b4" stroke-width="9" d="M279 300V884M279 382H500"/>
+                <path stroke="#082f82" stroke-width="5" d="M474 491L386 480M447 588L368 577M408 688L344 678M360 782L320 775"/>
+            </g>
+        </g>
+    </g>
+</svg>
