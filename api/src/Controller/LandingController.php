@@ -11,8 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 /** The landing page: what Sillage does, who it is free for, and how to install it (ADR 0030). */
 final readonly class LandingController
 {
-    /** The release "preview" of GitHub always has the current app, at an address that doesn't change (ADR 0008). */
-    private const string APP_URL = 'https://github.com/CDV-Ardennes/Sillage/releases/download/preview/sillage.apk';
+    private const string APP_URL = 'https://play.google.com/store/apps/details?id=fr.cdvardennes.sillage';
 
     public function __construct(
         private PublicPage $page,

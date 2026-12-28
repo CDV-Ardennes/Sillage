@@ -53,7 +53,7 @@ Built today:
 - Clubs, made by the admins with their place on the map and a logo (#28, ADR 0029). A sailor joins one club at most, without approval, and its page ranks its members only. The club is next to the nickname in the rankings.
 - Login with Coupée and a unique nickname, with a Profil tab to change it, log out or delete the account (#4, ADR 0014). It is off in a build without API.
 - Public legal pages in French: legal notice, terms of use and privacy policy, with the deletion of the account (#42, ADR 0030). The login and the Profil tab have links to them.
-- Public landing page and contact form (#43, ADR 0030): what Sillage does, who it is free for, how to install the early version on Android, and how to add a club, an area or a course.
+- Public landing page and contact form (#43, ADR 0030): what Sillage does, who it is free for, a link to the app on Google Play, and how to add a club, an area or a course.
 - API foundation (Symfony, API Platform, PostGIS), with the record areas as its first resource.
 
 Challenges and cups are part of the vision. They are not specified yet.

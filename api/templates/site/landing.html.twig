@@ -9,7 +9,7 @@
         <div class="wrap intro">
             <div class="intro__text">
                 <h1>{{ 'site.landing.heading'|trans }}</h1>
-                <a class="block-button" href="#installer">{{ 'site.landing.install'|trans }}</a>
+                <a class="block-button" href="{{ app_url }}">{{ 'site.landing.install'|trans }}</a>
                 <p>{{ 'site.landing.for_android'|trans }}</p>
             </div>
             <img class="capture" src="{{ asset('site/speed.webp') }}" alt="{{ 'site.landing.speed_capture'|trans }}" width="390" height="780">
@@ -69,23 +69,17 @@
     </section>
 
     <section class="band band--blue" id="installer" aria-labelledby="installer-titre">
-        <div class="wrap install">
-            <div>
-                <h2 id="installer-titre">{{ 'site.install.heading'|trans }}</h2>
-                <a class="block-button" href="{{ app_url }}">{{ 'site.install.action'|trans }}</a>
-                <p>{{ 'site.install.what'|trans }}</p>
-                <p>{{ 'site.install.needs'|trans }}</p>
-                <p>{{ 'site.install.computer'|trans }}</p>
-                <p>{{ 'site.install.google_play'|trans }}<br>{{ 'site.install.iphone'|trans }}</p>
-            </div>
-            <div class="field">
-                <h3>{{ 'site.install.steps.heading'|trans }}</h3>
-                <ol>
-                    {% for step in ['download', 'accept', 'restart'] %}
-                        <li>{{ ('site.install.steps.' ~ step)|trans }}</li>
-                    {% endfor %}
-                </ol>
-            </div>
+        <div class="wrap">
+            <h2 id="installer-titre">{{ 'site.install.heading'|trans }}</h2>
+            <ul class="stores">
+                <li>
+                    <a href="{{ app_url }}"><img src="{{ asset('site/google-play.png') }}" alt="{{ 'site.install.google_play'|trans }}" width="646" height="192"></a>
+                </li>
+                <li class="store-planned">
+                    <img src="{{ asset('site/apple.svg') }}" alt="" width="24" height="24">
+                    <span><small>{{ 'site.install.planned'|trans }}</small> {{ 'site.install.app_store'|trans }}</span>
+                </li>
+            </ul>
         </div>
     </section>
 {% endblock %}

@@ -170,17 +170,9 @@ site:
             action: Proposer une zone ou un parcours
     install:
         heading: Installer l’application
-        action: Installer la version en avant-première
-        what: 'Les nouveautés avant tout le monde, avec parfois quelques défauts.'
-        needs: 'Pour les téléphones Android 64 bits, soit presque tous les modèles récents. Le téléchargement fait environ 50 Mo. Il faut un compte Coupée, gratuit : vous pouvez le créer à la première connexion.'
-        computer: 'Vous êtes sur un ordinateur ? Ouvrez sillage.cdv-ardennes.fr sur votre téléphone Android.'
-        google_play: Bientôt sur Google Play.
-        iphone: Pas encore disponible sur iPhone.
-        steps:
-            heading: 'Comment faire ?'
-            download: 'Touchez « Installer la version en avant-première ». À la fin du téléchargement, ouvrez le fichier.'
-            accept: 'Android vous avertit, car l’application ne vient pas encore de Google Play. Acceptez l’installation.'
-            restart: 'Ouvrez Sillage et attendez quelques secondes. Fermez l’application, puis ouvrez-la de nouveau : vous avez la dernière version.'
+        google_play: Disponible sur Google Play
+        planned: Prévu
+        app_store: App Store
 
 # The contact form and its email (ADR 0030).
 contact:

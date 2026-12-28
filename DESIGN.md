@@ -530,7 +530,7 @@ The landing page, the contact form and the legal pages (ADR 0030), served by the
 
 - **Typeface:** Lexend in the same three weights. On these pages only, it is one family with `font-weight` 500, 600 and 700.
 - **Ground:** blue, as in the app. What is read is on white blocks as wide as the window, with round corners (40 px).
-- **Wide layout:** the content of a page is 1120 px wide at most, and centered. From 768 px, the text and the capture are side by side, the features are in two columns, and the steps of the installation are next to the action. Under 768 px, there is one column. A page of text is 672 px wide at most.
+- **Wide layout:** the content of a page is 1120 px wide at most, and centered. From 768 px, the text and the capture are side by side, and the features are in two columns. Under 768 px, there is one column. A page of text is 672 px wide at most.
 - **Landing page:** bands over the whole width, on the ground and on white in turn. The introduction, the prices and the installation are on the ground. The wake is behind the introduction only, in `#0A3A9C`, a tone between the blue and the deep blue.
 - **Header and footer:** the header is on the ground, with the logo (40 px) and the name (bold, 24). The footer is white, because the logo of the publisher needs a white ground. It has round corners under a blue band, as the tab bar, and a 1 px line under a page of text. On a short page, it stays at the bottom of the window.
 - **Hierarchy:** title (bold, 32, then 44 on the wide layout), section (bold, 28, then 36), text (medium, 18). « Gratuit pour les voileux et pour les clubs de la FFVoile. » has the size of the title. The text of a feature and the first line of a page of text are slate.
