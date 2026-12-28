@@ -766,6 +766,14 @@ main.text + .site-footer {
     box-shadow: none;
 }
 
+/* hCaptcha gives its widget a fixed width of 303 px. On the narrowest phones, the widget is reduced to fit. */
+@media (max-width: 350px) {
+    .h-captcha {
+        transform: scale(0.89);
+        transform-origin: left top;
+    }
+}
+
 /* The fields of the chosen subject. A browser without :has() shows them all, and the server ignores the others. */
 @supports selector(:has(a)) {
     .contact-form:not(:has([value='club']:checked)) .only-club,

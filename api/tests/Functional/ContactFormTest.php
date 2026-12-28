@@ -23,8 +23,6 @@ final class ContactFormTest extends ContactTestCase
         static::assertResponseStatusCodeSame(200);
         static::assertResponseNotHasHeader('Set-Cookie');
         static::assertSelectorTextSame('h1', 'Contacter le CDV Voile Ardennes');
-        static::assertSelectorExists('main a[href="mailto:contact@cdv-ardennes.fr"]');
-        static::assertSelectorExists('main a[href="tel:+33310931168"]');
         static::assertCount(0, $page->filter('input[type="radio"]:checked, input[checked]'));
     }
 

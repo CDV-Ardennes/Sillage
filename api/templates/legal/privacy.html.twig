@@ -24,8 +24,8 @@
         08000 Charleville-Mézières
     </address>
     <p>
-        Pour toute question sur vos données :
-        <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a>.
+        Pour toute question sur vos données, utilisez le
+        <a href="{{ path('contact', {sujet: 'question'}) }}">formulaire de contact</a>.
     </p>
 
     <h2>Les données utilisées</h2>
@@ -236,24 +236,25 @@
     </ol>
     <h3>Sans l’application</h3>
     <p>
-        Écrivez à <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a> depuis l’adresse e-mail de votre
-        compte Coupée, en indiquant votre pseudo. Le CDV supprime votre compte dans un délai d’un mois. Les sessions
-        enregistrées sur votre téléphone y restent : désinstallez l’application pour les effacer.
+        Utilisez le <a href="{{ path('contact', {sujet: 'autre'}) }}">formulaire de contact</a>, en indiquant votre pseudo
+        et l’adresse e-mail de votre compte Coupée. Le CDV vous écrit à cette adresse pour vérifier que la demande vient
+        de vous, puis supprime votre compte. Le tout prend un mois au plus. Les sessions enregistrées sur votre téléphone y
+        restent : désinstallez l’application pour les effacer.
     </p>
     <h3>Ce qui est supprimé</h3>
     <p>
         Votre profil, vos sessions, vos résultats dans les records, la connexion à Garmin, les activités reçues et
         l’identifiant de notification de vos téléphones sont supprimés définitivement. Seuls les journaux
         techniques restent, jusqu’à la fin de leur durée. Votre compte Coupée ne change pas, car il sert à d’autres
-        applications : pour le supprimer aussi, écrivez à
-        <a href="mailto:coupee@cdv-ardennes.fr">coupee@cdv-ardennes.fr</a>.
+        applications : pour le supprimer aussi, utilisez le
+        <a href="{{ path('contact', {sujet: 'autre'}) }}">formulaire de contact</a>.
     </p>
 
     <h2>Cookies</h2>
     <p>
         L’application et ces pages n’utilisent aucun cookie, sauf la page du formulaire de contact : hCaptcha y dépose les
         siens, pour distinguer les humains des robots, pour sa sécurité et pour ses statistiques. Ils durent 30 jours au
-        plus. Pour les éviter, écrivez au CDV par e-mail.
+        plus. Pour les éviter, écrivez au CDV par courrier, à l’adresse postale indiquée en haut de cette page.
     </p>
     <p>
         L’administration de Sillage, réservée aux bénévoles du CDV, utilise aussi des cookies pour leur connexion. Ils sont
@@ -267,9 +268,9 @@
         votre décès.
     </p>
     <p>
-        Votre pseudo et votre club se changent dans l’onglet Profil. Pour exercer un autre droit, écrivez à
-        <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a> depuis l’adresse e-mail de votre compte
-        Coupée, en indiquant votre pseudo. Le CDV vous répond dans un délai d’un mois.
+        Votre pseudo et votre club se changent dans l’onglet Profil. Pour exercer un autre droit, utilisez le
+        <a href="{{ path('contact', {sujet: 'autre'}) }}">formulaire de contact</a>, en indiquant votre pseudo et l’adresse
+        e-mail de votre compte Coupée. Le CDV vous répond à cette adresse dans un délai d’un mois.
     </p>
     <p>
         Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL :

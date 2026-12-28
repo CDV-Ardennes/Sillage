@@ -70,6 +70,8 @@ Brevo, and `symfony/rate-limiter`.
 
 - The query parameter `sujet` selects the subject. A club gives its name and its town. An area or a
   course gives the water and its limits or its lines.
+- **It is the only public way to write to the CDV.** No page gives an email address, and only the legal notice has
+  the phone number, because the law asks for it (LCEN, article 1-1). Google Play asks for an address of its own.
 - **Sillage keeps nothing.** The message is an email to `CONTACT_EMAIL`, with the visitor in `Reply-To`.
   Nothing goes in the database, and a failure logs the class of the error only, because its text can
   contain an address.
@@ -98,12 +100,14 @@ Brevo, and `symfony/rate-limiter`.
 - **The logs must stay at Oracle, for 12 months at most**, because the policy says so. The
   configuration of the cluster can send them to Grafana Cloud (Alloy): it must be off, or the
   policy must name Grafana Labs, its retention and the transfer.
-- Sillage stores no email of the sailors. For a deletion asked by email, a volunteer compares
+- Sillage stores no email of the sailors. For a deletion asked with the form, a volunteer first
+  writes to the address of the Coupée account, because anyone can type an address in the form. Then they compare
   the identifier of the account in Coupée with `app_user.coupee_subject` by hand.
 - `MAILER_DSN`, `HCAPTCHA_SITE_KEY` and `HCAPTCHA_SECRET` are secrets of the organisation, shared with
   Bosco. Brevo must have verified the sender (`MAILER_FROM`), and the site key must accept
   `sillage.cdv-ardennes.fr`.
-- When hCaptcha is down, nobody can send the form. The page has the email address and the phone number.
+- When hCaptcha is down, or without JavaScript, nobody can send the form. Only the post and the phone number of the
+  legal notice are left.
 - Visitors behind the same IP address share the limit. A deployment resets it.
 - The legal pages need the network. A build without API has no login, and shows no link.
 - Nobody is asked to accept again when a text changes.
