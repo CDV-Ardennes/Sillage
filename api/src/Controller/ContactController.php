@@ -74,7 +74,8 @@ final readonly class ContactController
     #[Route('/contact/merci', name: 'contact_confirmation', methods: ['GET'])]
     public function confirmation(): Response
     {
-        return $this->page->render('contact/confirmation.html.twig');
+        // Without a message sent, this page makes no sense: it isn't for the search engines.
+        return $this->page->render('contact/confirmation.html.twig', headers: ['X-Robots-Tag' => 'noindex']);
     }
 
     /**

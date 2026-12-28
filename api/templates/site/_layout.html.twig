@@ -34,6 +34,7 @@
         <link rel="preload" href="{{ asset('fonts/lexend-500.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/lexend-700.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="stylesheet" href="{{ asset('site/page.css') }}">
+        {% block head %}{% endblock %}
     </head>
     <body>
         <a class="skip-link" href="#contenu">{{ 'site.skip'|trans }}</a>

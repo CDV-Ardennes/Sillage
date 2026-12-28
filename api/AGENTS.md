@@ -199,7 +199,9 @@ The landing page, the contact form and the legal pages (ADR 0030) share `templat
 `assets/site/page.css`. `App\Site\PublicPage` renders them with their `Content-Security-Policy`.
 
 - They set no cookie, run no script and load nothing from another site. hCaptcha is the only exception, on
-  `/contact` only.
+  `/contact` only. The JSON-LD of the landing page is data, not a script that runs.
+- A new page goes in the sitemap (`SearchEngineController`), or in the exclusions of `SearchEngineTest`, with a header
+  `X-Robots-Tag: noindex` if a robot can find it.
 - The landing page only presents what exists: update it with the features of the app.
 - Nothing of a contact message goes in the database or in the logs.
 - `.env` has the test keys of hCaptcha, and sends no email.
