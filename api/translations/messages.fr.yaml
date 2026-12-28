@@ -12,17 +12,17 @@ admin:
         delete_confirmation: 'Supprimer la zone « %name% » ? Ses records sont supprimés aussi. Les sessions restent.'
         batch_delete_confirmation: 'Supprimer les zones sélectionnées (%num_items%) ? Leurs records sont supprimés aussi. Les sessions restent.'
     sailor:
-        singular: Marin
-        plural: Marins
+        singular: Voileux
+        plural: Voileux
         nickname: Pseudo
         created_at: Créé le
         club: Club
         no_club: Aucun club
         sessions: Sessions
-        delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce marin n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
+        delete_confirmation: '{0}Supprimer le profil de « %nickname% » ? Ce voileux n’a aucune session.|{1}Supprimer le profil de « %nickname% » et sa session ? La suppression est définitive.|]1,Inf[Supprimer le profil de « %nickname% » et ses %count% sessions ? La suppression est définitive.'
         batch_delete_confirmation: 'Supprimer les profils sélectionnés (%num_items%) et toutes leurs sessions ? La suppression est définitive.'
-        garmin_unavailable: 'Garmin ne répond pas : ce marin n’a pas été supprimé. Réessayez plus tard.'
-        batch_garmin_unavailable: 'Garmin ne répond pas : ces marins n’ont pas été supprimés : %nicknames%. Réessayez plus tard.'
+        garmin_unavailable: 'Garmin ne répond pas : ce voileux n’a pas été supprimé. Réessayez plus tard.'
+        batch_garmin_unavailable: 'Garmin ne répond pas : ces voileux n’ont pas été supprimés : %nicknames%. Réessayez plus tard.'
     admin:
         singular: Administrateur
         plural: Administrateurs
@@ -119,12 +119,12 @@ site:
         publisher: CDV Voile Ardennes
     landing:
         title: 'Sillage : votre vitesse sur l’eau'
-        description: 'Sillage mesure votre vitesse sur l’eau avec le GPS de votre téléphone Android et la compare à celle des autres marins. Gratuit pour les marins et pour les clubs de la FFVoile.'
-        heading: 'Votre vitesse sur l’eau, et votre place parmi les marins de votre plan d’eau.'
+        description: 'Sillage mesure votre vitesse sur l’eau avec le GPS de votre téléphone Android et la compare à celle des autres voileux. Gratuit pour les voileux et pour les clubs de la FFVoile.'
+        heading: 'Votre vitesse sur l’eau, et votre place parmi les voileux de votre plan d’eau.'
         install: Installer l’application
         for_android: Il faut un téléphone Android.
         speed_capture: 'L’écran Vitesse pendant une session : 17,6 nœuds en très grands chiffres, et 21,3 nœuds de meilleure vitesse sur 100 m.'
-        records_capture: 'L’écran Records : le classement des windfoils sur 100 m dans une zone, avec le pseudo, le club et la vitesse de chaque marin.'
+        records_capture: 'L’écran Records : le classement des windfoils sur 100 m dans une zone, avec le pseudo, le club et la vitesse de chaque voileux.'
         result_capture: 'L’écran d’une session terminée : les meilleures vitesses sur 100 m, 500 m, 1 000 m et 1 mille.'
         map_capture: 'L’écran Carte : une zone de record sur un lac, avec les lignes de départ et d’arrivée d’un parcours.'
         club_capture: 'La page d’un club : son nombre de membres et leur classement.'
@@ -151,10 +151,10 @@ site:
             text: 'Importez-les depuis votre compte Garmin, avec une notification à chaque nouvelle activité, ou avec des fichiers FIT.'
         privacy:
             title: Votre trace reste privée
-            text: Les autres marins voient votre pseudo, votre club et vos résultats, jamais votre trace GPS.
+            text: Les autres voileux voient votre pseudo, votre club et vos résultats, jamais votre trace GPS.
     pricing:
         heading: Tarifs
-        free: Gratuit pour les marins et pour les clubs de la FFVoile.
+        free: Gratuit pour les voileux et pour les clubs de la FFVoile.
         no_ads: Sans publicité ni abonnement.
         other_federation: 'Vous représentez une autre fédération ?'
         contact: Contactez-nous.

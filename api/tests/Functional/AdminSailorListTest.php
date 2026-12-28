@@ -24,7 +24,7 @@ final class AdminSailorListTest extends AdminTestCase
         self::session(self::DOMINIQUE);
         self::session(self::DOMINIQUE);
 
-        $crawler = $this->client->request('GET', '/admin/marins');
+        $crawler = $this->client->request('GET', '/admin/voileux');
 
         static::assertStringStartsWith('Pseudo Club Créé le Sessions', $crawler->filter('thead')->text());
         // Camille, who has no profile, isn't in the list.
@@ -32,7 +32,7 @@ final class AdminSailorListTest extends AdminTestCase
         static::assertSame('2', trim($crawler->filter('td[data-column="id"]')->text()));
         // The page never shows the "sub" of Coupée.
         static::assertStringNotContainsString(self::DOMINIQUE, $crawler->html());
-        static::assertSelectorNotExists('a[href$="/admin/marins/new"]');
+        static::assertSelectorNotExists('a[href$="/admin/voileux/new"]');
     }
 
     public function testTheListCanBeSearched(): void
@@ -40,7 +40,7 @@ final class AdminSailorListTest extends AdminTestCase
         self::entityManager()->persist(new User('alix', 'Alix'));
         self::entityManager()->flush();
 
-        $crawler = $this->client->request('GET', '/admin/marins', ['query' => 'domi']);
+        $crawler = $this->client->request('GET', '/admin/voileux', ['query' => 'domi']);
 
         static::assertSame(
             ['Dominique'],
@@ -52,7 +52,7 @@ final class AdminSailorListTest extends AdminTestCase
 
     public function testAProfileCannotBeCreated(): void
     {
-        $this->client->request('GET', '/admin/marins/new');
+        $this->client->request('GET', '/admin/voileux/new');
 
         static::assertResponseStatusCodeSame(403);
     }

@@ -40,6 +40,8 @@ documentation stay in English, as in the other projects of the CDV Ardennes.
     the error type.
 - The UI addresses the user with *vous* (« Choisissez votre pseudo »), never
   with *tu*.
+- A sailor is *voileux* in the UI and on the public pages, never *marin*, which
+  makes people think of the navy. The legal pages say *utilisateur*.
 - **Exception: the legal pages** (ADR 0030). Their texts are written in the
   templates, because they are long and read as a whole.
 - French typography: a no-break space (U+00A0) before `:` and inside « », a

@@ -67,7 +67,7 @@ final class LandingTest extends PublicPageTestCase
     public function testTheFirstThingInThePricesIsThatSillageIsFree(): void
     {
         static::assertSame(
-            'Gratuit pour les marins et pour les clubs de la FFVoile.',
+            'Gratuit pour les voileux et pour les clubs de la FFVoile.',
             $this->page->filter('section[aria-labelledby="tarifs"] p')->first()->text(),
         );
     }

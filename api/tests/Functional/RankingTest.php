@@ -84,7 +84,7 @@ final class RankingTest extends RankingTestCase
     {
         $entityManager = self::entityManager();
         for ($number = 1; $number <= 101; ++$number) {
-            $user = new User('crowd-' . $number, 'Marin ' . $number);
+            $user = new User('crowd-' . $number, 'Voileux ' . $number);
             $entityManager->persist($user);
             $entityManager->persist(
                 new SpeedSession(

@@ -59,7 +59,7 @@ final class AdminLoginTest extends AdminTestCase
     public function testRemovingTheAccessTakesEffectAtTheNextRequest(): void
     {
         $this->coupee()->logIn($this->client, self::CAMILLE_EMAIL);
-        $this->client->request('GET', '/admin/marins');
+        $this->client->request('GET', '/admin/voileux');
         static::assertResponseIsSuccessful();
 
         $camille = self::entityManager()->getRepository(Admin::class)->findOneBy(['email' => self::CAMILLE_EMAIL]);

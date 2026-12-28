@@ -67,7 +67,7 @@ final class AdminSailorTest extends AdminTestCase
         $this->edit(self::DOMINIQUE, ['club' => $club->id->toRfc4122()]);
         static::assertResponseRedirects();
         static::assertTrue($club->id->equals(self::sailor(self::DOMINIQUE)->club?->id));
-        $this->client->request('GET', '/admin/marins');
+        $this->client->request('GET', '/admin/voileux');
         static::assertSelectorTextSame('td[data-column="club"]', 'Voiles de Meuse');
         $this->client->request('GET', $this->path(self::DOMINIQUE));
         static::assertSelectorTextSame('select[name="User[club]"] option[value=""]', 'Aucun club');
@@ -85,6 +85,6 @@ final class AdminSailorTest extends AdminTestCase
 
     private function path(string $subject): string
     {
-        return \sprintf('/admin/marins/%s/edit', self::sailor($subject)->id->toRfc4122());
+        return \sprintf('/admin/voileux/%s/edit', self::sailor($subject)->id->toRfc4122());
     }
 }

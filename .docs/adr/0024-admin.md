@@ -12,7 +12,7 @@ the club: they don't sail, and don't use the app.
 ### The tool
 
 - **EasyAdmin 5**, in the Symfony app of the API, at `/admin`. Its sections are Zones, Parcours (ADR 0025), Clubs
-  (ADR 0029), Marins and Administrateurs.
+  (ADR 0029), Voileux and Administrateurs.
 - The entities keep their private setters. The forms write through the methods of the entities, with the option `setter`
   of Symfony. The request of EasyAdmin that writes one property without the form then can't change anything.
 
