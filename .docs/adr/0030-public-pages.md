@@ -52,6 +52,17 @@ admin.
   `X-Robots-Tag: noindex`. `/robots.txt` doesn't block them, because a robot must read an answer to see its
   `noindex`.
 
+### The 404 page
+
+- **A browser gets a page in French for any unknown address**, with the way back to the landing page (#67). It
+  follows the rules of the other pages: no cookie, no script, nothing from another site.
+- `App\Site\NotFoundListener` shows it, not a template `error404.html.twig`: Symfony gives such a template no
+  `Content-Security-Policy`, and never shows it in dev. An unknown address in dev shows this page too, and the
+  message of the error is in the logs.
+- **The API doesn't change**: a request that asks for JSON gets its error in JSON.
+- It isn't cached, and search engines don't keep it: a page added later at this address appears at once.
+- The other errors (403, 500) keep the page of Symfony.
+
 ### The contact form
 
 The solution is the one of Bosco (its ADR 0031): `meteo-concept/hcaptcha-bundle`, `symfony/mailer` with

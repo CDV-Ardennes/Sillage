@@ -1,0 +1,20 @@
+{# The 404 page (ADR 0030), for any unknown address. App\Site\NotFoundListener shows it. #}
+{% extends 'site/_layout.html.twig' %}
+
+{% block title %}{{ 'site.not_found.title'|trans }} | Sillage{% endblock %}
+{% block description %}{{ 'site.not_found.text'|trans }}{% endblock %}
+{% block address %}<meta name="robots" content="noindex">{% endblock %}
+{% block main_class %}lost{% endblock %}
+
+{% block content %}
+    <section class="band band--blue">
+        <div class="wrap">
+            <div class="lost__text">
+                <h1>{{ 'site.not_found.heading'|trans }}</h1>
+                <p>{{ 'site.not_found.text'|trans }}</p>
+                <a class="block-button" href="{{ path('landing') }}">{{ 'site.not_found.back'|trans }}<span class="visually-hidden">{{ 'site.not_found.back_detail'|trans }}</span></a>
+            </div>
+            {{ include('site/_capsized.svg.twig') }}
+        </div>
+    </section>
+{% endblock %}

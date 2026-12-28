@@ -202,6 +202,7 @@ The landing page, the contact form and the legal pages (ADR 0030) share `templat
   `/contact` only. The JSON-LD of the landing page is data, not a script that runs.
 - A new page goes in the sitemap (`SearchEngineController`), or in the exclusions of `SearchEngineTest`, with a header
   `X-Robots-Tag: noindex` if a robot can find it.
+- `App\Site\NotFoundListener` shows the 404 page to a browser, in dev too: read `make logs` for the message of the error.
 - The landing page only presents what exists: update it with the features of the app.
 - Nothing of a contact message goes in the database or in the logs.
 - `.env` has the test keys of hCaptcha, and sends no email.

@@ -176,6 +176,12 @@ site:
         app_store: App Store
     llms:
         links: Liens
+    not_found:
+        title: Page introuvable
+        heading: Cette page a pris le large.
+        text: 'Erreur 404 : l’adresse est incorrecte, ou la page n’existe plus.'
+        back: Rentrer au port
+        back_detail: ' : retour à l’accueil'
 
 # The contact form and its email (ADR 0030).
 contact:
