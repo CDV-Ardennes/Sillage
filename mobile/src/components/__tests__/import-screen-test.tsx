@@ -109,7 +109,7 @@ describe('the import', () => {
     expect(boxes[1]).toBeChecked();
     expect(boxes[2]).toBeChecked();
     expect(screen.getByText('Course à pied')).toBeOnTheScreen();
-    expect(screen.getByText(/^En même temps qu’une session déjà sur/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Chevauche une session déjà enregistrée sur/)).toBeOnTheScreen();
     expect(screen.getByText('x.fit')).toBeOnTheScreen();
     expect(screen.getByText('Ce fichier est illisible.')).toBeOnTheScreen();
     expect(screen.getAllByText('Durée 0:59, 6,7 milles')).toHaveLength(4);
@@ -196,7 +196,7 @@ describe('the import', () => {
   it('refuses two ticked sessions at the same time', async () => {
     pick(at(0), { name: 'b.fit', bytes: makeFit(cruise(T0), { serialNumber: 42 }) });
     await openImport();
-    expect(screen.getByText('En même temps qu’une autre session cochée.')).toBeOnTheScreen();
+    expect(screen.getByText('Chevauche une autre session cochée.')).toBeOnTheScreen();
 
     await fireEvent.press(screen.getByRole('checkbox'));
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
@@ -249,7 +249,7 @@ describe('the import', () => {
     await render(<SessionsScreen />);
     await press('Importer');
 
-    expect(await screen.findByText(/^Le choix des fichiers n’a pas pu/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Le sélecteur de fichiers n’a pas pu/)).toBeOnTheScreen();
   });
 
   it('needs a login', async () => {

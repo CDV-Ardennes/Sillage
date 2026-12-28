@@ -43,7 +43,7 @@ final class SpeedSessionValidationTest extends SpeedSessionTestCase
         yield 'point without position' => [['fixes' => [['time' => 1_766_300_001_000, 'speed' => 1]]], 'fixes', $point];
         yield 'point that is not an object' => [['fixes' => [12]], 'fixes', $point];
 
-        $order = 'Les points GPS de la session doivent être dans l’ordre du temps.';
+        $order = 'Les points GPS de la session doivent être dans l’ordre chronologique.';
         yield 'points in another order' => [['fixes' => array_reverse(self::FIXES)], 'fixes', $order];
         yield 'two points at the same time' => [['fixes' => [self::FIXES[0], self::FIXES[0]]], 'fixes', $order];
 

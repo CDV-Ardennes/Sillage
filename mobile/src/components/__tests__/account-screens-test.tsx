@@ -238,7 +238,7 @@ describe('ProfileScreen', () => {
   });
 
   it('offers to choose a club, then to open the one of the sailor', async () => {
-    expect(screen.getByText(/Ils voient aussi votre club/)).toBeOnTheScreen();
+    expect(screen.getByText(/voient ce pseudo et votre club/)).toBeOnTheScreen();
     await press('Choisir un club');
     expect(onChooseClub).toHaveBeenCalledTimes(1);
 

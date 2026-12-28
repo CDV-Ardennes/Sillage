@@ -82,7 +82,7 @@
       "title": "Session terminée",
       "saved": "Session enregistrée sur ce téléphone.",
       "empty": "Aucun point GPS valide : la session n’est pas enregistrée.",
-      "failed": "L’enregistrement a échoué. Cette session ne sera pas dans vos sessions.",
+      "failed": "Cette session n’a pas pu être enregistrée.",
       "close": "Terminé"
     }
   },
@@ -115,7 +115,7 @@
       "imported": "Importée",
       "import": "Importer",
       "importHint": "Vous pouvez aussi importer les sessions enregistrées par votre montre.",
-      "importError": "Le choix des fichiers n’a pas pu s’ouvrir. Réessayez.",
+      "importError": "Le sélecteur de fichiers n’a pas pu s’ouvrir. Réessayez.",
       "garmin": "Garmin",
       "garminDevice": "Garmin, {{device}}"
     }
@@ -134,7 +134,7 @@
       "caption": "Meilleures vitesses sur {{distance}}, en {{unit}}",
       "chooseBoatType": "Choisissez un support pour voir les records.",
       "loading": "Chargement des records…",
-      "empty": "Aucune vitesse pour ces choix.",
+      "empty": "Aucune vitesse pour cette sélection.",
       "error": "Les records n’ont pas pu être chargés. Vérifiez votre réseau, puis réessayez.",
       "retry": "Réessayer",
       "you": "Vous",
@@ -149,7 +149,7 @@
       "courseCaption": "{{direction}} : meilleurs temps",
       "loadingCourses": "Chargement des parcours…",
       "noCourse": "Aucun parcours pour le moment.",
-      "emptyCourse": "Aucun temps pour ces choix.",
+      "emptyCourse": "Aucun temps pour cette sélection.",
       "courseLine": "{{rank}}, {{nickname}} : {{time}}, le {{date}}",
       "ownCourseLine": "Vous, {{rank}}, {{nickname}} : {{time}}, le {{date}}"
     }
@@ -176,7 +176,7 @@
     },
     "nickname": {
       "title": "Choisissez votre pseudo",
-      "explanation": "Les autres voileux voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
+      "explanation": "Les autres voileux voient ce pseudo dans les records, avec vos meilleures vitesses, vos temps sur les parcours et leur date. Votre nom et votre adresse e-mail ne sont jamais affichés.",
       "submit": "Valider",
       "submitting": "Enregistrement…"
     },
@@ -200,12 +200,12 @@
       "logOut": "Se déconnecter",
       "loggingOut": "Déconnexion…",
       "delete": "Supprimer mon compte",
-      "deleteWarning": "Votre profil Sillage et toutes ses données seront supprimés définitivement. Votre compte Coupée ne change pas.",
+      "deleteWarning": "Votre profil Sillage et toutes ses données seront supprimés définitivement. Votre compte Coupée sera conservé.",
       "confirmDelete": "Supprimer définitivement",
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
-      "visibility": "Les autres voileux voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils voient aussi votre club, à côté.",
+      "visibility": "Les autres voileux voient ce pseudo et votre club dans les records, avec vos meilleures vitesses, vos temps sur les parcours et leur date.",
       "deleteGarminError": "Garmin ne répond pas : votre compte n’a pas été supprimé. Réessayez plus tard."
     }
   },
@@ -256,7 +256,7 @@
     "done": {
       "title": "Import terminé",
       "count": "Sessions importées : {{number}}",
-      "next": "Elles sont envoyées dès qu’il y a du réseau, et comptent dans les records.",
+      "next": "Elles seront envoyées dès que vous aurez du réseau, puis prises en compte dans les records.",
       "close": "Terminé"
     },
     "refusals": {
@@ -266,8 +266,8 @@
     },
     "blocks": {
       "imported": "Déjà importée.",
-      "overlapsSaved": "En même temps qu’une session déjà sur ce téléphone.",
-      "overlapsTicked": "En même temps qu’une autre session cochée."
+      "overlapsSaved": "Chevauche une session déjà enregistrée sur ce téléphone.",
+      "overlapsTicked": "Chevauche une autre session cochée."
     },
     "sports": {
       "sailing": "Voile",
@@ -295,7 +295,7 @@
       "sync": "Synchroniser",
       "syncing": "Synchronisation…",
       "syncLabel": "Synchroniser les activités Garmin",
-      "offline": "Pas de connexion. Réessayez avec du réseau.",
+      "offline": "Vous êtes hors ligne. Réessayez dès que vous aurez du réseau.",
       "failed": "Les activités Garmin n’ont pas pu être chargées. Réessayez.",
       "showIgnored": "Afficher les activités ignorées",
       "showIgnoredError": "L’opération a échoué. Vérifiez votre réseau, puis réessayez."
@@ -319,7 +319,7 @@
       "alreadyUsed": "Ce compte Garmin est déjà connecté à un autre profil Sillage.",
       "garminUnavailable": "Garmin ne répond pas. Réessayez plus tard.",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
-      "unknown": "La connexion à Garmin n’a pas pu être vérifiée. Vérifiez votre réseau.",
+      "unknown": "L’état de la connexion à Garmin est indisponible. Vérifiez votre réseau.",
       "retry": "Réessayer"
     },
     "push": {

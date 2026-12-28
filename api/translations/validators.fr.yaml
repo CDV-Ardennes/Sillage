@@ -2,11 +2,11 @@
 # translations (ADR 0004).
 This nickname is already used.: Ce pseudo est déjà utilisé.
 This club no longer exists.: Ce club n’existe plus.
-'A nickname only has letters, digits, spaces, "-" and "_".': Un pseudo ne contient que des lettres, des chiffres, des espaces, « - » et « _ ».
-This email already has the access.: Cette adresse a déjà l’accès.
+'A nickname only has letters, digits, spaces, "-" and "_".': Un pseudo ne peut contenir que des lettres, des chiffres, des espaces, « - » et « _ ».
+This email already has the access.: Cette adresse a déjà accès à l’administration.
 The session must end after its start.: La session doit se terminer après son début.
 A GPS point of the session is not valid.: Un point GPS de la session n’est pas valide.
-The GPS points of the session must be in time order.: Les points GPS de la session doivent être dans l’ordre du temps.
+The GPS points of the session must be in time order.: Les points GPS de la session doivent être dans l’ordre chronologique.
 The outline must be a GeoJSON polygon.: Le contour doit être un polygone GeoJSON.
 'The outline must be a single line, without a hole.': Le contour doit être un seul polygone, sans trou.
 'The outline must have at least 3 points, and end at its first point.': Le contour doit avoir au moins 3 points, et se terminer sur son premier point.
@@ -21,5 +21,5 @@ The location must be a GeoJSON point on the globe.: 'Il faut un point GeoJSON :
 'The logo must be a PNG, JPEG or WebP image.': Le logo doit être une image PNG, JPEG ou WebP.
 The logo must not be larger than 1 MB.: Le logo ne doit pas dépasser 1 Mo.
 Choose a subject.: Choisissez un sujet.
-The CAPTCHA is required.: Faites la vérification anti-robot.
+The CAPTCHA is required.: Effectuez la vérification anti-robot.
 The CAPTCHA is invalid.: La vérification anti-robot a échoué. Recommencez, ou écrivez-nous par e-mail.

@@ -205,7 +205,7 @@ describe('RecordsScreen', () => {
     answer = () => ({ entries: [], me: null });
     await fireEvent.press(screen.getByRole('radio', { name: '1 mille' }));
     expect(screen.queryByText('Camille')).toBeNull();
-    expect(await screen.findByText('Aucune vitesse pour ces choix.')).toBeOnTheScreen();
+    expect(await screen.findByText('Aucune vitesse pour cette sélection.')).toBeOnTheScreen();
     expect(screen.getByText('Meilleures vitesses sur 1 mille, en nœuds')).toBeOnTheScreen();
 
     await press('button', /^Zone/);
@@ -319,7 +319,7 @@ describe('the records of the courses', () => {
     answer = () => ({ entries: [], me: null });
     await press('button', /^Support/);
     await press('radio', 'Kitefoil');
-    expect(screen.getByText('Aucun temps pour ces choix.')).toBeOnTheScreen();
+    expect(screen.getByText('Aucun temps pour cette sélection.')).toBeOnTheScreen();
     expect(queries.slice(1)).toEqual([
       `course=${tour.id}&boatType=windfoil`,
       `course=${tour.id}&boatType=kitefoil`,

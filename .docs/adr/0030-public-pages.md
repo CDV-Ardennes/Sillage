@@ -35,7 +35,7 @@ admin.
 - It only presents what exists. Its captures come from the real screens of the app, with made-up data.
 - **Free for the sailors and for the clubs of the FFVoile.** Another federation contacts the CDV: the
   page gives no price.
-- The buttons open the app on Google Play. The page always says that an Android phone is needed, and
+- The buttons open the app on Google Play. The page always says that the app is for Android, and
   shows the App Store as planned, without link. It doesn't detect the device, because it is cached and
   has no script. The test app (ADR 0008) isn't on the page.
 
