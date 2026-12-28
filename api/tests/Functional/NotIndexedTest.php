@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Functional;
 
 use App\Controller\ContactController;
-use App\Site\ApiNotIndexedListener;
+use App\Site\NotIndexedListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /** What stays out of the search engines (ADR 0030). SearchEngineTest checks that the pages of the sitemap don't. */
-#[CoversClass(ApiNotIndexedListener::class)]
+#[CoversClass(NotIndexedListener::class)]
 #[CoversClass(ContactController::class)]
 final class NotIndexedTest extends WebTestCase
 {
@@ -21,6 +21,9 @@ final class NotIndexedTest extends WebTestCase
         yield 'entrypoint' => ['/api', 200];
         yield 'documentation' => ['/api/docs', 200];
         yield 'resource without token' => ['/api/me', 401];
+        yield 'admin without login' => ['/admin', 302];
+        yield 'refused login of the admin' => ['/admin/connexion/echec', 200];
+        yield 'return from Coupée' => ['/oidc/check', 302];
         yield 'confirmation of the contact form' => ['/contact/merci', 200];
     }
 

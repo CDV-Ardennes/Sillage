@@ -48,8 +48,9 @@ admin.
   texts of the landing page.
 - The landing page describes the app, its publisher and the site in JSON-LD (schema.org). It only says
   what is true, and has no rating.
-- **The API, its documentation and `/contact/merci` aren't indexed**: they send `X-Robots-Tag: noindex`.
-  `/robots.txt` doesn't block them, because a robot must read an answer to see its `noindex`.
+- **The API, its documentation, the admin and `/contact/merci` aren't indexed**: they send
+  `X-Robots-Tag: noindex`. `/robots.txt` doesn't block them, because a robot must read an answer to see its
+  `noindex`.
 
 ### The contact form
 
