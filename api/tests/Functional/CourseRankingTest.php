@@ -108,7 +108,7 @@ final class CourseRankingTest extends CourseTestCase
         $start = new \DateTimeImmutable('2025-12-20T10:00:00Z');
         $ids = [];
         for ($number = 1; $number <= 101; ++$number) {
-            $user = new User('crowd-' . $number, 'Marin ' . $number);
+            $user = new User('crowd-' . $number, 'Voileux ' . $number);
             $entityManager->persist($user);
             $ids[$number] = new UuidV7();
             $entityManager->persist(

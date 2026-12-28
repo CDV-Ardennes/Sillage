@@ -19,7 +19,7 @@ final class AdminSailorDeletionTest extends AdminGarminTestCase
     {
         self::session(self::DOMINIQUE);
         self::session(self::DOMINIQUE);
-        $crawler = $this->client->request('GET', '/admin/marins');
+        $crawler = $this->client->request('GET', '/admin/voileux');
         static::assertStringContainsString(
             "Supprimer le profil de «\u{A0}Dominique\u{A0}» et ses 2 sessions\u{A0}?",
             $crawler->html(),
@@ -36,7 +36,7 @@ final class AdminSailorDeletionTest extends AdminGarminTestCase
     {
         $this->connectToGarmin(self::DOMINIQUE);
 
-        $this->delete($this->client->request('GET', '/admin/marins'), self::DOMINIQUE);
+        $this->delete($this->client->request('GET', '/admin/voileux'), self::DOMINIQUE);
 
         static::assertResponseRedirects();
         static::assertFalse(FakeGarmin::$isRegistered);
@@ -47,7 +47,7 @@ final class AdminSailorDeletionTest extends AdminGarminTestCase
     public function testTheProfileStaysWhenGarminDoesNotAnswer(): void
     {
         $this->connectToGarmin(self::DOMINIQUE);
-        $crawler = $this->client->request('GET', '/admin/marins');
+        $crawler = $this->client->request('GET', '/admin/voileux');
         FakeGarmin::$isAvailable = false;
 
         $this->delete($crawler, self::DOMINIQUE);
@@ -68,6 +68,6 @@ final class AdminSailorDeletionTest extends AdminGarminTestCase
 
     private function path(string $subject): string
     {
-        return \sprintf('/admin/marins/%s/delete', self::sailor($subject)->id->toRfc4122());
+        return \sprintf('/admin/voileux/%s/delete', self::sailor($subject)->id->toRfc4122());
     }
 }

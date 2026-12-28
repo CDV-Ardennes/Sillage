@@ -31,7 +31,7 @@ use function Symfony\Component\Translation\t;
  *
  * @extends BatchDeletionCrudController<User>
  */
-#[AdminRoute(path: '/marins', name: 'sailor')]
+#[AdminRoute(path: '/voileux', name: 'sailor')]
 final class SailorCrudController extends BatchDeletionCrudController
 {
     /**

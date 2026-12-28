@@ -55,7 +55,7 @@ sailor also wants to compare themselves with the members of their own club (#28)
 
 ### The admin
 
-- The section « Clubs » has the map of ADR 0024, with one point. The section « Marins »
+- The section « Clubs » has the map of ADR 0024, with one point. The section « Voileux »
   shows the club of each sailor, and changes or removes it.
 
 ### The app

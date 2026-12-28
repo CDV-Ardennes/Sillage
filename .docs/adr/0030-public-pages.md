@@ -35,9 +35,9 @@ admin.
 - It only presents what exists. Its captures come from the real screens of the app, with made-up data.
 - **Free for the sailors and for the clubs of the FFVoile.** Another federation contacts the CDV: the
   page gives no price.
-- The button downloads the early version from the GitHub release `preview` (ADR 0008). The page always
-  says that an Android phone is needed. It doesn't detect the device, because it is cached and has no
-  script.
+- The buttons open the app on Google Play. The page always says that an Android phone is needed, and
+  shows the App Store as planned, without link. It doesn't detect the device, because it is cached and
+  has no script. The test app (ADR 0008) isn't on the page.
 
 ### The contact form
 
@@ -70,7 +70,7 @@ Brevo, and `symfony/rate-limiter`.
 - **The privacy policy must follow the code.** A change to the stored data, to a service that
   receives data or to a retention updates it in the same change, with its date.
 - The policy gives no duration for the emails that Brevo keeps: it links to the policy of Brevo.
-- **The landing page must follow the app.** When the app is on Google Play, it becomes the main button.
+- **The landing page must follow the app.** When the app is on the App Store, its badge gets a link.
 - **The logs must stay at Oracle, for 12 months at most**, because the policy says so. The
   configuration of the cluster can send them to Grafana Cloud (Alloy): it must be off, or the
   policy must name Grafana Labs, its retention and the transfer.

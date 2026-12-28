@@ -80,7 +80,7 @@ final class SpeedSessionFixtures extends Fixture implements DependentFixtureInte
                 // One in three has a club.
                 $this->sailor(
                     $manager,
-                    \sprintf('Marin %d', $number),
+                    \sprintf('Voileux %d', $number),
                     0 === ($number % 3) ? ClubFixtures::MAZURES : null,
                 ),
                 BoatType::Windfoil,

@@ -12,7 +12,7 @@ use Symfony\Component\DomCrawler\Crawler;
 #[CoversClass(LandingController::class)]
 final class LandingTest extends PublicPageTestCase
 {
-    private const string APP_URL = 'https://github.com/CDV-Ardennes/Sillage/releases/download/preview/sillage.apk';
+    private const string APP_URL = 'https://play.google.com/store/apps/details?id=fr.cdvardennes.sillage';
 
     private Crawler $page;
 
@@ -49,14 +49,21 @@ final class LandingTest extends PublicPageTestCase
         );
     }
 
-    public function testTheMainActionLeadsToTheDownload(): void
+    public function testTheMainActionLeadsToGooglePlay(): void
     {
-        static::assertSame('Installer l’application', $this->page->filter('.intro a[href="#installer"]')->text());
+        $link = \sprintf('a[href="%s"]', self::APP_URL);
+
+        static::assertSame('Installer l’application', $this->page->filter('.intro ' . $link)->text());
         static::assertSame(
-            'Installer la version en avant-première',
-            $this->page->filter(\sprintf('#installer a[href="%s"]', self::APP_URL))->text(),
+            'Disponible sur Google Play',
+            $this->page->filter('#installer ' . $link . ' img')->attr('alt'),
         );
-        static::assertCount(3, $this->page->filter('#installer ol li'));
+    }
+
+    public function testTheAppStoreIsPlannedWithoutLink(): void
+    {
+        static::assertSame('Prévu App Store', $this->page->filter('#installer li')->last()->text());
+        static::assertCount(1, $this->page->filter('#installer a'));
     }
 
     public function testTheMainTextHasNoTechnicalWord(): void
@@ -67,7 +74,7 @@ final class LandingTest extends PublicPageTestCase
     public function testTheFirstThingInThePricesIsThatSillageIsFree(): void
     {
         static::assertSame(
-            'Gratuit pour les marins et pour les clubs de la FFVoile.',
+            'Gratuit pour les voileux et pour les clubs de la FFVoile.',
             $this->page->filter('section[aria-labelledby="tarifs"] p')->first()->text(),
         );
     }

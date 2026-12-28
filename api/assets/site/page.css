@@ -312,7 +312,7 @@ main.text + .site-footer {
     background: url('wake.svg') no-repeat left -4rem top 1rem / min(56rem, 160%) auto;
 }
 
-.band--blue > .wrap > :not(.field) a:not(.block-button),
+.band--blue > .wrap > * a:not(.block-button),
 .band--blue > .wrap > a {
     color: var(--white);
 }
@@ -330,8 +330,7 @@ main.text + .site-footer {
 }
 
 .intro,
-.features,
-.install {
+.features {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
@@ -417,30 +416,50 @@ main.text + .site-footer {
     width: 100%;
 }
 
-.install .block-button {
-    margin-bottom: 1.5rem;
+/* The badge of Google Play is the official image. The App Store has the same block, without link. */
+.stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
-.field {
-    align-self: start;
-    padding: 1.75rem;
-    border-radius: var(--round-field);
-    background: var(--white);
-    color: var(--ink);
+.stores a {
+    display: block;
+    border-radius: 0.5rem;
 }
 
-.field ol {
-    margin: 1rem 0 0;
-    padding-left: 1.5rem;
+.stores a > img {
+    width: auto;
+    height: 4rem;
 }
 
-.field li + li {
-    margin-top: 1rem;
+.store-planned {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    min-height: 4rem;
+    padding: 0.25rem 1.25rem 0.25rem 1rem;
+    border: 1px solid #a6a6a6;
+    border-radius: 0.5rem;
+    background: #000;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
 }
 
-.field li::marker {
-    color: var(--blue);
-    font-weight: 700;
+.store-planned > img {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.store-planned small {
+    display: block;
+    font-size: 1rem;
+    font-weight: 500;
 }
 
 @media (min-width: 48rem) {
@@ -485,11 +504,6 @@ main.text + .site-footer {
 
     .intro__text {
         align-self: center;
-    }
-
-    .install {
-        grid-template-columns: 1fr 1fr;
-        gap: 4rem;
     }
 
     .text h1 {

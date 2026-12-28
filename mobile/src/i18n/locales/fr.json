@@ -176,7 +176,7 @@
     },
     "nickname": {
       "title": "Choisissez votre pseudo",
-      "explanation": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
+      "explanation": "Les autres voileux voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils ne voient jamais votre nom ni votre adresse e-mail.",
       "submit": "Valider",
       "submitting": "Enregistrement…"
     },
@@ -205,7 +205,7 @@
       "deleting": "Suppression…",
       "error": "L’opération a échoué. Vérifiez votre réseau, puis réessayez.",
       "disabled": "Le profil n’est pas disponible dans cette version de l’application.",
-      "visibility": "Les autres marins voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils voient aussi votre club, à côté.",
+      "visibility": "Les autres voileux voient vos meilleures vitesses, vos temps sur les parcours et leur date sous ce pseudo. Ils voient aussi votre club, à côté.",
       "deleteGarminError": "Garmin ne répond pas : votre compte n’a pas été supprimé. Réessayez plus tard."
     }
   },

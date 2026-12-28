@@ -38,7 +38,7 @@ final class AdminAccessTest extends AdminTestCase
         yield 'home' => ['/admin'];
         yield 'areas' => ['/admin/zones'];
         yield 'new area' => ['/admin/zones/new'];
-        yield 'sailors' => ['/admin/marins'];
+        yield 'sailors' => ['/admin/voileux'];
         yield 'admins' => ['/admin/administrateurs'];
         yield 'new admin' => ['/admin/administrateurs/new'];
     }

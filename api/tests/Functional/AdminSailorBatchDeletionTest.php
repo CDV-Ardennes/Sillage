@@ -64,7 +64,7 @@ final class AdminSailorBatchDeletionTest extends AdminGarminTestCase
         static::assertSelectorTextContains('.alert-success', '1 élément supprimé.');
         static::assertSelectorTextContains(
             '.alert-danger',
-            "ces marins n’ont pas été supprimés\u{A0}: Dominique, Eden. Réessayez plus tard.",
+            "ces voileux n’ont pas été supprimés\u{A0}: Dominique, Eden. Réessayez plus tard.",
         );
         static::assertSame(['Dominique', 'Eden'], self::nicknames());
         static::assertSame(2, self::entityManager()->getRepository(GarminConnection::class)->count());
@@ -88,7 +88,7 @@ final class AdminSailorBatchDeletionTest extends AdminGarminTestCase
 
     private function list(): Crawler
     {
-        return $this->client->request('GET', '/admin/marins');
+        return $this->client->request('GET', '/admin/voileux');
     }
 
     private function deleteAll(Crawler $list, string ...$subjects): void
