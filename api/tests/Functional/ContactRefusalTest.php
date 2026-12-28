@@ -36,7 +36,7 @@ final class ContactRefusalTest extends ContactTestCase
     /** @return iterable<string, array{string|null, string}> */
     public static function failedChecks(): iterable
     {
-        yield 'missing' => [null, 'Faites la vérification anti-robot.'];
+        yield 'missing' => [null, 'Effectuez la vérification anti-robot.'];
         yield 'refused' => ['wrong', 'La vérification anti-robot a échoué.'];
     }
 
@@ -97,7 +97,7 @@ final class ContactRefusalTest extends ContactTestCase
         $this->send(self::QUESTION);
 
         static::assertResponseStatusCodeSame(503);
-        static::assertSelectorTextContains('[role="alert"]', 'à cause d’un problème technique');
+        static::assertSelectorTextContains('[role="alert"]', 'en raison d’un problème technique');
         static::assertInputValueSame('contact[name]', self::QUESTION['name']);
         static::assertSelectorTextSame('#contact_message', self::QUESTION['message']);
         static::assertCount(1, $logger->records);

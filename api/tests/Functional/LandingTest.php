@@ -40,7 +40,7 @@ final class LandingTest extends PublicPageTestCase
     {
         static::assertSame(
             [
-                'Ce que fait Sillage',
+                'Fonctionnalités',
                 'Tarifs',
                 'Votre club, votre plan d’eau',
                 'Installer l’application',

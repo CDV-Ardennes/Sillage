@@ -42,7 +42,7 @@ final class AdminAdminTest extends AdminTestCase
     /** @return iterable<string, array{string, string}> */
     public static function invalidEmails(): iterable
     {
-        yield 'already an admin' => ['CAMILLE@example.com', 'Cette adresse a déjà l’accès.'];
+        yield 'already an admin' => ['CAMILLE@example.com', 'Cette adresse a déjà accès à l’administration.'];
         yield 'empty' => ['', 'Cette valeur ne doit pas être vide.'];
         yield 'a nickname' => ['Dominique', "Cette valeur n'est pas une adresse e-mail valide."];
     }

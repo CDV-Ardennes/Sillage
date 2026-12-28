@@ -202,7 +202,7 @@ describe('the Garmin section of the profile', () => {
     setOnline(false);
     await sync();
     await render(<ProfileScreen onOpenClub={jest.fn()} onChooseClub={jest.fn()} />);
-    expect(screen.getByText(/n’a pas pu être vérifiée/)).toBeOnTheScreen();
+    expect(screen.getByText(/connexion à Garmin est indisponible/)).toBeOnTheScreen();
 
     setOnline(true);
     await press('Réessayer');
@@ -470,7 +470,7 @@ describe('the reading of Garmin', () => {
     expect(screen.queryByRole('alert')).toBeNull();
 
     await press('Synchroniser les activités Garmin');
-    expect(await screen.findByRole('alert')).toHaveTextContent(/^Pas de connexion/);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/^Vous êtes hors ligne/);
 
     setOnline(true);
     garmin.activities = [activity(1)];

@@ -162,7 +162,7 @@ describe('ClubScreen', () => {
     await open(null);
     expect(await screen.findByText('Les Mazures')).toBeOnTheScreen();
     expect(screen.getByText(/^Membres\s: 12$/)).toBeOnTheScreen();
-    expect(await screen.findByText('Aucune vitesse pour ces choix.')).toBeOnTheScreen();
+    expect(await screen.findByText('Aucune vitesse pour cette sélection.')).toBeOnTheScreen();
     expect(queries).toEqual([`?boatType=windfoil&distance=100&club=${vieuxMoulin.id}`]);
 
     // Without a former club, there is nothing to confirm.

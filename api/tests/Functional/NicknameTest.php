@@ -49,7 +49,7 @@ final class NicknameTest extends ProfileTestCase
     /** @return iterable<string, array{string, string}> */
     public static function invalidNicknames(): iterable
     {
-        $characters = "Un pseudo ne contient que des lettres, des chiffres, des espaces, «\u{A0}-\u{A0}» et «\u{A0}_\u{A0}».";
+        $characters = "Un pseudo ne peut contenir que des lettres, des chiffres, des espaces, «\u{A0}-\u{A0}» et «\u{A0}_\u{A0}».";
 
         yield 'empty' => ['', 'Cette valeur ne doit pas être vide.'];
         yield 'only spaces' => ['    ', 'Cette valeur ne doit pas être vide.'];
