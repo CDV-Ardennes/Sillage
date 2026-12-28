@@ -189,7 +189,6 @@ contact:
     error_title: 'Erreur : message non envoyé'
     description: 'Inscrivez votre club dans Sillage, proposez une zone de record ou un parcours, ou posez une question au CDV Voile Ardennes.'
     intro: Le CDV Voile Ardennes, éditeur de Sillage, vous répond par e-mail.
-    direct: 'Vous pouvez aussi nous contacter directement :'
     subject:
         club: Inscrire mon club
         zone: Proposer une zone ou un parcours
@@ -216,14 +215,14 @@ contact:
         notice: 'Ce formulaire est protégé par hCaptcha, un service tiers qui vérifie que vous n’êtes pas un robot. Il reçoit votre adresse IP et utilise des cookies. En savoir plus :'
         privacy: confidentialité de hCaptcha
         terms: conditions de hCaptcha
-        no_script: Cette vérification nécessite JavaScript. Si vous l’avez désactivé, écrivez-nous par e-mail.
+        no_script: Cette vérification nécessite JavaScript. Activez-le dans votre navigateur pour envoyer votre message.
     privacy: Votre message est envoyé au CDV par e-mail. Sillage n’en garde aucune copie.
     privacy_policy: Voir la politique de confidentialité
     submit: Envoyer
     failure:
         invalid: 'Votre message n’a pas été envoyé. Corrigez ces champs, puis refaites la vérification anti-robot :'
-        rate_limited: 'Votre message n’a pas été envoyé : trop de messages ont été envoyés depuis votre connexion. Réessayez dans quelques minutes, ou écrivez-nous par e-mail.'
-        not_sent: 'Votre message n’a pas été envoyé, en raison d’un problème technique. Votre texte est conservé dans le formulaire : réessayez, ou écrivez-nous par e-mail.'
+        rate_limited: 'Votre message n’a pas été envoyé : trop de messages ont été envoyés depuis votre connexion. Réessayez dans quelques minutes.'
+        not_sent: 'Votre message n’a pas été envoyé, en raison d’un problème technique. Votre texte est conservé dans le formulaire : réessayez dans quelques minutes.'
     confirmation:
         title: Message envoyé
         text: Merci pour votre message. Le CDV Voile Ardennes vous répondra par e-mail.

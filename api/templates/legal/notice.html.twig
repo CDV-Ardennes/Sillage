@@ -1,6 +1,6 @@
 {% extends 'legal/_layout.html.twig' %}
 
-{% block updated %}<time datetime="2026-12-23">23 décembre 2026</time>{% endblock %}
+{% block updated %}<time datetime="2026-12-28">28 décembre 2026</time>{% endblock %}
 
 {% block text %}
     <h2>Éditeur</h2>
@@ -13,9 +13,10 @@
         Maison des Associations, 5 rue Jean Moulin<br>
         08000 Charleville-Mézières
     </address>
+    {# The law asks for the phone number of the publisher (LCEN, article 1-1). It is on no other page. #}
     <ul>
-        <li>E-mail : <a href="mailto:contact@cdv-ardennes.fr">contact@cdv-ardennes.fr</a></li>
         <li>Téléphone : <a href="tel:+33310931168">03 10 93 11 68</a></li>
+        <li><a href="{{ path('contact') }}">Formulaire de contact</a></li>
     </ul>
     <p>Directeur de la publication : Thomas Van Den Schrieck, président du CDV Voile Ardennes.</p>
 

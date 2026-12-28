@@ -71,6 +71,21 @@ final class SearchEngineTest extends WebTestCase
         }
     }
 
+    /** The contact form is the only public way to write. The law asks for the phone number in the legal notice only. */
+    public function testNoPageGivesAnEmailAddressNorThePhoneNumber(): void
+    {
+        foreach ([...$this->sitemap(), '/contact/merci', '/llms.txt'] as $address) {
+            $content = $this->read($address);
+
+            static::assertDoesNotMatchRegularExpression('/mailto:|[\w.+-]@[\w-]+\.\w/', $content, $address);
+            static::assertSame(
+                str_ends_with($address, '/mentions-legales'),
+                1 === preg_match('/310931168|03.10.93/u', $content),
+                $address,
+            );
+        }
+    }
+
     /** A new page goes in the sitemap, or in the list of this test. */
     public function testNoPageIsForgotten(): void
     {

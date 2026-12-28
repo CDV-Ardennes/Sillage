@@ -38,9 +38,9 @@
     {{- block('fieldset_row') -}}
 {%- endblock hcaptcha_row -%}
 
-{# The script fills the div, and adds the field that the bundle reads. The compact widget fits on every phone. #}
+{# The script fills the div, and adds the field that the bundle reads. #}
 {%- block hcaptcha_widget -%}
-    <div class="h-captcha" data-sitekey="{{ hcaptcha_site_key }}" data-size="compact"></div>
+    <div class="h-captcha" data-sitekey="{{ hcaptcha_site_key }}"></div>
     <noscript><p>{{ 'contact.captcha.no_script'|trans }}</p></noscript>
     <script src="https://js.hcaptcha.com/1/api.js?hl=fr" async defer></script>
 {%- endblock hcaptcha_widget -%}
