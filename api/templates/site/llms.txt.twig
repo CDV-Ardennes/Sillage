@@ -1,0 +1,28 @@
+{# The texts are those of the landing page, so that both always say the same. #}
+# Sillage
+
+> {{ 'site.landing.description'|trans }}
+
+{{ 'site.landing.publisher'|trans }} {{ 'site.landing.for_android'|trans }}.
+
+## {{ 'site.features.heading'|trans }}
+
+{% for feature in features %}
+- **{{ ('site.features.' ~ feature ~ '.title')|trans }}.** {{ ('site.features.' ~ feature ~ '.text')|trans }}
+{% endfor %}
+
+## {{ 'site.pricing.heading'|trans }}
+
+- {{ 'site.pricing.free'|trans }}
+- {{ 'site.pricing.no_ads'|trans }}
+- {{ 'site.pricing.open_source'|trans }}
+
+## {{ 'site.llms.links'|trans }}
+
+- [{{ 'site.landing.title'|trans }}]({{ url('landing') }})
+- [{{ 'site.install.google_play'|trans }}]({{ app_url }})
+- [{{ 'contact.title'|trans }}]({{ url('contact') }})
+- [{{ 'site.footer.legal_notice'|trans }}]({{ url('legal_notice') }})
+- [{{ 'site.footer.legal_terms'|trans }}]({{ url('legal_terms') }})
+- [{{ 'site.footer.legal_privacy'|trans }}]({{ url('legal_privacy') }})
+- [{{ 'site.footer.source'|trans }}](https://github.com/CDV-Ardennes/Sillage)

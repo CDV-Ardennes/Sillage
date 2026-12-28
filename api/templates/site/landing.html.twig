@@ -4,11 +4,56 @@
 {% block title %}{{ 'site.landing.title'|trans }}{% endblock %}
 {% block description %}{{ 'site.landing.description'|trans }}{% endblock %}
 
+{% block head %}
+    {# What the page says, for the search engines: https://schema.org. The browser doesn't run it. #}
+    {% set site = url('landing') %}
+    {% set structured_data = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'WebSite',
+                '@id': site ~ '#website',
+                name: 'Sillage',
+                url: site,
+                inLanguage: 'fr',
+                publisher: {'@id': site ~ '#publisher'},
+            },
+            {
+                '@type': 'Organization',
+                '@id': site ~ '#publisher',
+                name: 'CDV Ardennes',
+                alternateName: 'CDV Voile Ardennes',
+                legalName: 'Comité Départemental de Voile des Ardennes',
+                url: 'https://www.cdv-ardennes.fr/',
+                logo: absolute_url(asset('cdv-voile-ardennes.png')),
+            },
+            {
+                '@type': 'MobileApplication',
+                '@id': site ~ '#app',
+                name: 'Sillage',
+                description: 'site.landing.description'|trans,
+                url: site,
+                image: absolute_url(asset('sillage-og.png')),
+                inLanguage: 'fr',
+                operatingSystem: 'Android',
+                applicationCategory: 'SportsApplication',
+                installUrl: app_url,
+                isAccessibleForFree: true,
+                offers: {'@type': 'Offer', price: '0', priceCurrency: 'EUR'},
+                publisher: {'@id': site ~ '#publisher'},
+            },
+        ],
+    } %}
+    {# JSON_HEX_TAG: no text can close the tag. #}
+    <script type="application/ld+json">{{ structured_data|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endblock %}
+
 {% block content %}
     <section class="band band--blue">
         <div class="wrap intro">
             <div class="intro__text">
                 <h1>{{ 'site.landing.heading'|trans }}</h1>
+                <p>{{ 'site.landing.publisher'|trans }}</p>
                 <a class="block-button" href="{{ app_url }}">{{ 'site.landing.install'|trans }}</a>
                 <p>{{ 'site.landing.for_android'|trans }}</p>
             </div>
@@ -21,7 +66,7 @@
             <div>
                 <h2 id="fonctions">{{ 'site.features.heading'|trans }}</h2>
                 <ul class="features__list">
-                    {% for feature in ['speed', 'bests', 'rankings', 'courses', 'clubs', 'import', 'privacy'] %}
+                    {% for feature in features %}
                         <li>
                             <h3>{{ ('site.features.' ~ feature ~ '.title')|trans }}</h3>
                             <p>{{ ('site.features.' ~ feature ~ '.text')|trans }}</p>

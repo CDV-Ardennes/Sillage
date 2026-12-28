@@ -28,7 +28,7 @@ final class LandingTest extends PublicPageTestCase
         static::assertResponseNotHasHeader('Set-Cookie');
         static::assertSame('fr', $this->page->filter('html')->attr('lang'));
         static::assertCount(1, $this->page->filter('h1'));
-        static::assertPageTitleSame("Sillage\u{a0}: votre vitesse sur l’eau");
+        static::assertPageTitleSame("Sillage\u{a0}: mesurez votre vitesse à la voile");
     }
 
     public function testItLoadsNothingFromAnotherSite(): void

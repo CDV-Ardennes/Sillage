@@ -12,7 +12,8 @@ abstract class PublicPageTestCase extends WebTestCase
 {
     protected static function assertLoadsNothingFromAnotherSite(Crawler $page): void
     {
-        static::assertCount(0, $page->filter('script, iframe, style, [style]'));
+        // The browser doesn't run JSON-LD: it is data for the search engines.
+        static::assertCount(0, $page->filter('script:not([type="application/ld+json"]), iframe, style, [style]'));
         $resources = $page->filter('link:not([rel="canonical"]), [src]')->each(
             static fn(Crawler $element): string => (string) ($element->attr('src') ?? $element->attr('href')),
         );

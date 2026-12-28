@@ -1,6 +1,6 @@
 # 0030. Public pages: landing page, contact form, legal pages
 
-- Date: 2026-12-23
+- Date: 2026-12-28
 
 ## Context
 
@@ -22,7 +22,8 @@ admin.
   them. The deletion of the account is at `/confidentialite#supprimer-votre-compte`.
 - **No cookie, no script, nothing from another site.** A `Content-Security-Policy` header makes the
   browser refuse them (`App\Site\PublicPage`), so the pages don't extend `base.html.twig`. **hCaptcha is
-  the only exception, on `/contact` only.**
+  the only exception, on `/contact` only.** The JSON-LD of the landing page is in a `<script>` tag, but it
+  is data: the browser doesn't run it.
 - **The texts of the legal pages are written in the templates**, not in translation keys. This is an
   exception to ADR 0004: they are long, in French only, and read as a whole. The other pages use keys.
 - **The app opens the legal pages in the browser** (`expo-web-browser`): the login screen has the
@@ -38,6 +39,18 @@ admin.
 - The buttons open the app on Google Play. The page always says that the app is for Android, and
   shows the App Store as planned, without link. It doesn't detect the device, because it is cached and
   has no script. The test app (ADR 0008) isn't on the page.
+
+### Search engines and AI assistants
+
+- **Every robot can read the pages**, those that train an AI included: the pages have no personal data
+  of a sailor, and Sillage wants to be cited. `/robots.txt` says so, and gives the address of the sitemap.
+- `/sitemap.xml` lists the pages to find in a search engine. `/llms.txt` sums up Sillage in Markdown, with the
+  texts of the landing page.
+- The landing page describes the app, its publisher and the site in JSON-LD (schema.org). It only says
+  what is true, and has no rating.
+- **The API, its documentation, the admin and `/contact/merci` aren't indexed**: they send
+  `X-Robots-Tag: noindex`. `/robots.txt` doesn't block them, because a robot must read an answer to see its
+  `noindex`.
 
 ### The contact form
 

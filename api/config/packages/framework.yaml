@@ -17,3 +17,5 @@ framework:
 when@test:
     framework:
         test: true
+        # In debug, Symfony adds "noindex" to every response. The tests check which ones have it in production.
+        disallow_search_engine_index: false

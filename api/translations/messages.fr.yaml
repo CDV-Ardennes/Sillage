@@ -118,9 +118,10 @@ site:
         source: Code source
         publisher: CDV Voile Ardennes
     landing:
-        title: 'Sillage : votre vitesse sur l’eau'
-        description: 'Sillage mesure votre vitesse sur l’eau avec le GPS de votre téléphone Android et la compare à celle des autres voileux. Gratuit pour les voileux et pour les clubs de la FFVoile.'
+        title: 'Sillage : mesurez votre vitesse à la voile'
+        description: 'Mesurez votre vitesse à la voile avec le GPS de votre téléphone Android et comparez vos records à ceux des autres voileux. Une application gratuite du CDV Ardennes.'
         heading: Mesurez votre vitesse sur l’eau et comparez-vous aux voileux de votre lac.
+        publisher: Sillage est l’application de vitesse à la voile du CDV Ardennes.
         install: Installer l’application
         for_android: Disponible sur Android
         speed_capture: 'L’écran Vitesse pendant une session : 17,6 nœuds en très grands chiffres, et 21,3 nœuds de meilleure vitesse sur 100 m.'
@@ -138,8 +139,8 @@ site:
             title: Vos meilleures vitesses
             text: Après chaque session, retrouvez vos meilleures moyennes sur 100 m, 500 m, 1 000 m et 1 mille nautique.
         rankings:
-            title: Des classements par support
-            text: Windfoil, dériveur, catamaran… Comparez-vous sur votre plan d’eau, ou tous plans d’eau confondus.
+            title: Des records et des classements par support
+            text: Planche à voile, windfoil, wingfoil, kitesurf, dériveur, catamaran… Comparez-vous sur votre plan d’eau, ou tous plans d’eau confondus.
         courses:
             title: Des parcours chronométrés
             text: 'Franchissez les lignes dans l’ordre, du départ à l’arrivée : Sillage calcule votre temps.'
@@ -158,7 +159,7 @@ site:
         no_ads: Sans publicité ni abonnement.
         other_federation: 'Vous représentez une autre fédération ?'
         contact: Contactez-nous.
-        open_source: Sillage est un logiciel libre, sous licence AGPL-3.0.
+        open_source: 'Sillage est un logiciel libre, sous licence AGPL-3.0, publié par le Comité Départemental de Voile des Ardennes (CDV Ardennes).'
         code: Voir le code source
     club:
         heading: 'Votre club, votre plan d’eau'
@@ -173,6 +174,8 @@ site:
         google_play: Disponible sur Google Play
         planned: Prévu
         app_store: App Store
+    llms:
+        links: Liens
 
 # The contact form and its email (ADR 0030).
 contact:
