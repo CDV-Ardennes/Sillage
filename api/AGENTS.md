@@ -48,8 +48,8 @@ Key ADRs:
   the nightly command `app:garmin:maintain`. Its documentation is confidential: only cite public sources.
 - `0033-push-notifications.md`: the notifications of the new activities of Garmin (`src/Push`), sent with Expo after the
   answer to Garmin, and the phones to notify (`/api/push_devices/{id}`). Never log a token.
-- `0016-deployment-on-kubernetes.md`: production and the rules of the migrations.
-  There is no database backup for now.
+- `0016-deployment-on-kubernetes.md`: production, the rules of the migrations,
+  and the backups of the database.
 - `0004-french-as-reference-ui-language.md`: French texts through translation
   keys, and the French typography.
 - `0030-public-pages.md`: the landing page (`templates/site`), the contact form (`src/Contact`), and the legal

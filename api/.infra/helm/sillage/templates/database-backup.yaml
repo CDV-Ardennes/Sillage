@@ -1,0 +1,66 @@
+# The backups of sillage-db (ADR 0016). The Barman Cloud plugin of the cluster does the work: CDV-Ardennes/kubernetes-cluster
+# installs it, with the ObjectStore kind. The Secret sillage-db-backup comes from the deploy job of the CI.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: sillage-db-backup
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+  annotations:
+    # "helm uninstall" keeps the database, which needs this object to archive its WAL.
+    helm.sh/resource-policy: keep
+spec:
+  # PostgreSQL can be restored at any time of the last 2 weeks. The plugin deletes the older backups and WAL. The privacy
+  # policy gives this duration (templates/legal/privacy.html.twig).
+  retentionPolicy: 2w
+  configuration:
+    # The bucket of the apps of the cluster. The plugin adds a folder with the name of the Cluster.
+    destinationPath: s3://cdv08-terraform-state/postgres-backups/
+    endpointURL: https://s3.fr-par.scw.cloud
+    s3Credentials:
+      accessKeyId:
+        name: sillage-db-backup
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: sillage-db-backup
+        key: SECRET_ACCESS_KEY
+      region:
+        name: sillage-db-backup
+        key: REGION
+    # A WAL segment is 16 MB, and PostgreSQL closes one every 5 minutes when it writes.
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  # The sidecar that the plugin adds to the pod of the database.
+  instanceSidecarConfiguration:
+    # The S3 client sends checksums that some S3-compatible stores refuse. The documentation of the plugin gives these values.
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: sillage-db-daily
+  labels:
+    {{- include "sillage.labels" . | nindent 4 }}
+spec:
+  # 6 fields, the seconds first: every day at 01:30 UTC, half an hour after Bosco.
+  schedule: "0 30 1 * * *"
+  # A first base backup at the creation: the WAL archive alone can't be restored.
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: sillage-db
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

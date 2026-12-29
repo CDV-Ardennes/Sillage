@@ -64,7 +64,7 @@ the club: they don't sail, and don't use the app.
 - Saving an outline takes up to 0.3 s for each long session that crosses the area. With hundreds of sessions, the browser
   waits for minutes. A session that arrives meanwhile can miss the area: `app:area-bests:compute` adds it.
 - A sailor whose profile is deleted can create a new one.
-- There is no database backup (ADR 0016): a deletion can't be undone.
+- The admin can't undo a deletion. Only a restore of the whole database can, for 2 weeks (ADR 0016).
 - The forms of EasyAdmin 5.12 don't load the AssetMapper entries of a field. The CRUD controllers add the entry of the map
   themselves.
 - Removing a point with a long press needs the event `contextmenu`, which Safari on iOS probably doesn't send (not tested).
