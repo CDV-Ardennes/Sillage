@@ -82,4 +82,4 @@ sailor also wants to compare themselves with the members of their own club (#28)
   nothing stops them from joining again.
 - When a sailor changes club, their past results go with them.
 - The phone learns that an admin changed the club of its sailor at the next launch.
-- The logos count in the size of the database, which has no backup (ADR 0016).
+- The logos count in the size of the database and of its backups (ADR 0016).

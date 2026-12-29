@@ -4,7 +4,7 @@
 #}
 {% extends 'legal/_layout.html.twig' %}
 
-{% block updated %}<time datetime="2026-12-28">28 décembre 2026</time>{% endblock %}
+{% block updated %}<time datetime="2026-12-29">29 décembre 2026</time>{% endblock %}
 
 {% block text %}
     <p>
@@ -141,6 +141,10 @@
         <li>Les bénévoles du CDV qui administrent Sillage.</li>
         <li>Oracle Cloud Infrastructure, qui héberge Sillage dans sa région de Paris (France).</li>
         <li>
+            Scaleway (Scaleway SAS, France), qui conserve à Paris les sauvegardes de la base de données. Elles contiennent
+            toutes les données que Sillage enregistre sur son serveur.
+        </li>
+        <li>
             Expo (650 Industries, Inc., États-Unis), qui distribue les mises à jour de l’application : votre adresse IP et
             le système de votre téléphone. Si vous activez les notifications, Expo les transmet aussi à Google : il reçoit
             l’identifiant de notification de votre téléphone et le texte des notifications. Voir sa
@@ -203,6 +207,10 @@
             Vos messages au CDV : le CDV supprime l’e-mail quand votre demande est traitée. Brevo et hCaptcha appliquent
             leurs propres durées, indiquées dans leurs politiques.
         </li>
+        <li>
+            Les sauvegardes : 15 jours environ. Une donnée supprimée de Sillage reste dans les sauvegardes jusqu’à la fin
+            de cette durée. Elles servent seulement à rétablir Sillage après une panne ou une erreur.
+        </li>
         <li>Les journaux techniques, adresses IP comprises : 12 mois au plus.</li>
         <li>L’adresse e-mail d’un administrateur : jusqu’à la fin de son accès.</li>
     </ul>
@@ -245,8 +253,8 @@
     <p>
         Votre profil, vos sessions, vos résultats dans les records, la connexion à Garmin, les activités reçues et
         l’identifiant de notification de vos téléphones sont supprimés définitivement. Seuls les journaux
-        techniques restent, jusqu’à la fin de leur durée. Votre compte Coupée ne change pas, car il sert à d’autres
-        applications : pour le supprimer aussi, utilisez le
+        techniques et les sauvegardes restent, jusqu’à la fin de leur durée. Votre compte Coupée ne change pas, car il
+        sert à d’autres applications : pour le supprimer aussi, utilisez le
         <a href="{{ path('contact', {sujet: 'autre'}) }}">formulaire de contact</a>.
     </p>
 

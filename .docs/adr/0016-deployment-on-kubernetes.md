@@ -7,7 +7,8 @@
 The club has a Kubernetes cluster, provisioned by
 [CDV-Ardennes/kubernetes-cluster](https://github.com/CDV-Ardennes/kubernetes-cluster): Oracle Cloud OKE
 with 2 ARM64 workers, Traefik behind the Gateway API, a wildcard certificate `*.cdv-ardennes.fr`, and the
-CloudNativePG operator. Bosco and Layline already run on it, with a Helm chart in their repository.
+CloudNativePG operator with its Barman Cloud plugin. Bosco and Layline already run on it, with a Helm chart in
+their repository.
 
 ## Decision
 
@@ -29,7 +30,19 @@ The API runs at https://sillage.cdv-ardennes.fr. What this ADR doesn't say follo
 - The owner `app` isn't a superuser and can't create an extension. The bootstrap of the cluster creates
   `postgis`, and the first migration finds it. An extension added later must be created by hand by a
   superuser, before the migration that uses it.
-- **No backup for now.** The club accepts to start without them.
+
+### The backups
+
+- The Barman Cloud plugin sends the WAL of `sillage-db` to Scaleway Object Storage, every 5 minutes at most when
+  the database writes, and a `ScheduledBackup` makes a base backup each night. The database can be restored at
+  **any time of the last 2 weeks**. A `pg_dump` each night would lose up to one day.
+- They go to `s3://cdv08-terraform-state/postgres-backups/sillage-db`, in Paris. The other apps of the cluster use
+  the same bucket, with one folder for each `Cluster`.
+- The key is in its own Secret, `sillage-db-backup`: the pods of the app load every key of the Secret `sillage`.
+- **A restore is never done in place.** An operator creates by hand, in the namespace `sillage`, a new `Cluster`
+  with `bootstrap.recovery`, from the `ObjectStore` and the folder `sillage-db`, at the latest state or at a chosen
+  time (`recoveryTarget.targetTime`). It must archive in another folder (`serverName`). The chart then points to it.
+- The privacy policy gives the retention and names Scaleway (ADR 0030): change them together.
 
 ### The migrations
 
@@ -60,19 +73,21 @@ The deployment stops when one is missing.
 
 - Environment `prod`: `APP_SECRET`, `OIDC_CLIENT_SECRET` (ADR 0024) and `GARMIN_*` (ADR 0028).
 - Organisation: `OKE_KUBECONFIG` and `OCI_*`, written by `kubernetes-cluster`, and `MAILER_DSN` and
-  `HCAPTCHA_*`, shared with Bosco (ADR 0030).
+  `HCAPTCHA_*`, shared with Bosco (ADR 0030). `SCW_ACCESS_KEY` and `SCW_SECRET_KEY` are the key of the bucket of the
+  backups.
 
 ## Consequences
 
 - A merge on `main` reaches production once the checks pass. There is no staging.
-- **The disk of one node holds the only copy of the database.** When it dies, or after a bad migration or a
-  deletion by mistake, the data is lost. The accounts are safe: they are in Coupée. Each phone keeps its own
-  sessions, but nothing sends them again (ADR 0020).
-- A design for the backups is ready: a CronJob sends a `pg_dump` to Scaleway Object Storage each night, and
-  keeps 30 days. It needs the bucket, its key and the secrets `S3_*`. The pull request #19 removed it: take the
-  files from there. The dump must exclude the extension PostGIS, because `app` can't write its tables. To
-  restore it into an empty database that has PostGIS:
-  `pg_restore --dbname="$DATABASE_URI" --no-owner --single-transaction --exit-on-error sillage-….dump`
-- The cluster has no monitoring yet: nobody is told when a job fails. To check: `kubectl -n sillage get jobs`.
+- The database has no standby: when the disk of its node dies, Sillage is down until a restore by hand, and loses
+  the last 5 minutes at most. The accounts are safe: they are in Coupée.
+- **A failed archive can stop the database.** When the bucket can't be reached or refuses the key, PostgreSQL keeps
+  its WAL on the volume of 2 GiB, until the volume is full.
+- The key of the backups can also read and delete the state of the infrastructure, and the reverse. A bucket and a
+  key for the backups only would separate them.
+- A restore brings back the accounts and the sessions deleted since the chosen time: delete them again.
+- The chart installs only on a cluster that has the plugin.
+- The cluster has no monitoring yet: nobody is told when a job, a backup or the archive fails. To check:
+  `kubectl -n sillage get jobs,backups`, and the condition `ContinuousArchiving` of the `Cluster`.
 - To roll back by hand: `helm rollback sillage -n sillage`. The schema stays as it is.
 - A merge waits for the previous run on `main`, which can include a build of the app on Expo.

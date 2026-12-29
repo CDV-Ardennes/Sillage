@@ -245,7 +245,7 @@ jobs:
     # APP_SECRET, OIDC_CLIENT_SECRET and GARMIN_* are secrets of the environment "prod", which only the branch main can
     # deploy, or of the repository.
     # OKE_KUBECONFIG and OCI_* are secrets of the organisation, written by CDV-Ardennes/kubernetes-cluster. MAILER_DSN and
-    # HCAPTCHA_* are secrets of the organisation too, shared with Bosco.
+    # HCAPTCHA_* are secrets of the organisation too, shared with Bosco, and SCW_* is the key of the bucket of the backups.
     environment:
       name: prod
       url: https://sillage.cdv-ardennes.fr/api
@@ -272,11 +272,13 @@ jobs:
           HCAPTCHA_SECRET: ${{ secrets.HCAPTCHA_SECRET }}
           OKE_KUBECONFIG: ${{ secrets.OKE_KUBECONFIG }}
           OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
         run: |
           missing=
           for name in APP_SECRET OIDC_CLIENT_SECRET GARMIN_CONNECT_CLIENT_ID GARMIN_CONNECT_CLIENT_SECRET \
             GARMIN_WEBHOOK_SECRET GARMIN_TOKEN_KEY MAILER_DSN HCAPTCHA_SITE_KEY HCAPTCHA_SECRET \
-            OKE_KUBECONFIG OCI_API_KEY; do
+            OKE_KUBECONFIG OCI_API_KEY SCW_ACCESS_KEY SCW_SECRET_KEY; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
@@ -347,6 +349,19 @@ jobs:
             --from-literal=MAILER_DSN="$MAILER_DSN" \
             --from-literal=HCAPTCHA_SITE_KEY="$HCAPTCHA_SITE_KEY" \
             --from-literal=HCAPTCHA_SECRET="$HCAPTCHA_SECRET" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      # Its own Secret: the pods of the app load every key of "sillage" in their environment, and this key can also
+      # delete the backups and the state of the infrastructure.
+      - name: Write the Secret of the backups
+        env:
+          SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+          SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+        run: |
+          kubectl create secret generic sillage-db-backup --namespace sillage \
+            --from-literal=ACCESS_KEY_ID="$SCW_ACCESS_KEY" \
+            --from-literal=SECRET_ACCESS_KEY="$SCW_SECRET_KEY" \
+            --from-literal=REGION=fr-par \
             --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Helm upgrade

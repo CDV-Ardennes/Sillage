@@ -93,8 +93,8 @@ saved the session. Several sailors can log in on the same phone (ADR 0014).
 
 - **The history doesn't come back from the API to a new phone.** A session that is only on the API can't be deleted
   either: only the deletion of the account removes it.
-- **Nothing sends again a session already sent.** If the server loses its database, which has no backup (ADR 0016), the
-  copies of the phones stay on the phones.
+- **Nothing sends again a session already sent.** After a restore of the database (ADR 0016), the sessions sent since the
+  restored time stay on the phones only.
 - A crash or an empty battery loses the running session.
 - Nothing is sent while the app is closed. A request that is cut starts again from zero. A day on the water (10 h,
   36,000 points) is about 3.4 MB of JSON, and a request has 5 minutes.
